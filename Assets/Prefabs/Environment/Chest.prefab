@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 3614867879147108595}
   - component: {fileID: 7827212041265401692}
   - component: {fileID: 7435533265739464822}
+  - component: {fileID: 3576607174357500479}
   m_Layer: 0
   m_Name: Chest
   m_TagString: Untagged
@@ -157,7 +158,27 @@ MonoBehaviour:
   sortingOrder: -50
   ignoreLightsOnSelf: 1
   contactShadow: 1
+  contactShape: 0
   contactAlpha: 0
   contactWidth: 0.6
+  contactHeight: 0.35
   noonContactAlpha: 0.5
   noonContactWidth: 0.8
+--- !u!114 &3576607174357500479
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6671096460910354294}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b91232254bf59964b91d16c410d41c08, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Chest
+  promptHeight: 0
+  title: Chest
+  columns: 6
+  rows: 6
+  startingItems: []
+  openSound: {fileID: 0}

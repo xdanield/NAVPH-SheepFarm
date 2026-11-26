@@ -36,6 +36,7 @@ public class PlayerInteractor : MonoBehaviour
     private Vector2 facing = Vector2.down;
 
     public Inventory Inventory => inventory;
+    public InventoryUI InventoryUI { get; private set; }
     public Interactable Target => target;
     public string BlockedReason { get; private set; }
     /// <summary>0..1 kym hrac drzi E, inak 0.</summary>
@@ -52,6 +53,7 @@ public class PlayerInteractor : MonoBehaviour
         spriteRenderer = GetComponent<SpriteRenderer>();
         animator = GetComponent<Animator>();
         ui = GetComponent<InteractionUI>();
+        InventoryUI = GetComponent<InventoryUI>();
 
         audioSource = gameObject.AddComponent<AudioSource>();
         audioSource.playOnAwake = false;

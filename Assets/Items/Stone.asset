@@ -15,4 +15,5 @@ MonoBehaviour:
   displayName: Stone
   description: For spikes.
   icon: {fileID: 21300000, guid: 7229ba238352af949909081a54ab2ce4, type: 3}
+  category: 0
   maxStack: 99

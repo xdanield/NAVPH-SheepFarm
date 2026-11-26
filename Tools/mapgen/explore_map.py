@@ -75,7 +75,9 @@ CFG = dict(
     quarry_rock_spacing=1.8,   # kamene v lome
     quarry_rock_gatherable=0.7,
     scrap_piles=(5, 7),        # kolko hromad srotu je v ruinach
+    powder_crates=(2, 3),      # gunpowder crates near the ruins centre
     meadow_tufts=0.35,         # podiel trsov travy (vlakno) medzi drobnostami na luke
+    meadow_herbs=0.12,         # share of herb patches on the meadow
     bush_spacing=1.6,
     # ozdoby
     dark_grass=0.62,
@@ -364,6 +366,16 @@ class Wilds:
             x, y = rx + math.cos(a) * d, ry + math.sin(a) * d * 0.8
             if not self.blocked(x, y, big=False) and self.try_object("ScrapPile", x, y, 0.9):
                 want -= 1
+        # Separate RNG so adding crates does not reshuffle the rest of the map.
+        crate_rng = random.Random(self.seed + 911)
+        want = crate_rng.randint(*C["powder_crates"])
+        for _ in range(300):
+            if want <= 0:
+                break
+            a, d = crate_rng.uniform(0, 2 * math.pi), crate_rng.uniform(1.0, rr - 0.5)
+            x, y = rx + math.cos(a) * d, ry + math.sin(a) * d * 0.8
+            if not self.blocked(x, y, big=False) and self.try_object("PowderCrate", x, y, 0.9):
+                want -= 1
         for x, y in self.scatter(lambda x, y: z(x, y) == "ruins" and not self.blocked(x, y, big=False), 1.6, 300):
             if rng.random() < 0.5:
                 self.big_rock(x, y)
@@ -437,6 +449,8 @@ class Wilds:
                         self.add_prop("Props/foxgloves", rng.randrange(3), fx, fy, 0.25)
             elif r < tufts + 0.3:
                 self.add_prop("Props/rocks_small", rng.randrange(len(TILESETS["rocks_small"])), x, y, 0.3)
+            elif r < tufts + 0.3 + C["meadow_herbs"]:
+                self.add_object("HerbPatch", cx, cy, 0.5)
         # lom: drobne kamienky
         for x, y in self.scatter(lambda x, y: z(x, y) == "quarry" and not self.blocked(x, y, big=False), 2.5, 800):
             if self.free(x, y, 0.3) and rng.random() < 0.5:

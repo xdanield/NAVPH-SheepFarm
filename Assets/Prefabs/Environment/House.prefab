@@ -153,11 +153,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SpriteShadow
   maxShadows: 2
   maxAlpha: 0.5
-  footOffset: 0.05
+  footOffset: 0.3
   sortingOrder: -50
   ignoreLightsOnSelf: 1
-  contactShadow: 0
-  contactAlpha: 0
-  contactWidth: 0.6
-  noonContactAlpha: 0.5
-  noonContactWidth: 0.8
+  contactShadow: 1
+  contactShape: 1
+  contactAlpha: 0.2
+  contactWidth: 0.85
+  contactHeight: 0.4
+  noonContactAlpha: 0.4
+  noonContactWidth: 0.85

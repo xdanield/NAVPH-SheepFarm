@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10e65db7d6d3dda46bb20d1c9e15ca30, type: 3}
+  m_Name: Spikes
+  m_EditorClassIdentifier: Assembly-CSharp::DefenseItem
+  displayName: Spikes
+  description: Hurts zombies walking over it.
+  icon: {fileID: 21300000, guid: 86e1136523267714fb1d489b3fe511df, type: 3}
+  category: 4
+  maxStack: 10
+  buildPrefab: {fileID: 4626014912277504707, guid: bdfe82e4e60b5dd41888193f43565aa8, type: 3}

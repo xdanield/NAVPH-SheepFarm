@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 5096208923459159187}
   - component: {fileID: 5558720039843347690}
   - component: {fileID: 2376409723571191458}
+  - component: {fileID: 2269949349093665121}
   m_Layer: 0
   m_Name: CraftingTable
   m_TagString: Untagged
@@ -157,7 +158,28 @@ MonoBehaviour:
   sortingOrder: -50
   ignoreLightsOnSelf: 1
   contactShadow: 1
+  contactShape: 0
   contactAlpha: 0
   contactWidth: 0.6
+  contactHeight: 0.35
   noonContactAlpha: 0.5
   noonContactWidth: 0.8
+--- !u!114 &2269949349093665121
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2543720056033855049}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c99fe0410825c764aa34b4f10b5510fb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CraftingStation
+  promptHeight: 0
+  title: Crafting
+  recipes:
+  - {fileID: 11400000, guid: b32ccefaec1e5ed43b547dfb3e074d5a, type: 2}
+  - {fileID: 11400000, guid: 07aad755084494944aa3f339309e14ce, type: 2}
+  chestRange: 8
+  craftSound: {fileID: 0}

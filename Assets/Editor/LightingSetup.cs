@@ -122,11 +122,14 @@ public static class LightingSetup
 
     // Prefaby, ktore dostanu SpriteShadow (postavy, stromy, kamene a kriky ho uz maju).
     // noonRing = kruzok pod objektom len na poludnie, ked vrhany tien zmizne (cez den by bol druhy tien navyse).
-    // Dom a ploty ho nemaju vobec, pod nimi by vyzeral divne.
+    // Dom, ploty a bodaky namiesto kruzku dostanu makky pas pri spodku (Strip) - nizky plot by inak tien
+    // skoro nemal, vrhany tien sa schova za plot.
+    static bool UsesStrip(string name) => name == "House" || name == "Spikes" || name == "Fence" || name.StartsWith("PenFence");
+
     static readonly (string name, bool noonRing, int maxShadows)[] ShadowPrefabs =
     {
         ("House", false, 2), ("Chest", true, 2), ("CraftingTable", true, 2), ("CookingPot", true, 2),
-        ("ScrapPile", true, 2), ("Mushroom", true, 1), ("GrassTuft", false, 1), ("Spikes", false, 1), ("Fence", false, 2),
+        ("ScrapPile", true, 2), ("PowderCrate", true, 2), ("HerbPatch", true, 1), ("Mushroom", true, 1), ("GrassTuft", false, 1), ("Spikes", false, 1), ("Fence", false, 2),
         ("PenFence_H", false, 2), ("PenFence_V", false, 2), ("PenFence_H_Rail", false, 2), ("PenFence_V_Rail", false, 2),
         ("PenFence_Corner_BL", false, 2), ("PenFence_Corner_BR", false, 2), ("PenFence_Corner_TL", false, 2), ("PenFence_Corner_TR", false, 2),
     };
@@ -143,7 +146,15 @@ public static class LightingSetup
 
             using (var scope = new PrefabUtility.EditPrefabContentsScope(path))
             {
-                Configure(scope.prefabContentsRoot.AddComponent<SpriteShadow>(), noonRing, maxShadows);
+                var shadow = scope.prefabContentsRoot.AddComponent<SpriteShadow>();
+                Configure(shadow, noonRing, maxShadows);
+                if (UsesStrip(name)) ConfigureStrip(shadow, name == "House" ? 0.85f : 1f);
+                if (name == "House") // schody trcia 5 px pod stenu, tien ma zacat az pri zaklade
+                {
+                    var so = new SerializedObject(shadow);
+                    so.FindProperty("footOffset").floatValue = 0.3f;
+                    so.ApplyModifiedPropertiesWithoutUndo();
+                }
             }
             added++;
         }
@@ -156,6 +167,20 @@ public static class LightingSetup
         so.FindProperty("contactShadow").boolValue = noonRing;
         so.FindProperty("contactAlpha").floatValue = 0f; // cez den bez kruzku, len na poludnie (noonContactAlpha)
         so.FindProperty("maxShadows").intValue = maxShadows;
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    /// Makky pas pri spodku cez celu sirku spritu (susedne diely plotu sa spoja), cez den aj na poludnie.
+    static void ConfigureStrip(SpriteShadow shadow, float width)
+    {
+        var so = new SerializedObject(shadow);
+        so.FindProperty("contactShadow").boolValue = true;
+        so.FindProperty("contactShape").enumValueIndex = (int)SpriteShadow.ContactShape.Strip;
+        so.FindProperty("contactAlpha").floatValue = 0.3f;
+        so.FindProperty("contactWidth").floatValue = width;
+        so.FindProperty("contactHeight").floatValue = 0.35f;
+        so.FindProperty("noonContactAlpha").floatValue = 0.45f;
+        so.FindProperty("noonContactWidth").floatValue = width;
         so.ApplyModifiedPropertiesWithoutUndo();
     }
 

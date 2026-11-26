@@ -155,6 +155,8 @@ MonoBehaviour:
   promptHeight: 0
   item: {fileID: 11400000, guid: 4b1b7f8d11817cc42b70b118c07c759c, type: 2}
   amount: {x: 3, y: 4}
+  bonusItem: {fileID: 0}
+  bonusChance: 0.15
   actionName: Chop tree
   gatherTime: 2
   harvests: 1
@@ -181,6 +183,11 @@ MonoBehaviour:
   maxAlpha: 0.45
   footOffset: 0.05
   sortingOrder: -50
+  ignoreLightsOnSelf: 1
   contactShadow: 1
+  contactShape: 0
   contactAlpha: 0
   contactWidth: 0.7
+  contactHeight: 0.35
+  noonContactAlpha: 0.5
+  noonContactWidth: 0.8

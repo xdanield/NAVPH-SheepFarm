@@ -15,6 +15,8 @@ public class Gatherable : Interactable
     [SerializeField] private ItemData item;
     [Tooltip("Kolko kusov dava jeden zber (min a max vratane).")]
     [SerializeField] private Vector2Int amount = new Vector2Int(1, 1);
+    [SerializeField] private ItemData bonusItem;
+    [SerializeField, Range(0f, 1f)] private float bonusChance = 0.15f;
 
     [Header("Zber")]
     [Tooltip("Text v napovede nad objektom.")]
@@ -135,8 +137,19 @@ public class Gatherable : Interactable
             return;
         }
 
+        TryBonus(who, popupAt);
+
         harvestsLeft--;
         if (harvestsLeft <= 0) Deplete();
+    }
+
+    private void TryBonus(PlayerInteractor who, Vector3 popupAt)
+    {
+        if (bonusItem == null || Random.value >= bonusChance) return;
+        if (who.Inventory.Add(bonusItem, 1) == 0)
+            who.ShowPopup(popupAt, $"+1 {bonusItem.DisplayName}!", bonusItem.Icon, PixelUI.AccentColor);
+        else
+            who.ShowPopup(popupAt, $"No space for {bonusItem.DisplayName}", bonusItem.Icon, PixelUI.WarningColor);
     }
 
     private void ResetEffects()

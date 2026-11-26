@@ -115,6 +115,8 @@ public static partial class PlaceholderMapBuilder
         // Zbieratelne veci z Explore (les: huby, ruiny: srot). Kym nie je .aseprite, maju placeholder.
         new PrefabDef { Name = "Mushroom", Aseprite = "Objects/mushroom", Paint = Px.Mushroom, ColliderSize = new Vector2(0.6f, 0.4f), ColliderOffset = new Vector2(0, 0.2f), Trigger = true },
         new PrefabDef { Name = "ScrapPile", Aseprite = "Objects/scrap_pile", Paint = Px.ScrapPile, ColliderSize = new Vector2(0.9f, 0.5f), ColliderOffset = new Vector2(0, 0.25f) },
+        new PrefabDef { Name = "HerbPatch", Aseprite = "Objects/herb_patch", Paint = Px.HerbPatch, ColliderSize = new Vector2(0.6f, 0.4f), ColliderOffset = new Vector2(0, 0.2f), Trigger = true },
+        new PrefabDef { Name = "PowderCrate", Aseprite = "Objects/powder_crate", Paint = Px.PowderCrate, ColliderSize = new Vector2(0.9f, 0.5f), ColliderOffset = new Vector2(0, 0.25f) },
     };
 
     // Follow: ako velmi sa vrstva hybe s kamerou (1 = nekonecne daleko). Order: co je vpredu.
@@ -1047,6 +1049,48 @@ public static partial class PlaceholderMapBuilder
             px.Rect(10, 7, 12, 8, "c07a4a");
             px.Rect(5, 7, 6, 10, "4a4a55");         // trubka
             px.Rect(5, 10, 7, 10, "7c7c88");
+            px.Outline();
+            return px;
+        }
+
+        public static Px HerbPatch()
+        {
+            var px = new Px(16, 16);
+            px.Rect(7, 0, 8, 6, "4f8a3a");
+            px.Ellipse(4.5f, 4, 3, 2.5f, "4f8a3a");
+            px.Ellipse(11.5f, 4, 3, 2.5f, "4f8a3a");
+            px.Ellipse(6, 8, 3, 2.5f, "6aa84f");
+            px.Ellipse(10, 8, 3, 2.5f, "6aa84f");
+            px.Ellipse(8, 11, 2.5f, 2.5f, "8cc265");
+            px.Rect(8, 12, 8, 12, "f2eadb");
+            px.Rect(5, 9, 5, 9, "f2eadb");
+            px.Rect(11, 9, 11, 9, "f2eadb");
+            px.Outline();
+            return px;
+        }
+
+        public static Px PowderCrate()
+        {
+            var px = new Px(16, 16);
+            px.Rect(2, 0, 13, 11, "8b5a2b");
+            px.Rect(2, 11, 13, 11, "c08552");
+            px.Rect(2, 5, 13, 6, "5d3a24");
+            px.Rect(2, 0, 2, 11, "5d3a24");
+            px.Rect(13, 0, 13, 11, "5d3a24");
+            px.Rect(6, 7, 9, 10, "1e1e24");
+            px.Rect(7, 8, 8, 9, "c0392b");
+            px.Outline();
+            return px;
+        }
+
+        public static Px PowderCrateOpen()
+        {
+            var px = new Px(16, 16);
+            px.Rect(2, 0, 13, 5, "8b5a2b");
+            px.Rect(2, 5, 13, 5, "5d3a24");
+            px.Rect(3, 3, 12, 4, "3a2618");
+            px.Rect(1, 0, 4, 1, "c08552");
+            px.Rect(11, 6, 14, 7, "c08552");
             px.Outline();
             return px;
         }

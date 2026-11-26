@@ -530,7 +530,7 @@ MonoBehaviour:
   groundTilt: 0.6
   sunShadowStrength: 0.8
   debugSunTime: -1
-  shadowOpacity: 0.6
+  shadowOpacity: 0.7
   lampHeight: 4
   lampShadowMaxLength: 1.1
   preview: 0
