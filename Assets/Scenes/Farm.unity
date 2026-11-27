@@ -676,6 +676,7 @@ GameObject:
   - component: {fileID: 1479441208}
   - component: {fileID: 1479441210}
   - component: {fileID: 1479441211}
+  - component: {fileID: 1479441212}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: GameController
@@ -757,6 +758,23 @@ MonoBehaviour:
   radius: 55
   slotSize: {x: 58, y: 18}
   deadZone: 15
+--- !u!114 &1479441212
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1479441207}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a51e7e6c7b725234a895d31f7021fc31, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SheepBreeder
+  dayNightCycle: {fileID: 0}
+  sheepPrefab: {fileID: 6431272298626610446, guid: dc883ca456a5fe34594637245da70fbe, type: 3}
+  breedingChance: 0.6
+  lambSpawnRadius: 1
+  sheepTag: Sheep
 --- !u!1001 &1480037131
 PrefabInstance:
   m_ObjectHideFlags: 0

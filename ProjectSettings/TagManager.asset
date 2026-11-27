@@ -6,6 +6,7 @@ TagManager:
   tags:
   - PenFence
   - ZombieLane
+  - Sheep
   layers:
   - Default
   - TransparentFX
