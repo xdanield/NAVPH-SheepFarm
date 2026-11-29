@@ -43,6 +43,14 @@ public class ZombieAI : MonoBehaviour
     private GrabbableSheep heldSheep;
     private Vector2 separation;
     private float laneOffset;
+    private Collider2D bodyCollider;
+    private readonly RaycastHit2D[] wallHits = new RaycastHit2D[8];
+    private float sideStep = 1f;
+    private bool sliding;
+    private float slideStartX;
+    private Vector2 lastPosition;
+    private float stuckTimer;
+    private float bigStepTimer;
 
     public bool IsFree => !zombieSheep && isActiveAndEnabled && heldSheep == null;
 
@@ -69,6 +77,7 @@ public class ZombieAI : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         spriteRenderer = GetComponent<SpriteRenderer>();
         attack = GetComponent<ZombieAttack>();
+        bodyCollider = GetComponent<Collider2D>();
 
         GameObject playerObject = GameObject.FindWithTag("Player");
         if (playerObject != null) player = playerObject.transform;
@@ -130,6 +139,7 @@ public class ZombieAI : MonoBehaviour
         {
             state = State.HoldSheep;
             moveDirection = GetCarryDirection();
+            if (IsCarrying) moveDirection = WalkAround(moveDirection, Vector2.left);
         }
         // 2. Player close?
         else if (PlayerIsClose())
@@ -157,7 +167,7 @@ public class ZombieAI : MonoBehaviour
             {
                 // 4. Otherwise walk right.
                 state = State.WalkRight;
-                moveDirection = GetWalkRightDirection();
+                moveDirection = WalkAround(GetWalkRightDirection(), Vector2.right);
             }
         }
 
@@ -169,7 +179,82 @@ public class ZombieAI : MonoBehaviour
         {
             state = State.AttackObstacle;
             currentObstacle = blocker;
+            ResetStuckCheck();
         }
+    }
+
+    private Vector2 WalkAround(Vector2 direction, Vector2 forward)
+    {
+        bool blocked = IsWallAhead(forward);
+        if (blocked)
+        {
+            if (!sliding) ResetStuckCheck();
+            sliding = true;
+            slideStartX = transform.position.x;
+        }
+
+        if (!sliding) return direction;
+
+        CheckIfStuck();
+
+        if (!blocked && bigStepTimer <= 0f)
+        {
+            sliding = (transform.position.x - slideStartX) * forward.x < 1.5f;
+            return forward;
+        }
+
+        Vector2 side = GetSideStep();
+        if (side == Vector2.zero) return forward;
+        return bigStepTimer > 0f ? side : (forward + side).normalized;
+    }
+
+    private void CheckIfStuck()
+    {
+        bigStepTimer -= Time.deltaTime;
+        stuckTimer += Time.deltaTime;
+        if (stuckTimer < 0.5f) return;
+
+        if (Vector2.Distance(transform.position, lastPosition) < 0.15f)
+        {
+            sideStep = -sideStep;
+            bigStepTimer = IsCarrying ? 3f : 1.5f;
+        }
+        ResetStuckCheck();
+    }
+
+    private Vector2 GetSideStep()
+    {
+        if (laneLayout != null)
+        {
+            if (transform.position.y <= laneLayout.GetLaneY(0)) sideStep = 1f;
+            else if (transform.position.y >= laneLayout.GetLaneY(laneLayout.Lanes - 1)) sideStep = -1f;
+        }
+
+        if (!IsWallAhead(Vector2.up * sideStep)) return Vector2.up * sideStep;
+
+        sideStep = -sideStep;
+        return IsWallAhead(Vector2.up * sideStep) ? Vector2.zero : Vector2.up * sideStep;
+    }
+
+    private void ResetStuckCheck()
+    {
+        lastPosition = transform.position;
+        stuckTimer = 0f;
+    }
+
+    private bool IsWallAhead(Vector2 direction)
+    {
+        ContactFilter2D filter = new ContactFilter2D { useTriggers = false };
+        int count = bodyCollider.Cast(direction, filter, wallHits, 0.2f);
+        for (int i = 0; i < count; i++)
+        {
+            Collider2D hit = wallHits[i].collider;
+            if (Vector2.Dot(wallHits[i].normal, direction) > -0.1f) continue;
+            if (hit.GetComponentInParent<Health>() != null) continue;
+            if (hit.attachedRigidbody != null && hit.attachedRigidbody.bodyType == RigidbodyType2D.Dynamic) continue;
+            return true;
+        }
+        return false;
     }
 
     private GrabbableSheep FindNearestSheep()
