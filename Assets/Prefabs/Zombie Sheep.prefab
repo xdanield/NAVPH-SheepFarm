@@ -231,6 +231,7 @@ MonoBehaviour:
   aggroRange: 2
   giveUpRange: 3.5
   stopDistance: 0.6
+  zombieSheep: 1
   sheepSightRange: 5
   grabRange: 1
   sheepLayers:

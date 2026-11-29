@@ -14,6 +14,7 @@ public class ZombieAI : MonoBehaviour
     [SerializeField] private float stopDistance = 0.6f;
 
     [Header("Sheep")]
+    [SerializeField] public bool zombieSheep = false;
     [SerializeField] private float sheepSightRange = 5f;
     [SerializeField] private float grabRange = 1f;
     [SerializeField] private LayerMask sheepLayers;
@@ -43,6 +44,26 @@ public class ZombieAI : MonoBehaviour
     private Vector2 separation;
     private float laneOffset;
 
+    public bool IsFree => !zombieSheep && isActiveAndEnabled && heldSheep == null;
+
+    private bool IsCarrying => heldSheep != null && heldSheep.IsCarried;
+
+    public void Hold(GrabbableSheep sheep)
+    {
+        heldSheep = sheep;
+    }
+
+    public void LetGo()
+    {
+        heldSheep = null;
+        spriteRenderer.enabled = true;
+    }
+
+    public void Hide()
+    {
+        spriteRenderer.enabled = false;
+    }
+
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -68,7 +89,11 @@ public class ZombieAI : MonoBehaviour
             attack.Attack(currentObstacle);
         }
 
-        if (moveDirection.x != 0f)
+        if (IsCarrying)
+        {
+            spriteRenderer.flipX = true;
+        }
+        else if (moveDirection.x != 0f)
         {
             spriteRenderer.flipX = moveDirection.x < 0f;
         }
@@ -76,8 +101,15 @@ public class ZombieAI : MonoBehaviour
 
     void FixedUpdate()
     {
+        if (IsCarrying && heldSheep.FrontHolder != this)
+        {
+            rb.linearVelocity = (heldSheep.FrontHolder.transform.position + Vector3.right - transform.position) * 5f;
+            return;
+        }
+
         bool standStill = state == State.AttackObstacle || moveDirection == Vector2.zero;
-        Vector2 velocity = standStill ? Vector2.zero : moveDirection * moveSpeed;
+        float speed = IsCarrying ? moveSpeed * 0.5f : moveSpeed;
+        Vector2 velocity = standStill ? Vector2.zero : moveDirection * speed;
         velocity += separation * separationStrength;
         rb.linearVelocity = velocity;
     }
@@ -93,16 +125,14 @@ public class ZombieAI : MonoBehaviour
 
     private void Think()
     {
-        // 1. Holding a sheep? Stay put.
+        // 1. Holding a sheep? Take it away.
         if (heldSheep != null)
         {
             state = State.HoldSheep;
-            moveDirection = Vector2.zero;
-            return;
+            moveDirection = GetCarryDirection();
         }
-
         // 2. Player close?
-        if (PlayerIsClose())
+        else if (PlayerIsClose())
         {
             state = State.ChasePlayer;
             moveDirection = GetChasePlayerDirection();
@@ -112,7 +142,7 @@ public class ZombieAI : MonoBehaviour
             // 3. Sheep in sight?
             GrabbableSheep sheep = FindNearestSheep();
             if (sheep != null)
-            {
+            {   
                 if (TryGrabSheep(sheep))
                 {
                     state = State.HoldSheep;
@@ -151,7 +181,7 @@ public class ZombieAI : MonoBehaviour
         foreach (Collider2D hit in hits)
         {
             GrabbableSheep sheep = hit.GetComponentInParent<GrabbableSheep>();
-            if (sheep == null || sheep.IsFull) continue;
+            if (sheep == null || sheep.IsBitten) continue;
 
             float distance = Vector2.Distance(transform.position, sheep.transform.position);
             if (distance < nearestDistance)
@@ -197,6 +227,32 @@ public class ZombieAI : MonoBehaviour
         float targetY = laneLayout.NearestLaneY(y) + laneOffset;
         float vertical = Mathf.Clamp(targetY - y, -1f, 1f) * laneSteering;
         return new Vector2(1f, vertical).normalized;
+    }
+
+    private Vector2 GetWalkLeftDirection()
+    {
+        if (laneLayout == null) return Vector2.left;
+
+        float y = transform.position.y;
+        float targetY = laneLayout.NearestLaneY(y) + laneOffset;
+        float vertical = Mathf.Clamp(targetY - y, -1f, 1f) * laneSteering;
+        return new Vector2(-1f, vertical).normalized;
+    }
+
+    private Vector2 GetCarryDirection()
+    {
+        if (heldSheep.IsCarried)
+        {
+            if (laneLayout != null && transform.position.x <= laneLayout.GetSpawnPosition(0).x)
+            {
+                heldSheep.TakeAway();
+            }
+            return GetWalkLeftDirection();
+        }
+
+        Vector2 toSheep = (Vector2)heldSheep.transform.position - (Vector2)transform.position;
+        if (toSheep.magnitude <= 0.6f) return Vector2.zero;
+        return toSheep.normalized;
     }
 
     private Health FindBlocker(Vector2 direction)

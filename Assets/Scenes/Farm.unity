@@ -677,6 +677,7 @@ GameObject:
   - component: {fileID: 1479441210}
   - component: {fileID: 1479441211}
   - component: {fileID: 1479441212}
+  - component: {fileID: 1479441213}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: GameController
@@ -775,6 +776,22 @@ MonoBehaviour:
   breedingChance: 0.6
   lambSpawnRadius: 1
   sheepTag: Sheep
+--- !u!114 &1479441213
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1479441207}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c5196a610a460b049ab97b3f22f2c635, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BittenSheepTracker
+  dayNightCycle: {fileID: 0}
+  laneLayout: {fileID: 0}
+  breeder: {fileID: 0}
+  zombieSheepPrefab: {fileID: 6431272298626610446, guid: 2a7a3cc51ea7dcb4b9d98e9e9578382f, type: 3}
 --- !u!1001 &1480037131
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -66,7 +66,7 @@ public class SheepBreeder : MonoBehaviour
     }
   }
 
-  private void UpdateSheepList()
+  public void UpdateSheepList()
   {
     sheep.Clear();
     GameObject[] sheepGameObjects = GameObject.FindGameObjectsWithTag(sheepTag);

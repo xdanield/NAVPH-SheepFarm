@@ -32,7 +32,7 @@ public class PlayerDeath : MonoBehaviour
 
         if (gameOver)
         {
-            GUI.Label(new Rect(10, 50, 400, 20), "GAME OVER");
+            GUI.Label(new Rect(10, 70, 400, 20), "GAME OVER");
         }
     }
 }

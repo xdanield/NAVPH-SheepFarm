@@ -3,30 +3,47 @@ using UnityEngine;
 
 public class GrabbableSheep : MonoBehaviour
 {
-    [SerializeField] private int holdersNeeded = 2;
+    [SerializeField] private Sprite bittenSprite;
+    [SerializeField] private Sprite carryingSpriteZombie;
+    [SerializeField] private Sprite carryingSpriteZombieSheep;
+    [SerializeField] private Vector2 carryOffset = new Vector2(0f, 0.3f);
 
     private readonly List<ZombieAI> holders = new List<ZombieAI>();
     private SheepMovement movement;
     private Rigidbody2D rb;
     private Animator animator;
+    private SpriteRenderer spriteRenderer;
 
-    public int HolderCount => holders.Count;
     public bool IsHeld => holders.Count > 0;
-    public bool IsFull => holders.Count >= holdersNeeded;
+    public bool IsBitten { get; private set; }
+    public bool IsCarried { get; private set; }
+    public ZombieAI FrontHolder => holders[0];
 
     void Awake()
     {
         movement = GetComponent<SheepMovement>();
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
+        spriteRenderer = GetComponent<SpriteRenderer>();
     }
 
     public bool TryGrab(ZombieAI zombie)
     {
-        if (IsFull || holders.Contains(zombie)) return false;
+        if (IsBitten) return false;
+
+        Bite();
+        if (zombie.zombieSheep)
+        {
+            holders.Add(zombie);
+            zombie.Hold(this);
+            return true;
+        }
+        ZombieAI helper = FindHelper(zombie);
+        if (helper == null) return false;
 
         holders.Add(zombie);
-        UpdateHeldState();
+        holders.Add(helper);
+        helper.Hold(this);
         return true;
     }
 
@@ -38,19 +55,99 @@ public class GrabbableSheep : MonoBehaviour
         }
     }
 
+    public void TakeAway()
+    {
+        foreach (ZombieAI zombie in holders)
+        {
+            Destroy(zombie.gameObject);
+        }
+        Destroy(gameObject);
+    }
+
+    private void Bite()
+    {
+        IsBitten = true;
+        gameObject.tag = "Untagged";
+        movement.enabled = false;
+        animator.enabled = false;
+        spriteRenderer.sprite = bittenSprite;
+        rb.linearVelocity = Vector2.zero;
+        rb.simulated = false;
+        FindFirstObjectByType<BittenSheepTracker>().RegisterBittenSheep();
+    }
+
+    private ZombieAI FindHelper(ZombieAI biter)
+    {
+        ZombieAI nearest = null;
+        float nearestDistance = float.MaxValue;
+        foreach (ZombieAI zombie in FindObjectsByType<ZombieAI>(FindObjectsSortMode.None))
+        {
+            if (zombie == biter || !zombie.IsFree) continue;
+
+            float distance = Vector2.Distance(transform.position, zombie.transform.position);
+            if (distance < nearestDistance)
+            {
+                nearest = zombie;
+                nearestDistance = distance;
+            }
+        }
+        return nearest;
+    }
+
     private void UpdateHeldState()
     {
-        movement.enabled = !IsHeld;
-
-        if (IsHeld)
+        foreach (ZombieAI zombie in holders)
         {
-            rb.linearVelocity = Vector2.zero;
-            rb.constraints = RigidbodyConstraints2D.FreezeAll;
-            animator.SetBool("IsMoving", false);
+            zombie.LetGo();
+        }
+        holders.Clear();
+
+        IsCarried = false;
+        spriteRenderer.sprite = bittenSprite;
+    }
+
+    private void PickUp()
+    {
+        if (holders.Count > 1 &&holders[1].transform.position.x < holders[0].transform.position.x)
+        {
+            holders.Reverse();
+        }
+
+        IsCarried = true;
+
+        if (carryingSpriteZombie == null) return;
+
+        if (holders[0].zombieSheep)
+        {
+            spriteRenderer.sprite = carryingSpriteZombieSheep;
         }
         else
         {
-            rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+            spriteRenderer.sprite = carryingSpriteZombie;
         }
+        spriteRenderer.flipX = true;
+        foreach (ZombieAI zombie in holders)
+        {
+            zombie.Hide();
+        }
+    }
+
+    void LateUpdate()
+    {
+        if (!IsHeld) return;
+
+        Vector2 first = holders[0].transform.position;
+        Vector2 second = holders.Count > 1 ? (Vector2)holders[1].transform.position : first;
+    
+        if (!IsCarried)
+        {
+            if (Vector2.Distance(first, transform.position) > 1f) return;
+            if (Vector2.Distance(second, transform.position) > 1f) return;
+            PickUp();
+        }
+
+        Vector2 offset = carryingSpriteZombie == null ? carryOffset : Vector2.zero;
+        float bob = Mathf.Abs(Mathf.Sin(Time.time * 9f)) * 0.06f;
+        transform.position = (first + second) / 2f + offset + Vector2.up * bob;
     }
 }
