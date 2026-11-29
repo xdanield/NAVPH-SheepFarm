@@ -22,7 +22,7 @@ Hrateľné jadro hry. Stačí placeholder grafika. Poradie je zhruba také, v ak
 - [x] **P1-04 Boj nožom** – ľavý klik, 10 dmg, dosah 0,4 m, cooldown 2 s; zombie má 100 HP
 - [x] **P1-05 Zombie AI** – algoritmus, spawn vľavo, pohyb pomaly vo svojej linke, zastavenie o obranu, male nasledovanie hrača a chytanie ovce
 - [x] **P1-06 Ohrada s HP** – 200 HP, zombie do nej búchajú po 10
-- [ ] **P1-07 Odnášanie oviec** – 2 zombie pri ovci ju odnesú (stačí, že zmiznú)
+- [x] **P1-07 Odnášanie oviec** – 2 zombie pri ovci ju odnesú (stačí, že zmiznú)
 - [ ] **P1-08 Noc vo vlnách** – 2–3 vlny; 10 zombie, +2 každú noc, +1 za každých 10 oviec nad 10; noc končí, keď zombie zmiznú, nie časovačom
 - [x] **P1-09 Zber surovín** – stromy, kamene, tráva cez E (drevo, kameň, vlákno)
 - [ ] **P1-10 Batoh a sklad** – hotbar 6 slotov + inventár na I ako v Core Keeper (hotové), truhla na farme bez limitu (chýba)
@@ -34,7 +34,7 @@ Hrateľné jadro hry. Stačí placeholder grafika. Poradie je zhruba také, v ak
 
 ## P2 – Mala by byť
 
-- [ ] **P2-01 Zombie ovca** – odnesená ovca sa ďalšiu noc vráti ako zombie (200 HP)
+- [x] **P2-01 Zombie ovca** – odnesená ovca sa ďalšiu noc vráti ako zombie (200 HP)
 - [ ] **P2-02 Ovce utekajú** – pred zombie, navzájom sa odtláčajú
 - [ ] **P2-03 Varenie** – stanica, 2 ingrediencie, objavené recepty sa uložia, inak Mush; bobule, bylinky, huby
 - [ ] **P2-04 Kŕmenie oviec** – Love Potion (+30 % šanca, max 90 %), Thick Stew (treba 3 zombie na odnesenie)

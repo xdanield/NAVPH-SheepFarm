@@ -32,18 +32,7 @@ public class GrabbableSheep : MonoBehaviour
         if (IsBitten) return false;
 
         Bite();
-        if (zombie.zombieSheep)
-        {
-            holders.Add(zombie);
-            zombie.Hold(this);
-            return true;
-        }
-        ZombieAI helper = FindHelper(zombie);
-        if (helper == null) return false;
-
         holders.Add(zombie);
-        holders.Add(helper);
-        helper.Hold(this);
         return true;
     }
 
@@ -135,6 +124,15 @@ public class GrabbableSheep : MonoBehaviour
     void LateUpdate()
     {
         if (!IsHeld) return;
+
+        if (holders.Count == 1 && !holders[0].zombieSheep)
+        {
+            ZombieAI helper = FindHelper(holders[0]);
+            if (helper == null) return;
+
+            holders.Add(helper);
+            helper.Hold(this);
+        }
 
         Vector2 first = holders[0].transform.position;
         Vector2 second = holders.Count > 1 ? (Vector2)holders[1].transform.position : first;
