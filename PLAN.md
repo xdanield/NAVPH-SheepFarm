@@ -28,14 +28,14 @@ Hrateľné jadro hry. Stačí placeholder grafika. Poradie je zhruba také, v ak
 - [ ] **P1-10 Batoh a sklad** – hotbar 6 slotov + inventár na I ako v Core Keeper (hotové), truhla na farme bez limitu (chýba)
 - [ ] **P1-11 Stavanie obrany** – Q, mriežka; plot (2 drevo, 20 HP), bodce (2 drevo + 1 kameň, 15 dmg/s); odstránenie
 - [ ] **P1-12 Ráno** – každý pár má 60 % šancu na jahňa; zhrnutie prežilo / odnesené / narodené
-- [ ] **P1-13 Výhra a prehra** – 100 oviec = výhra; 0 oviec alebo smrť = game over
+- [x] **P1-13 Výhra a prehra** – 100 oviec = výhra; 0 oviec alebo smrť = game over
 - [ ] **P1-14 HUD** – srdcia, čas dňa, počet oviec, hotbar
 - [ ] **P1-15 Menu a pauza** – New Game, Exit; ESC = pauza
 
 ## P2 – Mala by byť
 
 - [x] **P2-01 Zombie ovca** – odnesená ovca sa ďalšiu noc vráti ako zombie (200 HP)
-- [ ] **P2-02 Ovce utekajú** – pred zombie, navzájom sa odtláčajú
+- [x] **P2-02 Ovce utekajú** – pred zombie, navzájom sa odtláčajú
 - [ ] **P2-03 Varenie** – stanica, 2 ingrediencie, objavené recepty sa uložia, inak Mush; bobule, bylinky, huby
 - [ ] **P2-04 Kŕmenie oviec** – Love Potion (+30 % šanca, max 90 %), Thick Stew (treba 3 zombie na odnesenie)
 - [ ] **P2-05 Návrat pred nocou** – kto nie je doma, zobudí sa na farme a stratí polovicu batohu

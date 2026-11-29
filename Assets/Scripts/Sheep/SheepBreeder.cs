@@ -10,8 +10,9 @@ public class SheepBreeder : MonoBehaviour
   [SerializeField] private float lambSpawnRadius = 1f;
   [SerializeField] private string sheepTag = "Sheep";
 
-  private List<Transform> sheep = new List<Transform>();
+  public List<Transform> sheep = new List<Transform>();
   private int lastBreedingDay = -1;
+  private bool gameWon;
 
   void Start()
   {
@@ -64,6 +65,12 @@ public class SheepBreeder : MonoBehaviour
         Instantiate(sheepPrefab, lambSpawnPos, Quaternion.identity);
       }
     }
+
+    if (sheepCount >= 100)
+    {
+      gameWon = true;
+      Time.timeScale = 0f;
+    }
   }
 
   public void UpdateSheepList()
@@ -80,5 +87,10 @@ public class SheepBreeder : MonoBehaviour
   void OnGUI()
   {
     GUI.Label(new Rect(10, 50, 200, 20), "Sheep: " + sheep.Count);
+    
+    if (gameWon)
+    {
+      GUI.Label(new Rect(10, 70, 200, 20), "You Won!");
+    }
   }
 }

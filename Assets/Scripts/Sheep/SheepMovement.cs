@@ -7,7 +7,7 @@ public class SheepMovement : MonoBehaviour
   [SerializeField] private float minIdleTime = 1f;
   [SerializeField] private float maxIdleTime = 3f;
   [SerializeField] private float collisionStunDuration = 0.5f;
-  [SerializeField] private float fleeRange = 2.5f;
+  [SerializeField] private float fleeRange = 2f;
 
   [SerializeField] private float minSoundDelay = 5f;
   [SerializeField] private float maxSoundDelay = 60f;

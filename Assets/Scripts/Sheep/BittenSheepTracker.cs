@@ -8,6 +8,7 @@ public class BittenSheepTracker : MonoBehaviour
   [SerializeField] private GameObject zombieSheepPrefab;
 
   public int ZombieSheepCount { get; private set; }
+  private bool gameOver;
 
   void OnDestroy()
   {
@@ -34,6 +35,11 @@ public class BittenSheepTracker : MonoBehaviour
   {
     ZombieSheepCount++;
     breeder.UpdateSheepList();
+    if (breeder.sheep.Count == 0)
+    {
+      gameOver = true;
+      Time.timeScale = 0f;
+    }
   }
 
   private void OnPhaseChanged(DayPhase phase)
@@ -56,6 +62,14 @@ public class BittenSheepTracker : MonoBehaviour
       Vector3 position = laneLayout.GetSpawnPosition(Random.Range(0, laneLayout.Lanes));
       position.x -= Random.Range(0f, 2f);
       Instantiate(zombieSheepPrefab, position, Quaternion.identity);
+    }
+  }
+
+  void OnGUI()
+  {
+    if (gameOver)
+    {
+      GUI.Label(new Rect(10, 70, 200, 20), "Game Over");
     }
   }
 }
