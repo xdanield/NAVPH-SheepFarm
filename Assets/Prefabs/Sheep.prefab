@@ -11,12 +11,12 @@ GameObject:
   - component: {fileID: 73712857761028402}
   - component: {fileID: 4964024764871185710}
   - component: {fileID: 3477862858499368676}
-  - component: {fileID: 8218319197307349656}
   - component: {fileID: 605354205272263047}
   - component: {fileID: 3516585707175349773}
   - component: {fileID: 3709921308738639425}
   - component: {fileID: 6251378530375050196}
   - component: {fileID: 2697609870710670825}
+  - component: {fileID: 7963759333860311602}
   m_Layer: 8
   m_Name: Sheep
   m_TagString: Sheep
@@ -125,52 +125,6 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 4
---- !u!61 &8218319197307349656
-BoxCollider2D:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6431272298626610446}
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Density: 1
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_ForceSendLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ForceReceiveLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ContactCaptureLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_CallbackLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_IsTrigger: 0
-  m_UsedByEffector: 0
-  m_CompositeOperation: 0
-  m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0.59}
-  m_SpriteTilingProperty:
-    border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.45454547, y: -0.53333336}
-    oldSize: {x: 1.375, y: 0.9375}
-    newSize: {x: 1.375, y: 0.9375}
-    adaptiveTilingThreshold: 0.5
-    drawMode: 0
-    adaptiveTiling: 0
-  m_AutoTiling: 0
-  m_Size: {x: 0.78, y: 0.22}
-  m_EdgeRadius: 0
 --- !u!114 &605354205272263047
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -188,6 +142,7 @@ MonoBehaviour:
   minIdleTime: 1
   maxIdleTime: 3
   collisionStunDuration: 0.5
+  fleeRange: 5
   minSoundDelay: 5
   maxSoundDelay: 60
 --- !u!82 &3516585707175349773
@@ -347,3 +302,40 @@ MonoBehaviour:
   contactWidth: 0.6
   noonContactAlpha: 0.5
   noonContactWidth: 0.8
+--- !u!70 &7963759333860311602
+CapsuleCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6431272298626610446}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0.59}
+  m_Size: {x: 0.78, y: 0.22}
+  m_Direction: 1

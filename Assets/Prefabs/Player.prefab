@@ -11,7 +11,6 @@ GameObject:
   - component: {fileID: 5287558216685327010}
   - component: {fileID: 567502465946521645}
   - component: {fileID: 3113908333363063783}
-  - component: {fileID: 1098514853108525890}
   - component: {fileID: 5599194485952539450}
   - component: {fileID: 3040561594534176791}
   - component: {fileID: 5311495452826722078}
@@ -22,6 +21,7 @@ GameObject:
   - component: {fileID: 1995743694146530988}
   - component: {fileID: 3007597937501343431}
   - component: {fileID: 1128295917864537004}
+  - component: {fileID: -3461679352905088014}
   m_Layer: 7
   m_Name: Player
   m_TagString: Player
@@ -130,52 +130,6 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 4
---- !u!61 &1098514853108525890
-BoxCollider2D:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7841681221009350379}
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Density: 1
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_ForceSendLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ForceReceiveLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ContactCaptureLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_CallbackLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_IsTrigger: 0
-  m_UsedByEffector: 0
-  m_CompositeOperation: 0
-  m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0.09}
-  m_SpriteTilingProperty:
-    border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.5882353, y: 0}
-    oldSize: {x: 1.0625, y: 1.9375}
-    newSize: {x: 1.0625, y: 1.9375}
-    adaptiveTilingThreshold: 0.5
-    drawMode: 0
-    adaptiveTiling: 0
-  m_AutoTiling: 0
-  m_Size: {x: 0.65, y: 0.19}
-  m_EdgeRadius: 0
 --- !u!114 &5599194485952539450
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -349,6 +303,46 @@ MonoBehaviour:
   maxAlpha: 0.5
   footOffset: 0.05
   sortingOrder: -50
+  ignoreLightsOnSelf: 1
   contactShadow: 1
   contactAlpha: 0.3
   contactWidth: 0.6
+  noonContactAlpha: 0.5
+  noonContactWidth: 0.8
+--- !u!70 &-3461679352905088014
+CapsuleCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7841681221009350379}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0.09}
+  m_Size: {x: 0.65, y: 0.19}
+  m_Direction: 1
