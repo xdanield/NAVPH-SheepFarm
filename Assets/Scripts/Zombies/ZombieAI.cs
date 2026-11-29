@@ -32,6 +32,7 @@ public class ZombieAI : MonoBehaviour
     [SerializeField] private float speedVariation = 0.1f;
     [SerializeField] private float laneOffsetRange = 0.3f;
 
+    private Animator animator;
     private State state = State.WalkRight;
     private Rigidbody2D rb;
     private SpriteRenderer spriteRenderer;
@@ -78,6 +79,7 @@ public class ZombieAI : MonoBehaviour
         spriteRenderer = GetComponent<SpriteRenderer>();
         attack = GetComponent<ZombieAttack>();
         bodyCollider = GetComponent<Collider2D>();
+        animator = GetComponent<Animator>();
 
         GameObject playerObject = GameObject.FindWithTag("Player");
         if (playerObject != null) player = playerObject.transform;
@@ -106,6 +108,7 @@ public class ZombieAI : MonoBehaviour
         {
             spriteRenderer.flipX = moveDirection.x < 0f;
         }
+        UpdateAnimation();
     }
 
     void FixedUpdate()
@@ -392,5 +395,11 @@ public class ZombieAI : MonoBehaviour
         Gizmos.DrawWireSphere(transform.position, sheepSightRange);
         Gizmos.color = Color.green;
         Gizmos.DrawWireSphere(transform.position, separationRadius);
+    }
+
+    private void UpdateAnimation()
+    {
+        bool isMoving = rb.linearVelocity.magnitude > 0.01f;
+        animator.SetBool("IsMoving", isMoving);
     }
 }

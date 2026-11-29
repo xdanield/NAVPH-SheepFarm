@@ -17,6 +17,7 @@ GameObject:
   - component: {fileID: 4554804349430434769}
   - component: {fileID: 4361924290709955683}
   - component: {fileID: 8680153173830010621}
+  - component: {fileID: -4697094863420379329}
   m_Layer: 6
   m_Name: Zombie
   m_TagString: Untagged
@@ -231,6 +232,7 @@ MonoBehaviour:
   aggroRange: 2
   giveUpRange: 3.5
   stopDistance: 0.6
+  zombieSheep: 0
   sheepSightRange: 5
   grabRange: 1
   sheepLayers:
@@ -271,6 +273,28 @@ MonoBehaviour:
   contactWidth: 0.6
   noonContactAlpha: 0.5
   noonContactWidth: 0.8
+--- !u!95 &-4697094863420379329
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 663308612698045302}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 0b45a833a8bf0fe45a8a3d84de96b48e, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &7013864381594401960
 GameObject:
   m_ObjectHideFlags: 0
