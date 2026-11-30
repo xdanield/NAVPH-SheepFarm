@@ -43,7 +43,7 @@ Hrateľné jadro hry. Stačí placeholder grafika. Poradie je zhruba také, v ak
 - [ ] **P2-07 Obtiažnosť** – zombie +5 % HP a dmg každú noc; skupina odnesie max 3–4 ovce
 - [ ] **P2-08 Rozmiestnenie zdrojov** – bežné blízko, vzácne ďaleko; na štarte pár plotov a bodcov
 - [ ] **P2-09 Varovanie útoku** – červený výkričník na ľavom okraji
-- [ ] **P2-10 Grafika postáv** – hráčka, ovca, zombie, zombie ovca + animácie
+- [x] **P2-10 Grafika postáv** – hráčka, ovca, zombie, zombie ovca + animácie
 - [ ] **P2-11 Tileset** – farma, les, lúky, stromy, kamene
 - [ ] **P2-12 Ukladanie** – auto-save ráno, Continue v menu
 - [ ] **P2-13 Obrazovka skladu** – presun vecí batoh ↔ truhla
@@ -57,7 +57,7 @@ Hrateľné jadro hry. Stačí placeholder grafika. Poradie je zhruba také, v ak
 - [ ] **P3-04 Vylepšenie ohrady** – elektrický šok, nájdené v lese
 - [ ] **P3-05 Opustené stavby** – šrot a strelný prach
 - [ ] **P3-06 Noc a svetlá** – tma, svetlo okolo farmy
-- [ ] **P3-07 Animácia odnášania oviec**
+- [x] **P3-07 Animácia odnášania oviec**
 - [ ] **P3-08 Záverečná scéna** – stádo zaženie hordu
 - [ ] **P3-09 Presun a otáčanie obrany**
 - [ ] **P3-10 Zvuky a hudba**

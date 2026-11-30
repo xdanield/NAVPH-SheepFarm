@@ -37,13 +37,19 @@ public class PlayerMovement : MonoBehaviour
             facingDirection = moveInput.normalized;
         }
 
-        if (moveInput.x != 0f)
+        if (moveInput.x != 0f && Time.timeScale > 0f)
         {
             spriteRenderer.flipX = moveInput.x < 0f;
         }
 
-        bool isMoving = moveInput != Vector2.zero;
-        animator.SetBool("IsMoving", isMoving);
+        if (moveInput != Vector2.zero && Time.timeScale > 0f)
+        {
+            animator.SetBool("IsMoving", true);
+        }
+        else
+        {
+            animator.SetBool("IsMoving", false);
+        }
     }
 
     void FixedUpdate()
