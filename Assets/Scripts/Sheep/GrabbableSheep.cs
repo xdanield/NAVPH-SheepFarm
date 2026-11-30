@@ -46,7 +46,10 @@ public class GrabbableSheep : MonoBehaviour
 
     public void TakeAway()
     {
-        foreach (ZombieAI zombie in holders)
+        ZombieAI[] zombies = holders.ToArray();
+        holders.Clear();
+
+        foreach (ZombieAI zombie in zombies)
         {
             Destroy(zombie.gameObject);
         }

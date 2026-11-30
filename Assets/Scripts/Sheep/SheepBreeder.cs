@@ -13,6 +13,7 @@ public class SheepBreeder : MonoBehaviour
   public List<Transform> sheep = new List<Transform>();
   private int lastBreedingDay = -1;
   private bool gameWon;
+  public int BornThisNight { get; private set; }
 
   void Start()
   {
@@ -45,6 +46,7 @@ public class SheepBreeder : MonoBehaviour
   private void Breed()
   {
     UpdateSheepList();
+    BornThisNight = 0;
     int sheepCount = sheep.Count;
 
     if (sheepCount < 2)
@@ -63,10 +65,13 @@ public class SheepBreeder : MonoBehaviour
         Vector3 lambSpawnPos = (parent1Pos + parent2Pos) / 2f + (Vector3)(Random.insideUnitCircle * lambSpawnRadius);
 
         Instantiate(sheepPrefab, lambSpawnPos, Quaternion.identity);
+        BornThisNight++;
       }
     }
 
-    if (sheepCount >= 100)
+    UpdateSheepList();
+
+    if (sheep.Count >= 100)
     {
       gameWon = true;
       Time.timeScale = 0f;

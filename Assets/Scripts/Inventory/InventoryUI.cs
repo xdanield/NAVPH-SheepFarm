@@ -95,6 +95,7 @@ public class InventoryUI : MonoBehaviour
 
     private void HandleInput()
     {
+        if (MorningSummaryUI.IsOpen) return;
         var keyboard = Keyboard.current;
         var mouse = Mouse.current;
         if (keyboard == null) return;

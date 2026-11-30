@@ -9,6 +9,8 @@ public class BittenSheepTracker : MonoBehaviour
 
   public int ZombieSheepCount { get; private set; }
   private bool gameOver;
+  public int LostThisNight { get; private set; }
+  public void ResetLostThisNight() => LostThisNight = 0;
 
   void OnDestroy()
   {
@@ -34,6 +36,7 @@ public class BittenSheepTracker : MonoBehaviour
   public void RegisterBittenSheep()
   {
     ZombieSheepCount++;
+    LostThisNight++;
     breeder.UpdateSheepList();
     if (breeder.sheep.Count == 0)
     {

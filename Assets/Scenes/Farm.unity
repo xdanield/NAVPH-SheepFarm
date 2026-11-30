@@ -678,6 +678,7 @@ GameObject:
   - component: {fileID: 1479441211}
   - component: {fileID: 1479441212}
   - component: {fileID: 1479441213}
+  - component: {fileID: 1479441214}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: GameController
@@ -793,6 +794,18 @@ MonoBehaviour:
   laneLayout: {fileID: 0}
   breeder: {fileID: 0}
   zombieSheepPrefab: {fileID: 6431272298626610446, guid: 2a7a3cc51ea7dcb4b9d98e9e9578382f, type: 3}
+--- !u!114 &1479441214
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1479441207}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9c344d3f36e9cf7439eca910fdc35044, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MorningSummaryUI
 --- !u!1001 &1480037131
 PrefabInstance:
   m_ObjectHideFlags: 0
