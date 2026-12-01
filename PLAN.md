@@ -47,7 +47,7 @@ Hrateľné jadro hry. Stačí placeholder grafika. Poradie je zhruba také, v ak
 - [ ] **P2-11 Tileset** – farma, les, lúky, stromy, kamene
 - [ ] **P2-12 Ukladanie** – auto-save ráno, Continue v menu
 - [ ] **P2-13 Obrazovka skladu** – presun vecí batoh ↔ truhla
-- [ ] **P2-14 Animacia hracoveho utoku** - Pridat animaciu nozika k utoku
+- [x] **P2-14 Animacia hracoveho utoku** - Pridat animaciu nozika k utoku
 
 ## P3 – Ak bude čas
 
