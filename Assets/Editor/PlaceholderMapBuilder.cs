@@ -508,6 +508,7 @@ public static partial class PlaceholderMapBuilder
 
         var props = Child(root, "Props");
         var cache = new Dictionary<string, Sprite[]>();
+        int natureLayer = LayerMask.NameToLayer("Nature"); // same layer as the Tree/Rock prefabs (building, zombies)
         foreach (var p in map.props)
         {
             if (p.sprite == LightingSetup.BakedShadowSprite) continue; // tiene robi SpriteShadow
@@ -521,6 +522,7 @@ public static partial class PlaceholderMapBuilder
             }
             if (sprites.Length == 0) continue;
             var go = new GameObject(Path.GetFileName(p.sprite));
+            if (natureLayer >= 0 && p.sprite.StartsWith("Props/trees")) go.layer = natureLayer;
             go.transform.SetParent(props, false);
             go.transform.position = new Vector3(p.x, p.y, 0);
             var sr = go.AddComponent<SpriteRenderer>();
