@@ -680,6 +680,7 @@ GameObject:
   - component: {fileID: 1479441213}
   - component: {fileID: 1479441214}
   - component: {fileID: 1479441215}
+  - component: {fileID: 1479441216}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: GameController
@@ -819,6 +820,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7d392de7525fabc469a54ffab8a3c027, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PauseMenu
+--- !u!114 &1479441216
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1479441207}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1985cafe125c10a45aac72647c37bb99, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HUD
+  heartFull: {fileID: 8699873306669883550, guid: 144d2dd576013734f94a6c120b55b7a0, type: 3}
+  heartEmpty: {fileID: -5639975351981838458, guid: f9220cce21c3edc47b792e55bb968055, type: 3}
+  sheepIcon: {fileID: 3078652205854751837, guid: ba6c1be9277bfc34ea1928d6f086b8ee, type: 3}
+  sunIcon: {fileID: -4240988606268009068, guid: 444504887eb2e94479f6b2c35954cd48, type: 3}
+  moonIcon: {fileID: 7701662321534096311, guid: 417e5f5210a058d42bb40da5bc39d0ca, type: 3}
 --- !u!1001 &1480037131
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -59,9 +59,9 @@ public class DayNightCycle : MonoBehaviour
         PhaseChanged?.Invoke(Phase);
     }
 
-    void OnGUI()
+    /*void OnGUI()
     {
         GUI.Label(new Rect(10, 10, 400, 20),
             $"Day {DayNumber}  |  {Phase}  |  {TimeLeft:0}s left");
-    }
+    }*/
 }

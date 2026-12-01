@@ -91,7 +91,7 @@ public class SheepBreeder : MonoBehaviour
 
   void OnGUI()
   {
-    GUI.Label(new Rect(10, 50, 200, 20), "Sheep: " + sheep.Count);
+    /*GUI.Label(new Rect(10, 50, 200, 20), "Sheep: " + sheep.Count);*/
     
     if (gameWon)
     {

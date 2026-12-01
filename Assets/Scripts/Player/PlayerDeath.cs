@@ -28,7 +28,7 @@ public class PlayerDeath : MonoBehaviour
 
     void OnGUI()
     {
-        GUI.Label(new Rect(10, 30, 400, 20), $"Hearts: {health.CurrentHealth}/{health.Max}");
+        /*GUI.Label(new Rect(10, 30, 400, 20), $"Hearts: {health.CurrentHealth}/{health.Max}");*/
 
         if (gameOver)
         {
