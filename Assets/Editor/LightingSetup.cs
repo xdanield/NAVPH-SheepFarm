@@ -124,7 +124,7 @@ public static class LightingSetup
     // noonRing = kruzok pod objektom len na poludnie, ked vrhany tien zmizne (cez den by bol druhy tien navyse).
     // Dom, ploty a bodaky namiesto kruzku dostanu makky pas pri spodku (Strip) - nizky plot by inak tien
     // skoro nemal, vrhany tien sa schova za plot.
-    static bool UsesStrip(string name) => name == "House" || name == "Spikes" || name == "Fence" || name.StartsWith("PenFence");
+    static bool UsesStrip(string name) => name == "House" || name == "Spikes" || name == "Fence" || name.StartsWith("PenFence") || name.StartsWith("PenGate");
 
     static readonly (string name, bool noonRing, int maxShadows)[] ShadowPrefabs =
     {
@@ -132,6 +132,7 @@ public static class LightingSetup
         ("ScrapPile", true, 2), ("PowderCrate", true, 2), ("HerbPatch", true, 1), ("Mushroom", true, 1), ("GrassTuft", false, 1), ("Spikes", false, 1), ("Fence", false, 2),
         ("PenFence_H", false, 2), ("PenFence_V", false, 2), ("PenFence_H_Rail", false, 2), ("PenFence_V_Rail", false, 2),
         ("PenFence_Corner_BL", false, 2), ("PenFence_Corner_BR", false, 2), ("PenFence_Corner_TL", false, 2), ("PenFence_Corner_TR", false, 2),
+        ("PenGate_H", false, 2), ("PenGate_V", false, 2),
     };
 
     /// Prida SpriteShadow na prefaby zo zoznamu. Existujuci nemeni (tvoje upravy v Inspectore ostanu).

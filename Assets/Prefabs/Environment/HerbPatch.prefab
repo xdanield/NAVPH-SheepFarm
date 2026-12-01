@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 590598684135351463}
   - component: {fileID: 6115940570150137431}
   - component: {fileID: 7371199811980236062}
+  - component: {fileID: 2140833432786205138}
   m_Layer: 0
   m_Name: HerbPatch
   m_TagString: Untagged
@@ -166,3 +167,27 @@ MonoBehaviour:
   gatherSound: {fileID: 0}
   gatherSoundInterval: 0.45
   completeSound: {fileID: 0}
+--- !u!114 &2140833432786205138
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8439870810329084652}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a5a68419f2954f049c352e0da2b9da41, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpriteShadow
+  maxShadows: 1
+  maxAlpha: 0.5
+  footOffset: 0.05
+  sortingOrder: -50
+  ignoreLightsOnSelf: 1
+  contactShadow: 1
+  contactShape: 0
+  contactAlpha: 0
+  contactWidth: 0.6
+  contactHeight: 0.35
+  noonContactAlpha: 0.5
+  noonContactWidth: 0.8

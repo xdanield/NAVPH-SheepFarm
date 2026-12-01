@@ -63,6 +63,19 @@ def up(cells):
     return blur(big, 7)
 
 
+def smooth_up(cells):
+    """Bilinear upsample from cell centres, so contours of the field don't follow the tile grid."""
+    H, W = cells.shape
+    ys = np.clip((np.arange(H * T) + 0.5) / T - 0.5, 0, H - 1)
+    xs = np.clip((np.arange(W * T) + 0.5) / T - 0.5, 0, W - 1)
+    y0, x0 = np.minimum(ys.astype(int), H - 2), np.minimum(xs.astype(int), W - 2)
+    fy, fx = (ys - y0)[:, None], (xs - x0)[None, :]
+    c = cells.astype(float)
+    top = c[y0][:, x0] * (1 - fx) + c[y0][:, x0 + 1] * fx
+    bot = c[y0 + 1][:, x0] * (1 - fx) + c[y0 + 1][:, x0 + 1] * fx
+    return blur(top * (1 - fy) + bot * fy, 3)
+
+
 def tidy(mask):
     """Odstrani osamele pixely (vyzeraju ako sum, nie pixelart)."""
     m = mask.astype(int)
@@ -93,10 +106,11 @@ def texture(tiles, variant_of_cell, h, w):
     return arr[idx, yy % T, xx % T]
 
 
-def paint(kind, tiles, seed, var_of):
+def paint(kind, tiles, seed, var_of, dark=None):
     """
     kind: pole H x W (riadok 0 = HORE na obrazovke) s hodnotami grass|dark|dirt|water.
     tiles: dict nazov -> zoznam 16x16 obrazkov. var_of(nazov) -> pole H x W s variantami.
+    dark: optional H x W field (> 0 = dark grass); gives dark patches organic edges instead of tile-shaped ones.
     Vrati RGB obrazok (numpy uint8) a masku vody v pixeloch.
     """
     H, W = kind.shape
@@ -104,13 +118,19 @@ def paint(kind, tiles, seed, var_of):
     is_ = lambda k: (kind == k)
 
     # --- tvary v pixeloch
-    light = up(is_("grass") | is_("water")) + edge_noise(h, w, seed + 1) > 0.5
     water = up(is_("water")) + 0.8 * edge_noise(h, w, seed + 2) > 0.5
-    dirt_f, dark_f = up(is_("dirt")), up(is_("dark"))
+    if dark is None:
+        light = up(is_("grass") | is_("water")) + edge_noise(h, w, seed + 1) > 0.5
+        dirt_f, dark_f = up(is_("dirt")), up(is_("dark"))
+        under_dirt = dirt_f > dark_f
+    else:
+        grassy = up(~is_("dirt")) + edge_noise(h, w, seed + 1) > 0.5
+        light = grassy & ~(smooth_up(dark) + 0.12 * edge_noise(h, w, seed + 3) > 0)
+        under_dirt = ~grassy
     light, water = tidy(light), tidy(water)
     light &= ~water
 
-    img = np.where((dirt_f > dark_f)[..., None], texture(tiles["dirt"], var_of("dirt"), h, w),
+    img = np.where(under_dirt[..., None], texture(tiles["dirt"], var_of("dirt"), h, w),
                    texture(tiles["grass_dark"], var_of("grass_dark"), h, w))
 
     # --- svetla trava: tien pod okrajom (a slabsi po bokoch), tmavsi pixel na spodnom okraji
