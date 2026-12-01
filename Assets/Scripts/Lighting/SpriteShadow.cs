@@ -24,20 +24,29 @@ public class SpriteShadow : MonoBehaviour
     [Tooltip("Tmavost tiena tohto objektu (0 = neviditelny, 1 = ciste cierny). Este sa nasobi " +
              "DayNightLighting.shadowOpacity - tam sa nastavuju tiene celkovo, aj vyska lamp a dlzka tienov.")]
     [Range(0f, 1f)] [SerializeField] private float maxAlpha = 0.5f;
-    [Tooltip("Posun linie noh od spodku spritu (ak ma sprite pod nohami prazdne pixely).")]
+    [Tooltip("Posun linie noh od spodku spritu: odtial zacina tien. Ak nieco trci pod objekt (schody pred domom) " +
+             "alebo su pod nohami prazdne pixely, nastav sem ich vysku (px / 16), inak bude medzi objektom a tienom medzera.")]
     [SerializeField] private float footOffset = 0.05f;
     [Tooltip("Sorting order tiena: nad zemou (-300..-85), pod postavami (0).")]
     [SerializeField] private int sortingOrder = -50;
     [Tooltip("Svetlo, ktore lezi vnutri spritu (lampa na dome, ohen pod hrncom), patri k objektu a tien od neho nevrha.")]
     [SerializeField] private bool ignoreLightsOnSelf = true;
 
+    public enum ContactShape { Ellipse, Strip }
+
     [Header("Kontaktny tien pod nohami")]
     [Tooltip("Postavy: kruzok stale. Stromy, kamene, predmety: contactAlpha = 0, kruzok len na poludnie, " +
              "inak by popri vrhanom tieni vyzeral ako druhy tien.")]
     [SerializeField] private bool contactShadow = true;
+    [Tooltip("Ellipse = kruzok (postavy, predmety). Strip = makky pas cez celu sirku spritu, susedne diely " +
+             "plotu sa spoja bez svov (ploty, dom, bodaky). Nizky siroky plot by inak tien skoro nemal - " +
+             "vrhany tien sa schova za plot.")]
+    [SerializeField] private ContactShape contactShape = ContactShape.Ellipse;
     [Range(0f, 1f)] [SerializeField] private float contactAlpha = 0.3f;
-    [Tooltip("Sirka elipsy v nasobkoch sirky spritu.")]
+    [Tooltip("Sirka elipsy/pasu v nasobkoch sirky spritu (pas pre ploty = 1, aby diely presne nadvazovali).")]
     [SerializeField] private float contactWidth = 0.6f;
+    [Tooltip("Len pre Strip: vyska pasu v jednotkach (3/4 su pod spodkom spritu, zvysok schovany za nim).")]
+    [SerializeField] private float contactHeight = 0.35f;
     [Tooltip("Ked je slnko presne nad hlavou: tmavost a sirka kruzku pod nohami.")]
     [Range(0f, 1f)] [SerializeField] private float noonContactAlpha = 0.5f;
     [SerializeField] private float noonContactWidth = 0.8f;
@@ -52,6 +61,7 @@ public class SpriteShadow : MonoBehaviour
     {
         public Transform outer, inner;
         public SpriteRenderer renderer;
+        public MaterialPropertyBlock block;
     }
 
     private SpriteRenderer body;
@@ -59,11 +69,36 @@ public class SpriteShadow : MonoBehaviour
     private readonly List<Caster> casters = new List<Caster>();
     private SpriteRenderer contact;
 
-    private static Sprite ellipse;
+    private static Sprite ellipse, strip;
+    const float EllipseAspect = 12f / 32f; // vyska / sirka textury elipsy
+    private static Material softMaterial;
+    private static bool softMaterialTried;
+    private static readonly Dictionary<Sprite, Vector4> uvRects = new Dictionary<Sprite, Vector4>();
+    private static readonly int ShadowRectId = Shader.PropertyToID("_ShadowRect");
+    private static readonly int ShadowTexelId = Shader.PropertyToID("_ShadowTexel");
+    private static readonly int ShadowSoftId = Shader.PropertyToID("_ShadowSoft");
 
     void Awake()
     {
         body = GetComponent<SpriteRenderer>();
+        Build();
+    }
+
+    /// <summary>
+    /// Vytvori objekty tienov. Vola sa aj po rekompilacii skriptov pocas Play: Unity vtedy zoznam views
+    /// vyprazdni (ShadowView nie je serializovatelny), ale Awake znova nezavola a stare tiene by zamrzli.
+    /// </summary>
+    void Build()
+    {
+        for (int i = transform.childCount - 1; i >= 0; i--)
+        {
+            var child = transform.GetChild(i);
+            bool oldView = child.name.StartsWith("Shadow") && child.Find("Shear") != null;
+            if (oldView || child.name == "ContactShadow") Destroy(child.gameObject);
+        }
+        views.Clear();
+        contact = null;
+
         for (int i = 0; i < maxShadows; i++) views.Add(CreateView(i));
 
         if (contactShadow)
@@ -71,7 +106,7 @@ public class SpriteShadow : MonoBehaviour
             var go = new GameObject("ContactShadow");
             go.transform.SetParent(transform, false);
             contact = go.AddComponent<SpriteRenderer>();
-            contact.sprite = Ellipse();
+            contact.sprite = contactShape == ContactShape.Strip ? Strip() : Ellipse();
             contact.sharedMaterial = body.sharedMaterial;
             contact.sortingLayerID = body.sortingLayerID;
             contact.sortingOrder = sortingOrder;
@@ -92,7 +127,10 @@ public class SpriteShadow : MonoBehaviour
         var sprite = new GameObject("Sprite");
         sprite.transform.SetParent(v.inner, false);
         v.renderer = sprite.AddComponent<SpriteRenderer>();
-        v.renderer.sharedMaterial = body.sharedMaterial; // cierna * svetlo = stale cierna
+        // Makky tien (shader SpriteShadowSoft). Ak by chybal, ostry tien s materialom postavy (cierna * svetlo = cierna).
+        var soft = SoftMaterial();
+        v.renderer.sharedMaterial = soft != null ? soft : body.sharedMaterial;
+        if (soft != null) v.block = new MaterialPropertyBlock();
         v.renderer.sortingLayerID = body.sortingLayerID;
         v.renderer.sortingOrder = sortingOrder;
         v.renderer.color = Color.clear;
@@ -101,6 +139,8 @@ public class SpriteShadow : MonoBehaviour
 
     void LateUpdate()
     {
+        if (views.Count == 0) Build(); // po rekompilacii v Play
+
         // Mimo kamery nic nepocitame (v Explore su stovky stromov). Tien moze siahat za sprite,
         // preto je okolo obrazovky rezerva (offscreenMargin).
         bool visible = body.enabled && body.sprite != null && NearCamera(body.bounds);
@@ -117,10 +157,15 @@ public class SpriteShadow : MonoBehaviour
 
         if (contact != null)
         {
-            contact.transform.localPosition = foot;
             float noon = DayNightLighting.SunOverhead; // slnko nad hlavou -> tien je len kruzok pod nohami
             float width = b.size.x * Mathf.Lerp(contactWidth, noonContactWidth, noon);
-            contact.transform.localScale = new Vector3(width, width, 1f);
+            float height = contactShape == ContactShape.Strip ? contactHeight : width * EllipseAspect;
+            contact.transform.localScale = contactShape == ContactShape.Strip
+                ? new Vector3(width, contactHeight, 1f) // pas ma 1x1 jednotku
+                : new Vector3(width, width, 1f);
+            // Stred mierne pod spodkom spritu: sprite sa kresli nad tienom, takze tien centrovany na nohach
+            // by bol skoro cely schovany (vykukol by 1 pixel). Takto su 3/4 vidno pod nohami.
+            contact.transform.localPosition = new Vector2(centerX, foot.y - height * 0.25f);
             contact.color = new Color(0f, 0f, 0f, Mathf.Lerp(contactAlpha, noonContactAlpha, noon) * body.color.a);
         }
 
@@ -138,6 +183,7 @@ public class SpriteShadow : MonoBehaviour
             v.renderer.sprite = body.sprite;
             v.renderer.flipX = body.flipX;
             ApplyShear(v, foot, casters[i].shear);
+            if (v.block != null) ApplySoftness(v);
             v.renderer.color = new Color(0f, 0f, 0f, maxAlpha * DayNightLighting.ShadowOpacity * casters[i].strength * body.color.a);
         }
     }
@@ -176,6 +222,41 @@ public class SpriteShadow : MonoBehaviour
             casters.Add(new Caster { shear = DayNightLighting.SunShadow, strength = sun });
 
         casters.Sort((x, y) => y.strength.CompareTo(x.strength));
+    }
+
+    static Material SoftMaterial()
+    {
+        if (!softMaterialTried)
+        {
+            softMaterialTried = true;
+            var shader = Shader.Find("Hidden/Baa-ricade/SpriteShadowSoft");
+            if (shader != null) softMaterial = new Material(shader) { name = "SpriteShadowSoft" };
+            else Debug.LogWarning("SpriteShadow: shader Hidden/Baa-ricade/SpriteShadowSoft chyba (Assets/Resources/Shaders), tiene budu ostre.");
+        }
+        return softMaterial;
+    }
+
+    /// Shader potrebuje vediet, kde je sprite v texture (UV) a kde su nohy - odtial rata, ako daleko je pixel od zeme.
+    void ApplySoftness(ShadowView v)
+    {
+        var sprite = body.sprite;
+        if (!uvRects.TryGetValue(sprite, out var rect))
+        {
+            Vector2 min = Vector2.one, max = Vector2.zero;
+            foreach (var uv in sprite.uv) { min = Vector2.Min(min, uv); max = Vector2.Max(max, uv); }
+            rect = new Vector4(min.x, min.y, max.x, max.y);
+            uvRects[sprite] = rect;
+        }
+        var tex = sprite.texture;
+        float texelX = 1f / tex.width, texelY = 1f / tex.height;
+        // Linia noh v UV: spodok spritu (= sprite.bounds.min.y) + footOffset, jednotky -> pixely cez PPU
+        float footV = rect.y + footOffset * sprite.pixelsPerUnit * texelY;
+
+        v.renderer.GetPropertyBlock(v.block);
+        v.block.SetVector(ShadowRectId, rect);
+        v.block.SetVector(ShadowTexelId, new Vector4(texelX, texelY, footV, 0f));
+        v.block.SetVector(ShadowSoftId, new Vector4(DayNightLighting.ShadowBlurFeet, DayNightLighting.ShadowBlurHead, DayNightLighting.ShadowHeadAlpha, 0f));
+        v.renderer.SetPropertyBlock(v.block);
     }
 
     const float offscreenMargin = 6f;
@@ -227,14 +308,14 @@ public class SpriteShadow : MonoBehaviour
         v.renderer.transform.localPosition = -foot;
     }
 
-    /// <summary>Pixelova elipsa 16x6 so zubatym okrajom (1 jednotka siroka), vytvori sa raz.</summary>
+    /// <summary>Makka elipsa (1 jednotka siroka, tmavsi stred, plynuly okraj), vytvori sa raz.</summary>
     static Sprite Ellipse()
     {
         if (ellipse != null) return ellipse;
-        const int w = 16, hgt = 6;
+        const int w = 32, hgt = 12;
         var tex = new Texture2D(w, hgt, TextureFormat.RGBA32, false)
         {
-            filterMode = FilterMode.Point,
+            filterMode = FilterMode.Bilinear,
             wrapMode = TextureWrapMode.Clamp,
             name = "ContactShadow"
         };
@@ -243,13 +324,39 @@ public class SpriteShadow : MonoBehaviour
         {
             float nx = (x + 0.5f - w * 0.5f) / (w * 0.5f);
             float ny = (y + 0.5f - hgt * 0.5f) / (hgt * 0.5f);
-            float dd = nx * nx + ny * ny;
-            float alpha = dd <= 0.45f ? 1f : dd <= 1f ? 0.55f : 0f; // jadro + svetlejsi okraj
+            float dd = Mathf.Sqrt(nx * nx + ny * ny);
+            float alpha = 1f - Mathf.SmoothStep(0.3f, 1f, dd); // plny stred, okraj sa straca
             tex.SetPixel(x, y, new Color(1f, 1f, 1f, alpha));
         }
         tex.Apply();
         ellipse = Sprite.Create(tex, new Rect(0, 0, w, hgt), new Vector2(0.5f, 0.5f), w);
         ellipse.name = "ContactShadow";
         return ellipse;
+    }
+
+    /// <summary>
+    /// Makky pas 1x1 jednotka: do strany rovnaky (diely plotu vedla seba sa spoja bez svu),
+    /// hore a dole sa plynulo straca. Vytvori sa raz.
+    /// </summary>
+    static Sprite Strip()
+    {
+        if (strip != null) return strip;
+        const int w = 16, hgt = 16;
+        var tex = new Texture2D(w, hgt, TextureFormat.RGBA32, false)
+        {
+            filterMode = FilterMode.Bilinear,
+            wrapMode = TextureWrapMode.Clamp,
+            name = "ContactStrip"
+        };
+        for (int y = 0; y < hgt; y++)
+        {
+            float ny = Mathf.Abs((y + 0.5f - hgt * 0.5f) / (hgt * 0.5f));
+            float alpha = 1f - Mathf.SmoothStep(0.2f, 1f, ny);
+            for (int x = 0; x < w; x++) tex.SetPixel(x, y, new Color(1f, 1f, 1f, alpha));
+        }
+        tex.Apply();
+        strip = Sprite.Create(tex, new Rect(0, 0, w, hgt), new Vector2(0.5f, 0.5f), w); // 1x1 jednotka
+        strip.name = "ContactStrip";
+        return strip;
     }
 }

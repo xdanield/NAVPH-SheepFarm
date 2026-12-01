@@ -31,7 +31,7 @@ using UnityEngine.Tilemaps;
 /// Layout (pohlad zhora, 1 tile = 16 px = 1 unit, lavy dolny roh je (0, 0)):
 ///
 ///    ~~~~~~~~~~ vyhlad: obloha, zapad slnka, hory, mesto vlavo (pozadie, parallax) ~~~~~~~~~~
-///    ########## okraj kopca (utes) ##########  ##  <- cestou hore sa ide na Explore
+///    ,,,,,,,,,,,,,, hrana kopca (travnata, za nou vyhlad) ,,,,,,  <- cestou hore sa ide na Explore
 ///    TT                                      ||     DOM   TT
 ///    TT les   bodce [=====  OHRADA  =====]   ||=====dvere TT
 ///    TT  <- zombie  [     ovce        ]             |
@@ -52,6 +52,8 @@ public static partial class PlaceholderMapBuilder
     const int HouseWidth = 8, HouseHeight = 7;
     const int ExitX = 44;                                            // stred cesty, ktora vedie hore na Explore
     static readonly int[] ZombieLanes = { 11, 17, 23 };              // riadky, kde zombie vychadzaju z lesa
+    // Must lie on a pen edge, not on a corner.
+    static readonly Vector2Int[] PenGates = { new Vector2Int(40, 21), new Vector2Int(21, 26) };
     const int Seed = 12345;
 
     const string PlaceholderDir = "Assets/Art/Placeholder";
@@ -79,6 +81,7 @@ public static partial class PlaceholderMapBuilder
     class BackdropDef
     {
         public string Name, Aseprite; public float Follow; public int Order; public Func<Px> Paint;
+        public float Y;
     }
 
     // Placeholdery pre dlazdice, kym nie su nakreslene (ostatne dlazdice dostanu bodku).
@@ -106,6 +109,9 @@ public static partial class PlaceholderMapBuilder
         new PrefabDef { Name = "PenFence_Corner_BR", Aseprite = "Objects/pen_fence", Frame = 5, Paint = () => Px.Fence("5d3a24", "8b5a2b", 2), ColliderSize = Vector2.one, ColliderOffset = new Vector2(0, 0.5f) },
         new PrefabDef { Name = "PenFence_Corner_TL", Aseprite = "Objects/pen_fence", Frame = 6, Paint = () => Px.Fence("5d3a24", "8b5a2b", 2), ColliderSize = Vector2.one, ColliderOffset = new Vector2(0, 0.5f) },
         new PrefabDef { Name = "PenFence_Corner_TR", Aseprite = "Objects/pen_fence", Frame = 7, Paint = () => Px.Fence("5d3a24", "8b5a2b", 2), ColliderSize = Vector2.one, ColliderOffset = new Vector2(0, 0.5f) },
+        // pen_gate.aseprite: 0 H closed, 1 H open, 2 V closed, 3 V open (open = frame + 1, see ApplyGate)
+        new PrefabDef { Name = "PenGate_H", Aseprite = "Objects/pen_gate", Frame = 0, Paint = () => Px.Fence("8b5a2b", "c08552", 0), ColliderSize = Vector2.one, ColliderOffset = new Vector2(0, 0.5f) },
+        new PrefabDef { Name = "PenGate_V", Aseprite = "Objects/pen_gate", Frame = 2, Paint = () => Px.Fence("8b5a2b", "c08552", 1), ColliderSize = Vector2.one, ColliderOffset = new Vector2(0, 0.5f) },
         new PrefabDef { Name = "Fence", Aseprite = "Objects/fence", Paint = () => Px.Fence("8b5a2b", "c08552", 1), ColliderSize = Vector2.one, ColliderOffset = new Vector2(0, 0.5f) },
         new PrefabDef { Name = "Spikes", Aseprite = "Objects/spikes", Paint = Px.Spikes, ColliderSize = new Vector2(0.9f, 0.9f), ColliderOffset = new Vector2(0, 0.5f), Trigger = true },
         new PrefabDef { Name = "Chest", Aseprite = "Objects/chest", Paint = Px.Chest, ColliderSize = new Vector2(0.9f, 0.6f), ColliderOffset = new Vector2(0, 0.3f) },
@@ -115,6 +121,8 @@ public static partial class PlaceholderMapBuilder
         // Zbieratelne veci z Explore (les: huby, ruiny: srot). Kym nie je .aseprite, maju placeholder.
         new PrefabDef { Name = "Mushroom", Aseprite = "Objects/mushroom", Paint = Px.Mushroom, ColliderSize = new Vector2(0.6f, 0.4f), ColliderOffset = new Vector2(0, 0.2f), Trigger = true },
         new PrefabDef { Name = "ScrapPile", Aseprite = "Objects/scrap_pile", Paint = Px.ScrapPile, ColliderSize = new Vector2(0.9f, 0.5f), ColliderOffset = new Vector2(0, 0.25f) },
+        new PrefabDef { Name = "HerbPatch", Aseprite = "Objects/herb_patch", Paint = Px.HerbPatch, ColliderSize = new Vector2(0.6f, 0.4f), ColliderOffset = new Vector2(0, 0.2f), Trigger = true },
+        new PrefabDef { Name = "PowderCrate", Aseprite = "Objects/powder_crate", Paint = Px.PowderCrate, ColliderSize = new Vector2(0.9f, 0.5f), ColliderOffset = new Vector2(0, 0.25f) },
     };
 
     // Follow: ako velmi sa vrstva hybe s kamerou (1 = nekonecne daleko). Order: co je vpredu.
@@ -123,6 +131,8 @@ public static partial class PlaceholderMapBuilder
         new BackdropDef { Name = "Sky", Aseprite = "Background/sky", Follow = 0.9f, Order = -300, Paint = Px.Sky },
         new BackdropDef { Name = "Mountains", Aseprite = "Background/mountains", Follow = 0.7f, Order = -290, Paint = Px.Mountains },
         new BackdropDef { Name = "City", Aseprite = "Background/city", Follow = 0.5f, Order = -280, Paint = Px.City },
+        // Starts below the crest, otherwise a gap shows between the grass and the backdrop.
+        new BackdropDef { Name = "Valley", Aseprite = "Background/valley", Follow = 0.3f, Order = -270, Paint = Px.Valley, Y = -1.5f },
     };
 
     // ---------------------------------------------------------------- menu
@@ -323,6 +333,7 @@ public static partial class PlaceholderMapBuilder
                 var sr = contents.GetComponent<SpriteRenderer>();
                 if (sr != null) sr.sprite = sprite;
                 ApplyGathering(contents, def);
+                ApplyGate(contents, def);
                 PrefabUtility.SaveAsPrefabAsset(contents, path);
                 PrefabUtility.UnloadPrefabContents(contents);
             }
@@ -337,6 +348,7 @@ public static partial class PlaceholderMapBuilder
                 col.offset = def.ColliderOffset;
                 col.isTrigger = def.Trigger;
                 ApplyGathering(go, def);
+                ApplyGate(go, def);
                 PrefabUtility.SaveAsPrefabAsset(go, path);
                 UnityEngine.Object.DestroyImmediate(go);
             }
@@ -346,6 +358,17 @@ public static partial class PlaceholderMapBuilder
     }
 
     /// Nakresleny frame z .aseprite, inak vygenerovany placeholder PNG.
+    static void ApplyGate(GameObject root, PrefabDef def)
+    {
+        if (!def.Name.StartsWith("PenGate")) return;
+        var gate = root.GetComponent<Gate>();
+        if (gate == null) gate = root.AddComponent<Gate>();
+        var so = new SerializedObject(gate);
+        so.FindProperty("closedSprite").objectReferenceValue = ResolveSprite(def.Aseprite, def.Frame, $"Objects/{def.Name}", def.Paint);
+        so.FindProperty("openSprite").objectReferenceValue = ResolveSprite(def.Aseprite, def.Frame + 1, $"Objects/{def.Name}_Open", def.Paint);
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+
     static Sprite ResolveSprite(string aseprite, int frame, string placeholderName, Func<Px> paint)
     {
         string asePath = $"Assets/Art/{aseprite}.aseprite";
@@ -389,7 +412,7 @@ public static partial class PlaceholderMapBuilder
         public MapProp[] props;         // dekoracie (stromy, kriky, kamene, tiene...)
     }
     [Serializable] class MapLayer { public string name; public int order; public bool collision, hidden; public int[] cells; }
-    [Serializable] class MapObject { public string prefab; public int x, y; }
+    [Serializable] class MapObject { public string prefab; public int x, y; public bool flip; }
     [Serializable] class MapProp { public string sprite; public int frame, order; public float x, y, cw, ch; public bool collider, flip; }
 
     /// Spusti Python generator mapy. Vrati false, ak sa nepodarilo (detaily v Console).
@@ -478,12 +501,14 @@ public static partial class PlaceholderMapBuilder
         var nature = Child(root, "Nature");
         foreach (var o in map.objects)
         {
-            if (prefabs.TryGetValue(o.prefab, out var prefab)) Spawn(prefab, nature, o.x, o.y);
-            else Debug.LogWarning($"Prefab '{o.prefab}' z mapy neexistuje.");
+            if (!prefabs.TryGetValue(o.prefab, out var prefab)) { Debug.LogWarning($"Prefab '{o.prefab}' z mapy neexistuje."); continue; }
+            var go = Spawn(prefab, nature, o.x, o.y);
+            if (o.flip && go.TryGetComponent<SpriteRenderer>(out var sr)) sr.flipX = true;
         }
 
         var props = Child(root, "Props");
         var cache = new Dictionary<string, Sprite[]>();
+        int natureLayer = LayerMask.NameToLayer("Nature"); // building and zombies rely on it, like on the Tree/Rock prefabs
         foreach (var p in map.props)
         {
             if (p.sprite == LightingSetup.BakedShadowSprite) continue; // tiene robi SpriteShadow
@@ -497,6 +522,7 @@ public static partial class PlaceholderMapBuilder
             }
             if (sprites.Length == 0) continue;
             var go = new GameObject(Path.GetFileName(p.sprite));
+            if (natureLayer >= 0 && p.sprite.StartsWith("Props/trees")) go.layer = natureLayer;
             go.transform.SetParent(props, false);
             go.transform.position = new Vector3(p.x, p.y, 0);
             var sr = go.AddComponent<SpriteRenderer>();
@@ -551,7 +577,8 @@ public static partial class PlaceholderMapBuilder
         {
             bool vEdge = x == Pen.xMin || x == Pen.xMax - 1;
             bool hEdge = y == Pen.yMin || y == Pen.yMax - 1;
-            if (vEdge && hEdge) Spawn(p[$"PenFence_Corner_{(y == Pen.yMin ? "B" : "T")}{(x == Pen.xMin ? "L" : "R")}"], pen, x, y);
+            if (vEdge != hEdge && PenGates.Contains(new Vector2Int(x, y))) Spawn(p[hEdge ? "PenGate_H" : "PenGate_V"], pen, x, y);
+            else if (vEdge && hEdge) Spawn(p[$"PenFence_Corner_{(y == Pen.yMin ? "B" : "T")}{(x == Pen.xMin ? "L" : "R")}"], pen, x, y);
             else if (hEdge) Spawn(p[FencePost(x - Pen.xMin, Pen.width) ? "PenFence_H" : "PenFence_H_Rail"], pen, x, y);
             else if (vEdge) Spawn(p[FencePost(y - Pen.yMin, Pen.height) ? "PenFence_V" : "PenFence_V_Rail"], pen, x, y);
         }
@@ -584,13 +611,13 @@ public static partial class PlaceholderMapBuilder
 
     static void BuildBackdrop(Transform root, Dictionary<string, Sprite> sprites)
     {
-        // Spodok pozadia je schovany za utesom, aby nebola medzera.
+        // Spodok pozadia je schovany za hranou kopca, aby nebola medzera.
         var basePos = new Vector3(Width / 2f, Height - CliffRows + 0.5f, 0);
         foreach (var def in Backdrop)
         {
             var go = new GameObject(def.Name);
             go.transform.SetParent(root, false);
-            go.transform.position = basePos;
+            go.transform.position = basePos + Vector3.up * def.Y;
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = sprites[def.Name];
             sr.sortingOrder = def.Order;
@@ -615,10 +642,11 @@ public static partial class PlaceholderMapBuilder
         return Mathf.Min(i, len - 1 - i) % 2 == 0;
     }
 
-    static void Spawn(GameObject prefab, Transform parent, int x, int y)
+    static GameObject Spawn(GameObject prefab, Transform parent, int x, int y)
     {
         var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
         go.transform.position = new Vector3(x + 0.5f, y, 0); // pivot je dole v strede = spodok bunky
+        return go;
     }
 
     static GameObject Marker(Transform parent, string name, Vector3 pos, int icon)
@@ -1051,6 +1079,48 @@ public static partial class PlaceholderMapBuilder
             return px;
         }
 
+        public static Px HerbPatch()
+        {
+            var px = new Px(16, 16);
+            px.Rect(7, 0, 8, 6, "4f8a3a");
+            px.Ellipse(4.5f, 4, 3, 2.5f, "4f8a3a");
+            px.Ellipse(11.5f, 4, 3, 2.5f, "4f8a3a");
+            px.Ellipse(6, 8, 3, 2.5f, "6aa84f");
+            px.Ellipse(10, 8, 3, 2.5f, "6aa84f");
+            px.Ellipse(8, 11, 2.5f, 2.5f, "8cc265");
+            px.Rect(8, 12, 8, 12, "f2eadb");
+            px.Rect(5, 9, 5, 9, "f2eadb");
+            px.Rect(11, 9, 11, 9, "f2eadb");
+            px.Outline();
+            return px;
+        }
+
+        public static Px PowderCrate()
+        {
+            var px = new Px(16, 16);
+            px.Rect(2, 0, 13, 11, "8b5a2b");
+            px.Rect(2, 11, 13, 11, "c08552");
+            px.Rect(2, 5, 13, 6, "5d3a24");
+            px.Rect(2, 0, 2, 11, "5d3a24");
+            px.Rect(13, 0, 13, 11, "5d3a24");
+            px.Rect(6, 7, 9, 10, "1e1e24");
+            px.Rect(7, 8, 8, 9, "c0392b");
+            px.Outline();
+            return px;
+        }
+
+        public static Px PowderCrateOpen()
+        {
+            var px = new Px(16, 16);
+            px.Rect(2, 0, 13, 5, "8b5a2b");
+            px.Rect(2, 5, 13, 5, "5d3a24");
+            px.Rect(3, 3, 12, 4, "3a2618");
+            px.Rect(1, 0, 4, 1, "c08552");
+            px.Rect(11, 6, 14, 7, "c08552");
+            px.Outline();
+            return px;
+        }
+
         // ---- pozadie (1024 px x2 = sirka mapy)
 
         public static Px Sky()
@@ -1095,6 +1165,25 @@ public static partial class PlaceholderMapBuilder
             }
             px.Silhouette(x => 20 + 6 * Mathf.Sin(x * 0.013f) + 4 * Mathf.Sin(x * 0.031f + 1), "3d5a3a"); // kopce
             px.Silhouette(x => 10 + 3 * Mathf.Sin(x * 0.02f + 2), "2f4a30");
+            return px;
+        }
+
+        /// Fallback until Background/valley.aseprite is drawn.
+        public static Px Valley()
+        {
+            var px = new Px(1024, 64);
+            float Canopy(int x, float seed) => Mathf.Abs(Mathf.Sin(x * 0.31f + seed)) * 2f + Mathf.Abs(Mathf.Sin(x * 0.13f + seed * 2)) * 1.5f;
+            float Far(int x) => 50 + 5 * Mathf.Sin(x * 0.009f + 1) + 3 * Mathf.Sin(x * 0.023f) + Canopy(x, 4) * 0.5f;
+            float Mid(int x) => 40 + 4 * Mathf.Sin(x * 0.014f + 3) + 2 * Mathf.Sin(x * 0.041f) + Canopy(x, 1);
+            float Near(int x) => 30 + 3 * Mathf.Sin(x * 0.019f + 5) + Canopy(x, 7) * 1.4f;
+            px.Silhouette(Far, "b9bf9c");
+            px.Silhouette(x => Far(x) - 1, "a3b08d");
+            px.Silhouette(Mid, "8fa970");
+            px.Silhouette(x => Mid(x) - 1, "7e9a62");
+            px.Silhouette(Near, "668a4c");
+            px.Silhouette(x => Near(x) - 1, "47693a");
+            for (int x = 0; x < px.w; x++)
+                if (Mathf.Sin(x * 0.05f) > 0.85f) px.Rect(x, (int)Mid(x) - 6, x, (int)Mid(x) - 4, "759259");
             return px;
         }
     }

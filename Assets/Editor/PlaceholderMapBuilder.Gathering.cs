@@ -29,6 +29,8 @@ public static partial class PlaceholderMapBuilder
         public Func<Px> DepletedPaint;
         public bool BlockWhenDepleted;
         public int RegrowDays;
+        public string BonusItem;
+        public float BonusChance;
     }
 
     // Startovne hodnoty, doladia sa pri testovani (aj priamo v Inspectore na prefabe).
@@ -42,7 +44,11 @@ public static partial class PlaceholderMapBuilder
                         DepletedFrame = 1, DepletedPaint = Px.BerryBushEmpty, BlockWhenDepleted = true, RegrowDays = 2 },
         // Explore: huby v lese, srot v ruinach (vzacny, daleko od farmy, dlho sa obnovuje)
         new GatherDef { Prefab = "Mushroom", Item = "mushroom", Action = "Pick mushrooms", Min = 1, Max = 2, Time = 0.5f, RegrowDays = 2 },
-        new GatherDef { Prefab = "ScrapPile", Item = "scrap", Action = "Search scrap", Min = 1, Max = 2, Time = 2.5f, RegrowDays = 5 },
+        new GatherDef { Prefab = "ScrapPile", Item = "scrap", Action = "Search scrap", Min = 1, Max = 2, Time = 2.5f, RegrowDays = 5,
+                        BonusItem = "gunpowder", BonusChance = 0.15f },
+        new GatherDef { Prefab = "HerbPatch", Item = "herbs", Action = "Pick herbs", Min = 1, Max = 2, Time = 0.6f, RegrowDays = 1 },
+        new GatherDef { Prefab = "PowderCrate", Item = "gunpowder", Action = "Open crate", Min = 1, Max = 1, Time = 2.0f,
+                        DepletedFrame = 1, DepletedPaint = Px.PowderCrateOpen, BlockWhenDepleted = true, RegrowDays = 3 },
     };
 
     static Dictionary<string, ItemData> gatherItems;
@@ -84,6 +90,13 @@ public static partial class PlaceholderMapBuilder
         }
         if (itemProp.objectReferenceValue == null && gatherItems.TryGetValue(g.Item, out var item))
             itemProp.objectReferenceValue = item;
+
+        var bonusProp = so.FindProperty("bonusItem");
+        if (g.BonusItem != null && bonusProp.objectReferenceValue == null && gatherItems.TryGetValue(g.BonusItem, out var bonus))
+        {
+            bonusProp.objectReferenceValue = bonus;
+            so.FindProperty("bonusChance").floatValue = g.BonusChance;
+        }
 
         if (g.DepletedFrame >= 0)
             so.FindProperty("depletedSprite").objectReferenceValue =

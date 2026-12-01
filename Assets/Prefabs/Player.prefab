@@ -22,6 +22,8 @@ GameObject:
   - component: {fileID: 3007597937501343431}
   - component: {fileID: 1128295917864537004}
   - component: {fileID: -3461679352905088014}
+  - component: {fileID: 2225327272400087436}
+  - component: {fileID: 3167491722045842351}
   m_Layer: 7
   m_Name: Player
   m_TagString: Player
@@ -251,6 +253,7 @@ MonoBehaviour:
   iconSize: 18
   padding: 5
   hotbarBottomMargin: 6
+  panelGap: 6
   panelColor: {r: 0.11372549, g: 0.101960786, b: 0.14117648, a: 0.9411765}
   panelBorderColor: {r: 0.3529412, g: 0.30588236, b: 0.41960785, a: 1}
   slotColor: {r: 0.16862746, g: 0.14901961, b: 0.20784314, a: 0.9019608}
@@ -305,10 +308,39 @@ MonoBehaviour:
   sortingOrder: -50
   ignoreLightsOnSelf: 1
   contactShadow: 1
+  contactShape: 0
   contactAlpha: 0.3
   contactWidth: 0.6
+  contactHeight: 0.35
   noonContactAlpha: 0.5
   noonContactWidth: 0.8
+--- !u!114 &2225327272400087436
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7841681221009350379}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17f764791dadbca4685bd2e0690b25c5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerBuffs
+  warnTime: 5
+  animationSpeedUp: 0.6
+--- !u!114 &3167491722045842351
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7841681221009350379}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e1a380e9c1539b4d9e607bc9f85294a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerItemUser
+  useSound: {fileID: 0}
 --- !u!70 &-3461679352905088014
 CapsuleCollider2D:
   m_ObjectHideFlags: 0

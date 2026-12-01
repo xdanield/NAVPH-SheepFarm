@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[2]
 ART = ROOT / "Assets" / "Art"
 sys.path.insert(0, str(ROOT / "Tools"))
 import aseprite_io as A  # noqa: E402
-from paint import paint  # noqa: E402
+from paint import paint, value_noise  # noqa: E402
 
 CS = ROOT / "Assets" / "Editor" / "PlaceholderMapBuilder.cs"
 OUT_JSON = ART / "Map" / "farm_map.json"
@@ -63,6 +63,9 @@ CFG = dict(
     cattail_spacing=4,         # vzdialenost skupiniek palok na brehu
     bush_spacing=1.3,          # kriky (mensie = viac)
     grass_tufts=0.22,          # podiel trsov travy (zber vlakna) medzi drobnostami na luke
+    foxgloves=0.06,            # share of foxglove groups on the meadow
+    # Autumn, dry and winter (blue) variants clash with the summer palette, so only these frames are used.
+    prop_frames={"trees_round": (0, 2), "trees_tall": (0,), "stumps": (0, 1)},
 )
 # ================================================================
 
@@ -75,6 +78,8 @@ GROUND_ORDER = -100
 LAYERS = [("Water", -98, True, True), ("Cliff", -96, True, False), ("Decor", -90, False, False)]
 # Namalovane tiene pod stromami vypnute - v Unity ich robi SpriteShadow (dynamicky od slnka a lamp).
 BAKED_SHADOWS = False
+# Top rows are only an invisible collider at the hill crest; the Backdrop shows behind it.
+FARM_HIDDEN = {"Cliff"}
 SHADOW_ORDER = -85
 DECOR_ORDER = -90  # kvety, travicky... pod tienmi a postavami
 
@@ -103,6 +108,12 @@ def read_layout():
     ex = L["exit_x"]
     # rovnake ako PathRects v C#: od dveri dole ku craftingu, dolava a hore k vychodu
     L["paths"] = [(dx - 1, cy + ch - 1, 2, dy - (cy + ch) + 1), (ex - 1, dy - 2, dx - ex, 2), (ex - 1, dy - 2, 3, L["H"] - dy + 2)]
+    gates = re.search(r"PenGates\s*=\s*\{([^}]*)\}", src)
+    L["gates"] = [tuple(map(int, g)) for g in re.findall(r"Vector2Int\((\d+),\s*(\d+)\)", gates.group(1))] if gates else []
+    px, py, pw, ph = L["pen"]
+    for gx, gy in L["gates"]:
+        if gx == px + pw - 1 and ex - 1 > gx:  # trail from the house-side gate to the path
+            L["paths"].append((gx, gy - 1, ex - 1 - gx, 2))
     return L
 
 
@@ -129,6 +140,38 @@ def fbm(x, y, seed, octaves=3):
         tot += amp
         amp *= 0.5
     return v / tot
+
+
+def organic(x, y, freq, seed, angle=0.6, warp=1.5):
+    """fbm on rotated, warped coordinates: plain value noise makes axis-aligned, boxy shapes."""
+    wx = warp * (fbm(x * 0.11, y * 0.11, seed + 501) - 0.5) * 2
+    wy = warp * (fbm(x * 0.11, y * 0.11, seed + 502) - 0.5) * 2
+    c, s = math.cos(angle), math.sin(angle)
+    u, v = (x + wx) * c - (y + wy) * s, (x + wx) * s + (y + wy) * c
+    return fbm(u * freq, v * freq, seed)
+
+
+def dark_field(kind, val):
+    """Field for paint(dark=...). Uses the noise magnitude so the painted edge doesn't sit on the tile grid."""
+    H, W = kind.shape
+    pad = np.pad(kind, 1, mode="edge")
+    near_open = np.zeros((H, W), bool)
+    for dx, dy, _ in DIRS:
+        nb = pad[1 + dy:1 + dy + H, 1 + dx:1 + dx + W]
+        near_open |= (nb == "dirt") | (nb == "water")
+    # Cells forced light (by a path, the pen...) get varied values, otherwise the edge along them comes out ruler-straight.
+    jitter = np.array([[hash01(x, y, 977) for x in range(W)] for y in range(H)])
+    varied = -0.04 - 0.2 * jitter
+    f = np.where(kind == "dark", np.clip(val, 0.01, 0.12), np.where(val < -0.2, varied, np.clip(val, -0.2, -0.01)))
+    keep_light = (kind == "grass") & near_open
+    f[keep_light] = np.minimum(f[keep_light], varied[keep_light])
+    f[(kind == "dirt") | (kind == "water")] = -0.5
+    return f
+
+
+def prop_frame(kind, cx, cy, seed):
+    frames = CFG["prop_frames"].get(kind) or range(len(TILESETS[kind]))
+    return frames[int(hash01(cx, cy, seed + 63) * len(frames))]
 
 
 # ---------------------------------------------------------------- generator
@@ -170,6 +213,12 @@ class Map:
 
     def in_lane(self, y):
         return any(abs(y - l) <= 1 for l in self.L["lanes"])
+
+    def in_build_zone(self, x, y):
+        """Meadow between the forest and the pen: defenses get built here and zombies walk through."""
+        px, py, pw, ph = self.L["pen"]
+        cx, cy = min(max(int(x), 0), self.W - 1), min(max(int(y), 0), self.H - 1)
+        return not self.forest[cy, cx] and x < px and py - 2 <= y < py + ph + 1
 
     def var(self, name, x, y):
         """Varianta tile (stale rovnaka pre dane policko)."""
@@ -214,7 +263,7 @@ class Map:
         cx, cy, cw, ch = L["craft"]
         for x in range(self.W):
             for y in range(self.H):
-                if self.kind[y, x] == "water" or self.cliff[y, x] and not self.on_path(x, y) or self.in_pen(x, y, 1):
+                if self.kind[y, x] == "water" or self.cliff[y, x] and not self.on_path(x, y) or self.in_pen(x, y, 1) and not self.on_path(x, y):
                     continue
                 wob = fbm(x * 0.35, y * 0.35, self.seed + 31)
                 # dvor: obdlznik craftingu s kostrbatym okrajom (do 2 policok von)
@@ -237,13 +286,16 @@ class Map:
 
     # -- 4. tmava trava (les + fleky na luke)
     def gen_dark(self):
+        self.dark_val = np.full((self.H, self.W), -1.0)
         for x in range(self.W):
             for y in range(self.H):
                 if self.kind[y, x] != "grass":
                     continue
-                n = fbm(x * 0.17, y * 0.17, self.seed + 41)
-                n2 = fbm(x * 0.4, y * 0.4, self.seed + 42)
-                if self.forest[y, x] and n2 > 0.28 or (not self.in_pen(x, y) and n + 0.35 * (n2 - 0.5) > CFG["dark_grass"]):
+                n = organic(x, y, 0.17, self.seed + 41)
+                n2 = organic(x, y, 0.4, self.seed + 42, angle=1.1)
+                meadow = -1.0 if self.in_pen(x, y) else n + 0.35 * (n2 - 0.5) - CFG["dark_grass"]
+                self.dark_val[y, x] = max(n2 - 0.28 if self.forest[y, x] else -1.0, meadow)
+                if self.dark_val[y, x] > 0:
                     self.kind[y, x] = "dark"
         # pri hline a vode vzdy svetla trava (okraje su kreslene pre svetlu travu)
         for x in range(self.W):
@@ -294,8 +346,25 @@ class Map:
             n = len(TILESETS[name])
             g = np.array([[int(hash01(x, y, self.seed + len(name) * 7919) * n) for x in range(self.W)] for y in range(self.H)])
             return np.flipud(g)
-        rgb, _ = paint(np.flipud(self.kind), TILESETS, self.seed, var_of)
-        return Image.fromarray(rgb).convert("RGBA")
+        rgb, _ = paint(np.flipud(self.kind), TILESETS, self.seed, var_of, dark=np.flipud(dark_field(self.kind, self.dark_val)))
+        return Image.fromarray(self.cut_crest(rgb))
+
+    def crest(self, x):
+        return self.H - self.L["cliff"] + 0.25 + 0.25 * (fbm(x * 0.07, 2.2, self.seed + 91) - 0.5) * 2
+
+    def cut_crest(self, rgb):
+        """Transparent above the crest; the last rows darken as the grass curves away."""
+        T = 16
+        h, w = rgb.shape[:2]
+        jag = (value_noise(1, w, 3, self.seed + 92)[0] - 0.5) * 2.5
+        rgba = np.dstack([rgb, np.full((h, w), 255, np.uint8)]).astype(float)
+        for px in range(w):
+            first = int(round((self.H - self.crest((px + 0.5) / T)) * T + jag[px]))
+            rgba[:max(first, 0), px, 3] = 0
+            for i, k in enumerate((0.45, 0.7, 0.85, 0.93)):
+                if 0 <= first + i < h:
+                    rgba[first + i, px, :3] *= k
+        return rgba.clip(0, 255).astype(np.uint8)
 
     # -- 7. ozdoby na zemi
     def gen_decor(self):
@@ -315,6 +384,7 @@ class Map:
         def meadow(x, y, m=1):  # luka, aspon m policok od ohrady, cesty...
             t = tile(x, y)
             return (t is not None and self.kind[t[1], t[0]] != "dirt" and self.free_meadow(t[0], t[1], m)
+                    and not self.in_build_zone(x, y) and not self.in_pen(t[0], t[1], 5)
                     and not any(self.k(t[0] + a, t[1] + b) == "water"  # 2 policka od vody
                                 for a in range(-2, 3) for b in range(-2, 3)))
 
@@ -325,10 +395,16 @@ class Map:
         flowers = TILESETS["Decor/flowers"]
         placed = []
 
-        def flower(x, y, color):
-            if meadow(x, y) and all((x - a) ** 2 + (y - b) ** 2 >= 0.45 ** 2 for a, b in placed):
+        def flower(x, y, color, ok=meadow, gap=0.45):
+            if ok(x, y) and all((x - a) ** 2 + (y - b) ** 2 >= gap ** 2 for a, b in placed):
                 placed.append((x, y))
                 add("Decor/flowers", min(len(flowers) - 1, color * 4 + rng.randrange(4)), x, y)
+
+        def foxgloves(x, y, n):
+            for _ in range(n):
+                fx, fy = x + rng.uniform(-0.6, 0.6), y + rng.uniform(-0.3, 0.3)
+                if self.free(fx, fy, 0.25):
+                    self.add_prop("Props/foxgloves", rng.randrange(3), fx, fy, 0.25)
 
         # kvety: trsy jednej farby (obcas primiesana ina), niekde luka bez kvetov
         for cx, cy in self.scatter(lambda x, y: meadow(x, y) and fbm(x * 0.12, y * 0.12, self.seed + 53) > CFG["flower_meadows"],
@@ -340,6 +416,20 @@ class Map:
         # par osamelych kvetov
         for x, y in self.scatter(meadow, 6, 400):
             flower(x, y, rng.randrange(4))
+
+        top = self.H - self.L["cliff"]
+        foot = lambda x, y: (tile(x, y) is not None and top - 3 <= y < top - 0.3 and not self.forest[int(y), int(x)]
+                             and self.kind[int(y), int(x)] not in ("dirt", "water") and not self.on_path(int(x), int(y), 1)
+                             and not self.in_build_zone(x, y) and not self.in_pen(int(x), int(y), 5))
+        bank = lambda x, y: (tile(x, y) is not None and y < self.river_bottom[int(x)] - 1 and not self.forest[int(y), int(x)]
+                             and self.kind[int(y), int(x)] not in ("dirt", "water"))
+        for region, spacing in ((foot, 2.2), (bank, 2.6)):
+            for cx, cy in self.scatter(region, spacing, 1000):
+                color = rng.randrange(4)
+                for _ in range(rng.randint(3, 6)):
+                    flower(cx + rng.gauss(0, 0.6), cy + rng.gauss(0, 0.3), color if rng.random() < 0.8 else rng.randrange(4), region)
+                if rng.random() < 0.25:
+                    foxgloves(cx, cy, rng.randint(2, 3))
 
         # travicky: riedko a nahodne (luka aj ohrada), obcas dve-tri pri sebe
         grassy = lambda x, y: (tile(x, y) is not None and self.kind[int(y), int(x)] not in ("dirt", "water")
@@ -388,8 +478,7 @@ class Map:
             return True
         if self.forest[cy, cx] and self.in_lane(cy) or (big and self.kind[cy, cx] == "dirt"):
             return True
-        px, py, pw, ph = L["pen"]
-        if px - 5 <= cx < px and py <= cy < py + ph:   # miesto pre obranu pred ohradou
+        if self.in_build_zone(cx, cy):
             return True
         dx, dy = L["door"]
         if abs(cx - dx) <= 2 and dy - 4 <= cy < dy:    # start hraca pred dverami
@@ -410,7 +499,7 @@ class Map:
 
     def add_object(self, prefab, cx, cy, r=0.7):
         self.taken.append((cx + 0.5, cy, r))
-        self.objects.append(dict(prefab=prefab, x=cx, y=cy))
+        self.objects.append(dict(prefab=prefab, x=cx, y=cy, flip=hash01(cx, cy, self.seed + 65) < 0.5))
 
     def scatter(self, region, spacing, tries):
         """Rovnomerne nahodne body (Poisson disc) v oblasti region(x, y)."""
@@ -432,8 +521,7 @@ class Map:
         kind = "trees_pine" if fbm(x * 0.12, y * 0.12, self.seed + 61) < pine_share else "trees_round"
         if hash01(cx, cy, self.seed + 62) < CFG["tall_trees"]:
             kind = "trees_tall"
-        n = len(TILESETS[kind])
-        frame = int(hash01(cx, cy, self.seed + 63) * n)
+        frame = prop_frame(kind, cx, cy, self.seed)
         if self.free(x, y, 0.75):
             self.add_prop(f"Props/{kind}", frame, x, y, 0.75, collider=(0.6, 0.4), shadow=0,
                           flip=hash01(cx, cy, 64) < 0.5)
@@ -451,11 +539,15 @@ class Map:
                               (x > dx + L["house_w"] / 2 + 1 and y > dy - 1)) and not self.blocked(x, y)
         for x, y in self.scatter(right, 1.7, 1500):
             self.tree(x, y, gatherable=hash01(int(x), int(y), 73) < 0.5)
-        # pod utesom sem-tam strom
-        for x, y in self.scatter(lambda x, y: y > self.H - L["cliff"] - 3 and not self.blocked(x, y), 4.5, 600):
-            self.tree(x, y, gatherable=True)
+        for x, y in self.scatter(right, 3.5, 400)[:3]:
+            if self.free(x, y, 0.5):
+                self.add_prop("Props/stumps", prop_frame("stumps", int(x * 5), int(y * 5), self.seed), x, y, 0.5, collider=(0.7, 0.3))
+        # by the crest only at the sides, so the view stays open
+        for x, y in self.scatter(lambda x, y: y > self.H - L["cliff"] - 3 and (x < 12 or x > 50) and not self.blocked(x, y), 4.5, 600):
+            self.tree(x, y, gatherable=hash01(int(x), int(y), 74) < 0.4)
         # luka: par osamelych stromov
-        for x, y in self.scatter(lambda x, y: self.free_meadow(int(x), int(y), 2) and not self.blocked(x, y), CFG["lone_tree_spacing"], 300):
+        for x, y in self.scatter(lambda x, y: self.free_meadow(int(x), int(y), 2) and y < self.H - L["cliff"] - 4 and not self.blocked(x, y),
+                                 CFG["lone_tree_spacing"], 300):
             self.tree(x, y, gatherable=True)
 
         # kriky na okraji lesa, pri dome, pod utesom, za potokom
@@ -463,8 +555,11 @@ class Map:
             cx, cy = int(x), int(y)
             if self.blocked(x, y, big=False) or self.kind[cy, cx] == "dirt":
                 return False
-            return (self.forest[cy, cx] and forest_edge(x, y)) or y < self.river_bottom[cx] or \
-                (y > self.H - L["cliff"] - 2) or (self.in_house(cx, cy, 3) and not self.in_house(cx, cy, 1))
+            if y < dy and abs(x - dx) < 4.8:  # keep the house entrance open
+                return False
+            behind_stream = y < self.river_bottom[cx] and fbm(x * 0.3, y * 0.3, self.seed + 84) > 0.5
+            return (self.forest[cy, cx] and forest_edge(x, y)) or behind_stream or \
+                (y > self.H - L["cliff"] - 2 and fbm(x * 0.25, 7.7, self.seed + 85) > 0.62) or (self.in_house(cx, cy, 3) and not self.in_house(cx, cy, 1))
         for x, y in self.scatter(bush_zone, CFG["bush_spacing"], 2500):
             if not self.free(x, y, 0.6) or hash01(int(x * 3), int(y * 3), 81) < 0.35:
                 continue
@@ -490,8 +585,8 @@ class Map:
                 self.add_object("GrassTuft", cx, cy, 0.5)
             elif r < CFG["grass_tufts"] + 0.08:
                 self.add_object("Rock", cx, cy)
-            elif r < CFG["grass_tufts"] + 0.2:
-                for i in range(self.rng.randint(2, 4)):  # skupinka naprstnikov
+            elif r < CFG["grass_tufts"] + 0.08 + CFG["foxgloves"]:
+                for i in range(self.rng.randint(2, 3)):  # skupinka naprstnikov
                     fx, fy = x + self.rng.uniform(-0.8, 0.8), y + self.rng.uniform(-0.5, 0.5)
                     if not self.blocked(fx, fy, big=False):
                         self.add_prop("Props/foxgloves", self.rng.randrange(3), fx, fy, 0.25)
@@ -503,7 +598,7 @@ class Map:
                 if hash01(int(x), int(y), 111) < 0.5:
                     self.add_prop("Props/rocks", self.rng.randrange(len(TILESETS["rocks"])), x, y, 0.7, collider=(0.9, 0.4), shadow=1)
                 else:
-                    self.add_prop("Props/stumps", self.rng.randrange(len(TILESETS["stumps"])), x, y, 0.5, collider=(0.7, 0.3))
+                    self.add_prop("Props/stumps", prop_frame("stumps", int(x * 5), int(y * 5), self.seed), x, y, 0.5, collider=(0.7, 0.3))
 
     def generate(self):
         self.gen_water()
@@ -534,6 +629,7 @@ def export(m):
     keys, index = [], {}
     layers = []
     for name, order, coll, hidden in LAYERS:
+        hidden = hidden or name in FARM_HIDDEN
         grid = m.layers[name]
         cells = []
         for y in range(m.H):
@@ -557,8 +653,10 @@ def export(m):
 
 def render(m, scale=1):
     T = 16
-    img = m.ground.copy()
+    img = Image.new("RGBA", m.ground.size, (138, 106, 134, 255))  # stand-in for the valley behind the crest
+    img.alpha_composite(m.ground)
     for name, _, _, hidden in LAYERS:
+        hidden = hidden or name in FARM_HIDDEN
         if hidden:
             continue
         for y in range(m.H):
@@ -577,13 +675,15 @@ def render(m, scale=1):
     draw = [(p["order"], 1 if p["sprite"].startswith("Tiles/") else 0, p["x"], p["y"], prop_sprite(p["sprite"])[p["frame"]], p["flip"])
             for p in m.props]
     for o in m.objects:
-        draw.append((0, 0, o["x"] + 0.5, o["y"], obj_sprites[names[o["prefab"]]], False))
+        draw.append((0, 0, o["x"] + 0.5, o["y"], obj_sprites[names[o["prefab"]]], o.get("flip", False)))
     # dom a ohrada len pre predstavu (stavia ich C#)
     dx, dy = m.L["door"]
     if obj_sprites["house"] is not None:
         draw.append((0, 0, dx, dy, obj_sprites["house"], False))
     # plot: rovnake snimky a pravidlo ako PlaceFarm/FencePost v C#
     fence = A.read(ART / "Objects" / "pen_fence.aseprite")
+    gate_path = ART / "Objects" / "pen_gate.aseprite"
+    gate = A.read(gate_path) if gate_path.exists() else None
 
     def post(i, n):
         if n % 2 == 0 and i == n // 2:
@@ -602,7 +702,10 @@ def render(m, scale=1):
                 f = 1 if post(y - py, ph) else 3
             else:
                 continue
-            draw.append((0, 0, x + 0.5, y, fence[f], False))
+            spr = fence[f]
+            if (x, y) in m.L["gates"] and v != h and gate is not None:
+                spr = gate[0 if h else 2]
+            draw.append((0, 0, x + 0.5, y, spr, False))
     draw = [d for d in draw if d[4] is not None]
     draw.sort(key=lambda d: (d[0], -d[3]))  # ako Unity: sortingOrder, potom co je vyssie, to je vzadu
     for order, centered, x, y, spr, flip in draw:

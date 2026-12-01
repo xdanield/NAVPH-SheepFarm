@@ -15,4 +15,5 @@ MonoBehaviour:
   displayName: Mushroom
   description: Cooking ingredient.
   icon: {fileID: 21300000, guid: cb5a9897042057245abce275588d3ef0, type: 3}
+  category: 1
   maxStack: 20

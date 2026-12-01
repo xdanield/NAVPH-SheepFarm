@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2ef3f1a933427f4a82bf3ffc5d211a6, type: 3}
+  m_Name: Craft_Spikes
+  m_EditorClassIdentifier: Assembly-CSharp::Recipe
+  station: 0
+  ingredients:
+  - item: {fileID: 11400000, guid: 4b1b7f8d11817cc42b70b118c07c759c, type: 2}
+    count: 2
+  - item: {fileID: 11400000, guid: 7ea55bbcf1a7eec4d93ffdba16071adf, type: 2}
+    count: 1
+  result:
+    item: {fileID: 11400000, guid: cb10b73fc01fd8549bd8f6fd4f53551f, type: 2}
+    count: 1

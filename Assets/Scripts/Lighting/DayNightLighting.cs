@@ -49,17 +49,26 @@ public class DayNightLighting : MonoBehaviour
 
     [Header("Tiene - celkovy vzhlad (vsetky SpriteShadow naraz)")]
     [Tooltip("Celkova tmavost vsetkych tienov (nasobi maxAlpha na objektoch). Mensie = jemnejsie tiene.")]
-    [Range(0f, 1f)] [SerializeField] private float shadowOpacity = 0.6f;
+    [Range(0f, 1f)] [SerializeField] private float shadowOpacity = 0.7f;
     [Tooltip("Ako vysoko visia lampy a ohen (v jednotkach). Vyssie = kratsie tiene od lamp.")]
     [SerializeField] private float lampHeight = 4f;
     [Tooltip("Najdlhsi tien od lampy v nasobkoch vysky postavy (dlzka sa k nemu blizi plynulo).")]
     [SerializeField] private float lampShadowMaxLength = 1.1f;
+    [Tooltip("Rozmazanie tiena pri nohach (v pixeloch spritu). 0 = ostry okraj.")]
+    [Range(0f, 4f)] [SerializeField] private float shadowBlurFeet = 0.5f;
+    [Tooltip("Rozmazanie tiena pri hlave (v pixeloch spritu). Skutocny tien je dalej od zeme makkejsi.")]
+    [Range(0f, 8f)] [SerializeField] private float shadowBlurHead = 3f;
+    [Tooltip("Tmavost tiena pri hlave oproti nohach (1 = rovnaka, 0 = pri hlave zmizne).")]
+    [Range(0f, 1f)] [SerializeField] private float shadowHeadAlpha = 0.4f;
 
     // Staticke hodnoty pre SpriteShadow (default plati aj bez DayNightLighting v scene).
-    public static float ShadowOpacity { get; private set; } = 0.6f;
+    public static float ShadowOpacity { get; private set; } = 0.7f;
     public static float LampHeight { get; private set; } = 4f;
     public static float LampShadowMaxLength { get; private set; } = 1.1f;
     public static float GroundTilt { get; private set; } = 0.6f;
+    public static float ShadowBlurFeet { get; private set; } = 0.5f;
+    public static float ShadowBlurHead { get; private set; } = 3f;
+    public static float ShadowHeadAlpha { get; private set; } = 0.4f;
 
     /// <summary>Kam sa posunie hlava tiena na 1 jednotku vysky postavy (smer * dlzka).</summary>
     public static Vector2 SunShadow { get; private set; }
@@ -93,6 +102,9 @@ public class DayNightLighting : MonoBehaviour
         LampHeight = Mathf.Max(0.5f, lampHeight);
         LampShadowMaxLength = Mathf.Max(0.1f, lampShadowMaxLength);
         GroundTilt = groundTilt;
+        ShadowBlurFeet = shadowBlurFeet;
+        ShadowBlurHead = shadowBlurHead;
+        ShadowHeadAlpha = shadowHeadAlpha;
 
         float daylight = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.45f, 0.8f, Night));
         Vector2 shadow;

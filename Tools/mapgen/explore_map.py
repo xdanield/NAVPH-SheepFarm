@@ -68,14 +68,18 @@ CFG = dict(
     # objekty
     wall_spacing=1.15,         # stromy na okraji (mensie = hustejsie)
     forest_spacing=1.35,       # stromy v lese
-    forest_gatherable=0.45,    # podiel stromov v lese, ktore sa daju zrubat (na farme je ich menej)
+    forest_gatherable=0.2,     # share of choppable forest trees (they all share one sprite, so keep it low)
     wall_gatherable=0.2,       # podiel zrubatelnych na vnutornom okraji steny
     lone_tree_spacing=7,       # osamele stromy na luke
     mushroom_spacing=3.0,      # huby v lese (zbieratelne)
-    quarry_rock_spacing=1.8,   # kamene v lome
-    quarry_rock_gatherable=0.7,
+    quarry_rock_spacing=1.5,   # rocks in the quarry, within clusters
+    quarry_rock_clusters=0.5,  # higher = fewer, tighter rock clusters
+    quarry_rock_gatherable=0.6,
     scrap_piles=(5, 7),        # kolko hromad srotu je v ruinach
+    powder_crates=(2, 3),      # gunpowder crates near the ruins centre
     meadow_tufts=0.35,         # podiel trsov travy (vlakno) medzi drobnostami na luke
+    meadow_herbs=0.12,         # share of herb patches on the meadow
+    meadow_foxgloves=0.05,     # share of foxglove groups on the meadow
     bush_spacing=1.6,
     # ozdoby
     dark_grass=0.62,
@@ -216,14 +220,19 @@ class Wilds:
     # -- 4. tmava trava
     def gen_dark(self):
         s = self.seed
+        self.dark_val = np.full((self.H, self.W), -1.0)
         for x in range(self.W):
             for y in range(self.H):
                 if self.kind[y, x] != "grass":
                     continue
-                n = fbm(x * 0.17, y * 0.17, s + 41)
-                n2 = fbm(x * 0.4, y * 0.4, s + 42)
-                woods = self.zone[y, x] in ("forest", "wall")
-                if woods and n2 > 0.28 or (self.zone[y, x] in ("meadow", "quarry") and n + 0.35 * (n2 - 0.5) > CFG["dark_grass"]):
+                n = F.organic(x, y, 0.17, s + 41)
+                n2 = F.organic(x, y, 0.4, s + 42, angle=1.1)
+                zone = self.zone[y, x]
+                if zone in ("forest", "wall"):
+                    self.dark_val[y, x] = n2 - 0.28
+                elif zone in ("meadow", "quarry"):
+                    self.dark_val[y, x] = n + 0.35 * (n2 - 0.5) - CFG["dark_grass"]
+                if self.dark_val[y, x] > 0:
                     self.kind[y, x] = "dark"
         self.fix_dark()
 
@@ -272,7 +281,7 @@ class Wilds:
             n = len(TILESETS[name])
             g = np.array([[int(hash01(x, y, self.seed + len(name) * 7919) * n) for x in range(self.W)] for y in range(self.H)])
             return np.flipud(g)
-        rgb, _ = paint(np.flipud(self.kind), TILESETS, self.seed, var_of)
+        rgb, _ = paint(np.flipud(self.kind), TILESETS, self.seed, var_of, dark=np.flipud(F.dark_field(self.kind, self.dark_val)))
         return Image.fromarray(rgb).convert("RGBA")
 
     # -- 7. objekty
@@ -307,7 +316,7 @@ class Wilds:
 
     def add_object(self, prefab, cx, cy, r=0.7):
         self.taken.append((cx + 0.5, cy, r))
-        self.objects.append(dict(prefab=prefab, x=cx, y=cy))
+        self.objects.append(dict(prefab=prefab, x=cx, y=cy, flip=hash01(cx, cy, self.seed + 65) < 0.5))
 
     def try_object(self, prefab, x, y, r=0.7):
         cx, cy = int(math.floor(x)), int(math.floor(y))
@@ -335,7 +344,7 @@ class Wilds:
         kind = "trees_pine" if fbm(x * 0.12, y * 0.12, self.seed + 61) < pine_share else "trees_round"
         if hash01(cx, cy, self.seed + 62) < 0.08:
             kind = "trees_tall"
-        frame = int(hash01(cx, cy, self.seed + 63) * len(TILESETS[kind]))
+        frame = F.prop_frame(kind, cx, cy, self.seed)
         if self.free(x, y, 0.75):
             self.add_prop(f"Props/{kind}", frame, x, y, 0.75, collider=(0.6, 0.4), shadow=0, flip=hash01(cx, cy, 64) < 0.5)
 
@@ -364,11 +373,21 @@ class Wilds:
             x, y = rx + math.cos(a) * d, ry + math.sin(a) * d * 0.8
             if not self.blocked(x, y, big=False) and self.try_object("ScrapPile", x, y, 0.9):
                 want -= 1
+        # Separate RNG so adding crates does not reshuffle the rest of the map.
+        crate_rng = random.Random(self.seed + 911)
+        want = crate_rng.randint(*C["powder_crates"])
+        for _ in range(300):
+            if want <= 0:
+                break
+            a, d = crate_rng.uniform(0, 2 * math.pi), crate_rng.uniform(1.0, rr - 0.5)
+            x, y = rx + math.cos(a) * d, ry + math.sin(a) * d * 0.8
+            if not self.blocked(x, y, big=False) and self.try_object("PowderCrate", x, y, 0.9):
+                want -= 1
         for x, y in self.scatter(lambda x, y: z(x, y) == "ruins" and not self.blocked(x, y, big=False), 1.6, 300):
             if rng.random() < 0.5:
                 self.big_rock(x, y)
             elif self.free(x, y, 0.5):
-                self.add_prop("Props/stumps", rng.randrange(len(TILESETS["stumps"])), x, y, 0.5, collider=(0.7, 0.3))
+                self.add_prop("Props/stumps", F.prop_frame("stumps", int(x * 5), int(y * 5), self.seed), x, y, 0.5, collider=(0.7, 0.3))
 
         # cistina v lese: kruh krikov s bobulami
         cx, cy, cr = self.clearing
@@ -389,7 +408,9 @@ class Wilds:
             self.tree(x, y, gatherable=True)
 
         # lom: kamene (vacsina sa da vykopat) a par velkych dekoracnych
-        for x, y in self.scatter(lambda x, y: z(x, y) == "quarry" and not self.blocked(x, y, big=False), C["quarry_rock_spacing"], 3000):
+        rock_cluster = lambda x, y: fbm(x * 0.22, y * 0.22, self.seed + 35) > C["quarry_rock_clusters"]
+        for x, y in self.scatter(lambda x, y: z(x, y) == "quarry" and rock_cluster(x, y) and not self.blocked(x, y, big=False),
+                                 C["quarry_rock_spacing"], 3000):
             if rng.random() < C["quarry_rock_gatherable"]:
                 self.try_object("Rock", x, y)
             else:
@@ -402,7 +423,7 @@ class Wilds:
             if hash01(int(x), int(y), 111) < 0.5:
                 self.big_rock(x, y)
             elif self.free(x, y, 0.5):
-                self.add_prop("Props/stumps", rng.randrange(len(TILESETS["stumps"])), x, y, 0.5, collider=(0.7, 0.3))
+                self.add_prop("Props/stumps", F.prop_frame("stumps", int(x * 5), int(y * 5), self.seed), x, y, 0.5, collider=(0.7, 0.3))
 
         # kriky: okraj lesa, okolo jazera, pri okrajovej stene
         def bush_zone(x, y):
@@ -430,13 +451,15 @@ class Wilds:
                 self.add_object("GrassTuft", cx, cy, 0.5)
             elif r < tufts + 0.06:
                 self.add_object("Rock", cx, cy)
-            elif r < tufts + 0.18:
-                for _ in range(rng.randint(2, 4)):
+            elif r < tufts + 0.06 + C["meadow_foxgloves"]:
+                for _ in range(rng.randint(2, 3)):
                     fx, fy = x + rng.uniform(-0.8, 0.8), y + rng.uniform(-0.5, 0.5)
                     if not self.blocked(fx, fy, big=False):
                         self.add_prop("Props/foxgloves", rng.randrange(3), fx, fy, 0.25)
             elif r < tufts + 0.3:
                 self.add_prop("Props/rocks_small", rng.randrange(len(TILESETS["rocks_small"])), x, y, 0.3)
+            elif r < tufts + 0.3 + C["meadow_herbs"]:
+                self.add_object("HerbPatch", cx, cy, 0.5)
         # lom: drobne kamienky
         for x, y in self.scatter(lambda x, y: z(x, y) == "quarry" and not self.blocked(x, y, big=False), 2.5, 800):
             if self.free(x, y, 0.3) and rng.random() < 0.5:
@@ -573,7 +596,7 @@ def render(m):
     markers = []
     for o in m.objects:
         if sprites.get(o["prefab"]) is not None:
-            draw.append((0, 0, o["x"] + 0.5, o["y"], sprites[o["prefab"]], False))
+            draw.append((0, 0, o["x"] + 0.5, o["y"], sprites[o["prefab"]], o.get("flip", False)))
         else:
             markers.append(o)
     draw.sort(key=lambda d: (d[0], -d[3]))

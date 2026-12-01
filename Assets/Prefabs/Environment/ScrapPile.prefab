@@ -155,6 +155,8 @@ MonoBehaviour:
   promptHeight: 0
   item: {fileID: 11400000, guid: e0a7df3dd05fcb640be870eb756a1d40, type: 2}
   amount: {x: 1, y: 2}
+  bonusItem: {fileID: 11400000, guid: 2637212b19026d144a54556e00357469, type: 2}
+  bonusChance: 0.15
   actionName: Search scrap
   gatherTime: 2.5
   harvests: 1
@@ -183,7 +185,9 @@ MonoBehaviour:
   sortingOrder: -50
   ignoreLightsOnSelf: 1
   contactShadow: 1
+  contactShape: 0
   contactAlpha: 0
   contactWidth: 0.6
+  contactHeight: 0.35
   noonContactAlpha: 0.5
   noonContactWidth: 0.8

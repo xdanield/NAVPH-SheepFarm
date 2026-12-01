@@ -11,6 +11,7 @@ public class PlayerMovement : MonoBehaviour
     private Vector2 moveInput;
     private Animator animator;
     private PlayerInteractor interactor;
+    private PlayerBuffs buffs;
     public Vector2 facingDirection = Vector2.down;
 
     void Start()
@@ -20,6 +21,7 @@ public class PlayerMovement : MonoBehaviour
         moveAction = InputSystem.actions.FindAction("Move");
         animator = GetComponent<Animator>();
         interactor = GetComponent<PlayerInteractor>();
+        buffs = GetComponent<PlayerBuffs>();
     }
 
     void Update()
@@ -54,6 +56,7 @@ public class PlayerMovement : MonoBehaviour
 
     void FixedUpdate()
     {
-        rb.linearVelocity = moveInput * speed;
+        float multiplier = buffs != null ? buffs.SpeedMultiplier : 1f;
+        rb.linearVelocity = moveInput * speed * multiplier;
     }
 }
