@@ -15,4 +15,5 @@ MonoBehaviour:
   displayName: Scrap Metal
   description: Found in abandoned buildings.
   icon: {fileID: 21300000, guid: 0740aa5ea41b7164dbcd7233bd015c45, type: 3}
+  category: 0
   maxStack: 50

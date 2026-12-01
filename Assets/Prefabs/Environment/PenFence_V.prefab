@@ -184,11 +184,13 @@ MonoBehaviour:
   footOffset: 0.05
   sortingOrder: -50
   ignoreLightsOnSelf: 1
-  contactShadow: 0
-  contactAlpha: 0
-  contactWidth: 0.6
-  noonContactAlpha: 0.5
-  noonContactWidth: 0.8
+  contactShadow: 1
+  contactShape: 1
+  contactAlpha: 0.3
+  contactWidth: 1
+  contactHeight: 0.35
+  noonContactAlpha: 0.45
+  noonContactWidth: 1
 --- !u!1001 &1182205557898987167
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -15,4 +15,5 @@ MonoBehaviour:
   displayName: Fiber
   description: Gathered from tall grass.
   icon: {fileID: 21300000, guid: 311755a0d33712b4db54f6b9f3a01143, type: 3}
+  category: 0
   maxStack: 99

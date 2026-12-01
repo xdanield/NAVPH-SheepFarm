@@ -25,6 +25,9 @@ public static class InventorySetup
         public string File, Name, Description;
         public int MaxStack, StartCount;
         public Action<Icon> Paint;
+        public Type Type = typeof(ItemData);
+        public ItemCategory Category;
+        public Action<SerializedObject> Extra;
     }
 
     static readonly ItemDef[] Items =
@@ -32,10 +35,35 @@ public static class InventorySetup
         new ItemDef { File = "wood", Name = "Wood", Description = "For fences, spikes and traps.", MaxStack = 99, StartCount = 12, Paint = Icon.Wood },
         new ItemDef { File = "stone", Name = "Stone", Description = "For spikes.", MaxStack = 99, StartCount = 6, Paint = Icon.Stone },
         new ItemDef { File = "fiber", Name = "Fiber", Description = "Gathered from tall grass.", MaxStack = 99, StartCount = 4, Paint = Icon.Fiber },
-        new ItemDef { File = "berries", Name = "Berries", Description = "Cooking ingredient.", MaxStack = 20, StartCount = 3, Paint = Icon.Berries },
-        new ItemDef { File = "mushroom", Name = "Mushroom", Description = "Cooking ingredient.", MaxStack = 20, StartCount = 0, Paint = Icon.Mushroom },
+        new ItemDef { File = "berries", Name = "Berries", Description = "Cooking ingredient.", MaxStack = 20, StartCount = 3, Paint = Icon.Berries, Category = ItemCategory.Ingredient },
+        new ItemDef { File = "mushroom", Name = "Mushroom", Description = "Cooking ingredient.", MaxStack = 20, StartCount = 0, Paint = Icon.Mushroom, Category = ItemCategory.Ingredient },
         new ItemDef { File = "scrap", Name = "Scrap Metal", Description = "Found in abandoned buildings.", MaxStack = 50, StartCount = 0, Paint = Icon.Scrap },
+        new ItemDef { File = "herbs", Name = "Herbs", Description = "Grows in the meadows. Cooking ingredient.", MaxStack = 20, Paint = Icon.Herbs, Category = ItemCategory.Ingredient },
+        new ItemDef { File = "gunpowder", Name = "Gunpowder", Description = "Found in old crates in the ruins.", MaxStack = 20, Paint = Icon.Gunpowder, Category = ItemCategory.Ingredient },
+        new ItemDef { File = "fence", Name = "Fence", Description = "Blocks zombies. Breaks after a few hits.", MaxStack = 10, Paint = Icon.Fence,
+                      Type = typeof(DefenseItem), Category = ItemCategory.Defense, Extra = so => SetPrefab(so, "Fence") },
+        new ItemDef { File = "spikes", Name = "Spikes", Description = "Hurts zombies walking over it.", MaxStack = 10, Paint = Icon.Spikes,
+                      Type = typeof(DefenseItem), Category = ItemCategory.Defense, Extra = so => SetPrefab(so, "Spikes") },
+        new ItemDef { File = "love_potion", Name = "Love Potion", Description = "A fed sheep has +30% chance of a lamb next morning.", MaxStack = 5, Paint = Icon.LovePotion,
+                      Type = typeof(SheepFoodItem), Category = ItemCategory.SheepFood, Extra = so => SetBuff(so, SheepBuff.Love) },
+        new ItemDef { File = "thick_stew", Name = "Thick Stew", Description = "For one night it takes 3 zombies to carry the sheep off.", MaxStack = 5, Paint = Icon.ThickStew,
+                      Type = typeof(SheepFoodItem), Category = ItemCategory.SheepFood, Extra = so => SetBuff(so, SheepBuff.Sturdy) },
+        new ItemDef { File = "explosive_treat", Name = "Explosive Treat", Description = "The sheep charges at zombies and explodes.", MaxStack = 5, Paint = Icon.ExplosiveTreat,
+                      Type = typeof(SheepFoodItem), Category = ItemCategory.SheepFood, Extra = so => SetBuff(so, SheepBuff.Explosive) },
+        new ItemDef { File = "mush", Name = "Mush", Description = "Well, that did not work.", MaxStack = 5, Paint = Icon.Mush,
+                      Type = typeof(SheepFoodItem), Category = ItemCategory.SheepFood, Extra = so => SetBuff(so, SheepBuff.None) },
+        new ItemDef { File = "swift_tonic", Name = "Swift Tonic", Description = "You run faster for a while.", MaxStack = 5, Paint = Icon.SwiftTonic,
+                      Type = typeof(SwiftTonicItem), Category = ItemCategory.Potion, Extra = so => so.FindProperty("useMessage").stringValue = "Swift!" },
     };
+
+    static void SetPrefab(SerializedObject so, string prefab)
+    {
+        var prop = so.FindProperty("buildPrefab");
+        if (prop.objectReferenceValue == null)
+            prop.objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Prefabs/Environment/{prefab}.prefab");
+    }
+
+    static void SetBuff(SerializedObject so, SheepBuff buff) => so.FindProperty("buff").enumValueIndex = (int)buff;
 
     [MenuItem("Baa-ricade/Nastavit inventar")]
     public static void Setup()
@@ -79,8 +107,12 @@ public static class InventorySetup
         bool isNew = item == null;
         if (isNew)
         {
-            item = ScriptableObject.CreateInstance<ItemData>();
+            item = (ItemData)ScriptableObject.CreateInstance(def.Type);
             AssetDatabase.CreateAsset(item, path);
+        }
+        else if (!def.Type.IsInstanceOfType(item))
+        {
+            Debug.LogWarning($"{path} is {item.GetType().Name}, expected {def.Type.Name}. Delete it and run the setup again.", item);
         }
 
         var so = new SerializedObject(item);
@@ -90,6 +122,8 @@ public static class InventorySetup
             so.FindProperty("description").stringValue = def.Description;
             so.FindProperty("maxStack").intValue = def.MaxStack;
         }
+        so.FindProperty("category").enumValueIndex = (int)def.Category;
+        if (def.Type.IsInstanceOfType(item)) def.Extra?.Invoke(so);
         var iconProp = so.FindProperty("icon");
         if (iconProp.objectReferenceValue == null) iconProp.objectReferenceValue = icon;
         so.ApplyModifiedPropertiesWithoutUndo();
@@ -251,6 +285,92 @@ public static class InventorySetup
             i.Set(5, 3, "f2eadb");
             i.Set(10, 4, "f2eadb");
             i.Set(7, 5, "f2eadb");
+        }
+
+        static void Bottle(Icon i, string liquid, string light)
+        {
+            i.Rect(6, 1, 9, 2, "8a5a32");
+            i.Rect(7, 3, 8, 5, "c9d6df");
+            i.Disc(8f, 10f, 5f, "c9d6df");
+            i.Disc(8f, 10.5f, 4f, liquid);
+            i.Set(6, 9, light);
+            i.Set(6, 10, light);
+            i.Set(7, 8, light);
+        }
+
+        static void Bowl(Icon i, string food, string dot)
+        {
+            i.Rect(3, 7, 12, 9, food);
+            i.Rect(2, 9, 13, 9, food);
+            i.Rect(2, 10, 13, 11, "8a5a32");
+            i.Rect(3, 12, 12, 13, "6e4526");
+            i.Rect(5, 14, 10, 14, "5e3b20");
+            i.Set(5, 7, dot);
+            i.Set(9, 7, dot);
+            i.Set(11, 8, dot);
+        }
+
+        public static void Herbs(Icon i)
+        {
+            i.Rect(7, 9, 8, 14, "4f8a3a");
+            i.Disc(5f, 7f, 3f, "6aa84f");
+            i.Disc(11f, 7f, 3f, "6aa84f");
+            i.Disc(8f, 4f, 3f, "8cc265");
+            i.Disc(5f, 11f, 2.2f, "4f8a3a");
+            i.Disc(11f, 11f, 2.2f, "4f8a3a");
+            i.Set(8, 3, "f2eadb");
+            i.Set(4, 6, "f2eadb");
+            i.Set(12, 6, "f2eadb");
+        }
+
+        public static void Gunpowder(Icon i)
+        {
+            i.Disc(8f, 10f, 5.5f, "c9a86a");
+            i.Disc(8f, 10.5f, 4f, "a8874f");
+            i.Rect(6, 3, 9, 5, "c9a86a");
+            i.Rect(5, 4, 10, 4, "8a5a32");
+            i.Disc(8f, 11f, 2.5f, "2b2b30");
+            i.Set(7, 10, "4b4b55");
+        }
+
+        public static void Fence(Icon i)
+        {
+            foreach (int x in new[] { 3, 11 })
+            {
+                i.Rect(x, 2, x + 2, 14, "8a5a32");
+                i.Rect(x, 2, x, 14, "a8743f");
+            }
+            i.Rect(1, 5, 15, 6, "c08552");
+            i.Rect(1, 10, 15, 11, "c08552");
+            i.Rect(1, 6, 15, 6, "8a5a32");
+            i.Rect(1, 11, 15, 11, "8a5a32");
+        }
+
+        public static void Spikes(Icon i)
+        {
+            i.Rect(1, 12, 14, 14, "8a5a32");
+            i.Rect(1, 12, 14, 12, "a8743f");
+            foreach (int x in new[] { 2, 6, 10 })
+                for (int y = 0; y < 9; y++)
+                {
+                    int half = y / 3;
+                    i.Rect(x + 1 - half, 3 + y, x + 2 + half, 3 + y, y < 3 ? "d8dde3" : "9aa1aa");
+                }
+        }
+
+        public static void LovePotion(Icon i) => Bottle(i, "e05a8a", "ffc2d6");
+        public static void SwiftTonic(Icon i) => Bottle(i, "3fc1d9", "c4f3fb");
+        public static void ThickStew(Icon i) => Bowl(i, "9c6b3e", "c79a5a");
+        public static void Mush(Icon i) => Bowl(i, "8f8c7a", "6f6c5c");
+
+        public static void ExplosiveTreat(Icon i)
+        {
+            i.Disc(8f, 9.5f, 5.5f, "2b2b30");
+            i.Disc(6.5f, 8f, 1.5f, "5a5a66");
+            i.Disc(8f, 10f, 2.5f, "c2304a");
+            i.Rect(8, 2, 9, 4, "c9a86a");
+            i.Set(10, 1, "f2c14e");
+            i.Set(9, 0, "ff6b5a");
         }
 
         public static void Scrap(Icon i)
