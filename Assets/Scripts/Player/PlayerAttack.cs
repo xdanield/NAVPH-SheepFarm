@@ -16,11 +16,15 @@ public class PlayerAttack : MonoBehaviour
     private InputAction attackAction;
     private PlayerMovement movement;
     private float cooldownTimer;
+    private Animator animator;
+    private SpriteRenderer spriteRenderer;
 
     void Start()
     {
+        spriteRenderer = GetComponent<SpriteRenderer>();
         attackAction = InputSystem.actions.FindAction("Attack");
         movement = GetComponent<PlayerMovement>();
+        animator = GetComponent<Animator>();
     }
 
     void Update()
@@ -37,9 +41,16 @@ public class PlayerAttack : MonoBehaviour
 
         if (attackAction.WasPressedThisFrame())
         {
+            animator.SetTrigger("Attack");
             Attack();
             cooldownTimer = cooldown;
         }
+    }
+
+    void LateUpdate()
+    {
+        bool swinging = animator.GetCurrentAnimatorStateInfo(0).IsName("Attack");
+        spriteRenderer.sortingOrder = swinging ? 1 : 0;
     }
 
     private void Attack()

@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 
 public class Health : MonoBehaviour
@@ -27,6 +28,24 @@ public class Health : MonoBehaviour
             CurrentHealth = 0;
 
         Damaged?.Invoke(CurrentHealth);
+
+        int layer = gameObject.layer;
+        if (layer == LayerMask.NameToLayer("Enemy") || layer == LayerMask.NameToLayer("Player"))
+        {
+            StopAllCoroutines();
+            StartCoroutine(Shake());
+        }
+
         if (IsDead) Died?.Invoke();
+    }
+
+    private IEnumerator Shake()
+    {
+        for (float time = 0f; time < 0.2f; time += Time.unscaledDeltaTime)
+        {
+            transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Sin(time * 50f) * 4f);
+            yield return null;
+        }
+        transform.rotation = Quaternion.identity;
     }
 }
