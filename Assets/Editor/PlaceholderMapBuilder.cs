@@ -52,7 +52,7 @@ public static partial class PlaceholderMapBuilder
     const int HouseWidth = 8, HouseHeight = 7;
     const int ExitX = 44;                                            // stred cesty, ktora vedie hore na Explore
     static readonly int[] ZombieLanes = { 11, 17, 23 };              // riadky, kde zombie vychadzaju z lesa
-    // Gates in the pen fence (must lie on its edge, not on a corner): side facing the house, and top left.
+    // Must lie on a pen edge, not on a corner.
     static readonly Vector2Int[] PenGates = { new Vector2Int(40, 21), new Vector2Int(21, 26) };
     const int Seed = 12345;
 
@@ -81,7 +81,7 @@ public static partial class PlaceholderMapBuilder
     class BackdropDef
     {
         public string Name, Aseprite; public float Follow; public int Order; public Func<Px> Paint;
-        public float Y; // offset of the layer bottom from the hill crest
+        public float Y;
     }
 
     // Placeholdery pre dlazdice, kym nie su nakreslene (ostatne dlazdice dostanu bodku).
@@ -131,7 +131,7 @@ public static partial class PlaceholderMapBuilder
         new BackdropDef { Name = "Sky", Aseprite = "Background/sky", Follow = 0.9f, Order = -300, Paint = Px.Sky },
         new BackdropDef { Name = "Mountains", Aseprite = "Background/mountains", Follow = 0.7f, Order = -290, Paint = Px.Mountains },
         new BackdropDef { Name = "City", Aseprite = "Background/city", Follow = 0.5f, Order = -280, Paint = Px.City },
-        // Valley far below the hill, right behind the crest: sells the height. Starts below the crest so there's no gap.
+        // Starts below the crest, otherwise a gap shows between the grass and the backdrop.
         new BackdropDef { Name = "Valley", Aseprite = "Background/valley", Follow = 0.3f, Order = -270, Paint = Px.Valley, Y = -1.5f },
     };
 
@@ -508,7 +508,7 @@ public static partial class PlaceholderMapBuilder
 
         var props = Child(root, "Props");
         var cache = new Dictionary<string, Sprite[]>();
-        int natureLayer = LayerMask.NameToLayer("Nature"); // same layer as the Tree/Rock prefabs (building, zombies)
+        int natureLayer = LayerMask.NameToLayer("Nature"); // building and zombies rely on it, like on the Tree/Rock prefabs
         foreach (var p in map.props)
         {
             if (p.sprite == LightingSetup.BakedShadowSprite) continue; // tiene robi SpriteShadow
@@ -1168,7 +1168,7 @@ public static partial class PlaceholderMapBuilder
             return px;
         }
 
-        /// Fallback for Background/valley.aseprite: green hills and treetops below the farm hill, paler with distance.
+        /// Fallback until Background/valley.aseprite is drawn.
         public static Px Valley()
         {
             var px = new Px(1024, 64);
@@ -1176,13 +1176,13 @@ public static partial class PlaceholderMapBuilder
             float Far(int x) => 50 + 5 * Mathf.Sin(x * 0.009f + 1) + 3 * Mathf.Sin(x * 0.023f) + Canopy(x, 4) * 0.5f;
             float Mid(int x) => 40 + 4 * Mathf.Sin(x * 0.014f + 3) + 2 * Mathf.Sin(x * 0.041f) + Canopy(x, 1);
             float Near(int x) => 30 + 3 * Mathf.Sin(x * 0.019f + 5) + Canopy(x, 7) * 1.4f;
-            px.Silhouette(Far, "b9bf9c");                        // distant hills, almost the colour of the haze
+            px.Silhouette(Far, "b9bf9c");
             px.Silhouette(x => Far(x) - 1, "a3b08d");
-            px.Silhouette(Mid, "8fa970");                        // sunlit rim of the treetops
+            px.Silhouette(Mid, "8fa970");
             px.Silhouette(x => Mid(x) - 1, "7e9a62");
             px.Silhouette(Near, "668a4c");
             px.Silhouette(x => Near(x) - 1, "47693a");
-            for (int x = 0; x < px.w; x++)                       // a few pale fields between the trees
+            for (int x = 0; x < px.w; x++)
                 if (Mathf.Sin(x * 0.05f) > 0.85f) px.Rect(x, (int)Mid(x) - 6, x, (int)Mid(x) - 4, "759259");
             return px;
         }

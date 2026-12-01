@@ -63,7 +63,7 @@ CFG = dict(
     cattail_spacing=4,         # vzdialenost skupiniek palok na brehu
     bush_spacing=1.3,          # kriky (mensie = viac)
     grass_tufts=0.22,          # podiel trsov travy (zber vlakna) medzi drobnostami na luke
-    foxgloves=0.06,            # share of foxglove groups among meadow details
+    foxgloves=0.06,            # share of foxglove groups on the meadow
     # Autumn, dry and winter (blue) variants clash with the summer palette, so only these frames are used.
     prop_frames={"trees_round": (0, 2), "trees_tall": (0,), "stumps": (0, 1)},
 )
@@ -78,7 +78,7 @@ GROUND_ORDER = -100
 LAYERS = [("Water", -98, True, True), ("Cliff", -96, True, False), ("Decor", -90, False, False)]
 # Namalovane tiene pod stromami vypnute - v Unity ich robi SpriteShadow (dynamicky od slnka a lamp).
 BAKED_SHADOWS = False
-# The farm sits on a hilltop: the top rows are only an invisible edge collider, the view (Backdrop) shows behind the crest.
+# Top rows are only an invisible collider at the hill crest; the Backdrop shows behind it.
 FARM_HIDDEN = {"Cliff"}
 SHADOW_ORDER = -85
 DECOR_ORDER = -90  # kvety, travicky... pod tienmi a postavami
@@ -112,7 +112,7 @@ def read_layout():
     L["gates"] = [tuple(map(int, g)) for g in re.findall(r"Vector2Int\((\d+),\s*(\d+)\)", gates.group(1))] if gates else []
     px, py, pw, ph = L["pen"]
     for gx, gy in L["gates"]:
-        if gx == px + pw - 1 and ex - 1 > gx:  # trampled trail from the house-side gate to the path
+        if gx == px + pw - 1 and ex - 1 > gx:  # trail from the house-side gate to the path
             L["paths"].append((gx, gy - 1, ex - 1 - gx, 2))
     return L
 
@@ -152,8 +152,7 @@ def organic(x, y, freq, seed, angle=0.6, warp=1.5):
 
 
 def dark_field(kind, val):
-    """Per-cell field for paint(dark=...): sign follows kind, magnitude from the noise, so the painted
-    edge wanders inside cells. Grass touching dirt/water stays strongly light (edges are drawn for light grass)."""
+    """Field for paint(dark=...). Uses the noise magnitude so the painted edge doesn't sit on the tile grid."""
     H, W = kind.shape
     pad = np.pad(kind, 1, mode="edge")
     near_open = np.zeros((H, W), bool)
@@ -351,11 +350,10 @@ class Map:
         return Image.fromarray(self.cut_crest(rgb))
 
     def crest(self, x):
-        """World y of the hilltop edge at x (units)."""
         return self.H - self.L["cliff"] + 0.25 + 0.25 * (fbm(x * 0.07, 2.2, self.seed + 91) - 0.5) * 2
 
     def cut_crest(self, rgb):
-        """Above the crest the ground is transparent; the last rows darken as the grass curves away."""
+        """Transparent above the crest; the last rows darken as the grass curves away."""
         T = 16
         h, w = rgb.shape[:2]
         jag = (value_noise(1, w, 3, self.seed + 92)[0] - 0.5) * 2.5
@@ -419,7 +417,6 @@ class Map:
         for x, y in self.scatter(meadow, 6, 400):
             flower(x, y, rng.randrange(4))
 
-        # Wildflowers away from the farmyard: under the cliff (not by the pen) and across the stream.
         top = self.H - self.L["cliff"]
         foot = lambda x, y: (tile(x, y) is not None and top - 3 <= y < top - 0.3 and not self.forest[int(y), int(x)]
                              and self.kind[int(y), int(x)] not in ("dirt", "water") and not self.on_path(int(x), int(y), 1)
@@ -542,10 +539,10 @@ class Map:
                               (x > dx + L["house_w"] / 2 + 1 and y > dy - 1)) and not self.blocked(x, y)
         for x, y in self.scatter(right, 1.7, 1500):
             self.tree(x, y, gatherable=hash01(int(x), int(y), 73) < 0.5)
-        for x, y in self.scatter(right, 3.5, 400)[:3]:  # a few stumps where wood gets chopped
+        for x, y in self.scatter(right, 3.5, 400)[:3]:
             if self.free(x, y, 0.5):
                 self.add_prop("Props/stumps", prop_frame("stumps", int(x * 5), int(y * 5), self.seed), x, y, 0.5, collider=(0.7, 0.3))
-        # by the crest only a few trees at the sides, framing the view
+        # by the crest only at the sides, so the view stays open
         for x, y in self.scatter(lambda x, y: y > self.H - L["cliff"] - 3 and (x < 12 or x > 50) and not self.blocked(x, y), 4.5, 600):
             self.tree(x, y, gatherable=hash01(int(x), int(y), 74) < 0.4)
         # luka: par osamelych stromov
@@ -558,9 +555,8 @@ class Map:
             cx, cy = int(x), int(y)
             if self.blocked(x, y, big=False) or self.kind[cy, cx] == "dirt":
                 return False
-            if y < dy and abs(x - dx) < 4.8:  # keep the house front (flower beds, entrance) open
+            if y < dy and abs(x - dx) < 4.8:  # keep the house entrance open
                 return False
-            # behind the stream: clumps with gaps instead of one continuous hedge
             behind_stream = y < self.river_bottom[cx] and fbm(x * 0.3, y * 0.3, self.seed + 84) > 0.5
             return (self.forest[cy, cx] and forest_edge(x, y)) or behind_stream or \
                 (y > self.H - L["cliff"] - 2 and fbm(x * 0.25, 7.7, self.seed + 85) > 0.62) or (self.in_house(cx, cy, 3) and not self.in_house(cx, cy, 1))

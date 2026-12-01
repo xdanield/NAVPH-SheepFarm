@@ -68,12 +68,12 @@ CFG = dict(
     # objekty
     wall_spacing=1.15,         # stromy na okraji (mensie = hustejsie)
     forest_spacing=1.35,       # stromy v lese
-    forest_gatherable=0.2,     # podiel stromov v lese, ktore sa daju zrubat (all share one sprite, so keep it low)
+    forest_gatherable=0.2,     # share of choppable forest trees (they all share one sprite, so keep it low)
     wall_gatherable=0.2,       # podiel zrubatelnych na vnutornom okraji steny
     lone_tree_spacing=7,       # osamele stromy na luke
     mushroom_spacing=3.0,      # huby v lese (zbieratelne)
-    quarry_rock_spacing=1.5,   # kamene v lome (within clusters)
-    quarry_rock_clusters=0.5,  # noise threshold for rock clusters (higher = fewer, tighter clusters)
+    quarry_rock_spacing=1.5,   # rocks in the quarry, within clusters
+    quarry_rock_clusters=0.5,  # higher = fewer, tighter rock clusters
     quarry_rock_gatherable=0.6,
     scrap_piles=(5, 7),        # kolko hromad srotu je v ruinach
     powder_crates=(2, 3),      # gunpowder crates near the ruins centre
