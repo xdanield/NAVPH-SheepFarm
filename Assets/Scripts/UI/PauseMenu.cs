@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 
 [DefaultExecutionOrder(-100)]
 public class PauseMenu : MonoBehaviour
@@ -64,7 +65,7 @@ public class PauseMenu : MonoBehaviour
     }
     else if (RectTransformUtility.RectangleContainsScreenPoint(exitButton, pointer, null))
     {
-      Application.Quit();
+      SceneManager.LoadScene("MainMenu");
     }
   }
 
