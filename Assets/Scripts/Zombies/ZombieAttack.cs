@@ -9,6 +9,7 @@ public class ZombieAttack : MonoBehaviour
 
     private Health playerHealth;
     private float cooldownTimer;
+    private Animator animator;
 
     void Start()
     {
@@ -17,6 +18,7 @@ public class ZombieAttack : MonoBehaviour
         {
             playerHealth = player.GetComponent<Health>();
         }
+        animator = GetComponent<Animator>();
     }
 
     void Update()
@@ -37,6 +39,7 @@ public class ZombieAttack : MonoBehaviour
 
     public void Attack(Health target)
     {
+        animator.SetTrigger("Attack");
         if (target == null || target.IsDead || cooldownTimer > 0f) return;
 
         int damage = target.CompareTag("Player") ? playerDamage : buildingDamage;
