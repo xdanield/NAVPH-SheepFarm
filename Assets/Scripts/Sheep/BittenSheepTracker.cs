@@ -11,6 +11,7 @@ public class BittenSheepTracker : MonoBehaviour
   private bool gameOver;
   public int LostThisNight { get; private set; }
   public void ResetLostThisNight() => LostThisNight = 0;
+  public void RestoreZombieSheep(int count) => ZombieSheepCount = count;
 
   void OnDestroy()
   {

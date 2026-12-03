@@ -20,6 +20,11 @@ public class Health : MonoBehaviour
         CurrentHealth = maxHealth;
     }
 
+    public void SetCurrent(int health)
+    {
+        CurrentHealth = Mathf.Clamp(health, 0, maxHealth);
+    }
+
     public void TakeDamage(int damage)
     {
         if (IsDead || damage <= 0) return;
