@@ -17,11 +17,13 @@ public class HealthBar : MonoBehaviour
     void OnEnable()
     {
         health.Damaged += UpdateBar;
+        health.Healed += UpdateBar;
     }
 
     void OnDisable()
     {
         health.Damaged -= UpdateBar;
+        health.Healed -= UpdateBar;
     }
 
     void Start()

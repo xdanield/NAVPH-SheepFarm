@@ -25,6 +25,9 @@ public abstract class Interactable : MonoBehaviour
     /// <summary>Ako dlho treba drzat E (sekundy). 0 = staci stlacit.</summary>
     public virtual float HoldDuration => 0f;
 
+    /// <summary>Ktore klavesy sa pouziju na interakciu.</summary>
+    public virtual string InputActionName => "Interact";
+
     /// <summary>Da sa objekt vobec vybrat? (napr. vyzbierany ker nie)</summary>
     public virtual bool IsAvailable => isActiveAndEnabled;
 

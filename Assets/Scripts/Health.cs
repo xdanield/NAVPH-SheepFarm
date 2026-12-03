@@ -13,6 +13,7 @@ public class Health : MonoBehaviour
 
     public event Action<int> Damaged;
     public event Action Died;
+    public event Action<int> Healed;
 
     void Awake()
     {
@@ -37,6 +38,17 @@ public class Health : MonoBehaviour
         }
 
         if (IsDead) Died?.Invoke();
+    }
+
+    public void Heal(int amount)
+    {
+        if (IsDead || amount <= 0) return;
+
+        CurrentHealth += amount;
+        if (CurrentHealth > maxHealth)
+            CurrentHealth = maxHealth;
+
+        Healed?.Invoke(CurrentHealth);
     }
 
     private IEnumerator Shake()

@@ -27,7 +27,7 @@ public class PlayerInteractor : MonoBehaviour
     private Animator animator;
     private AudioSource audioSource;
     private InteractionUI ui;
-    private InputAction interactAction;
+    private InputAction targetAction;
     private bool hasGatherParam;
 
     private Interactable target;
@@ -59,12 +59,6 @@ public class PlayerInteractor : MonoBehaviour
         audioSource.playOnAwake = false;
         audioSource.spatialBlend = 0f;
 
-        interactAction = InputSystem.actions != null ? InputSystem.actions.FindAction("Interact") : null;
-        if (interactAction != null)
-        {
-            string label = interactAction.GetBindingDisplayString(InputBinding.MaskByGroup("Keyboard&Mouse"));
-            if (!string.IsNullOrEmpty(label)) KeyLabel = label;
-        }
 
         hasGatherParam = animator != null && animator.runtimeAnimatorController != null &&
                          animator.parameters.Any(p => p.name == GatherAnimParam && p.type == AnimatorControllerParameterType.Bool);
@@ -92,6 +86,7 @@ public class PlayerInteractor : MonoBehaviour
         {
             CancelHold();
             target = best;
+            UpdateTargetKey();
         }
 
         BlockedReason = target != null ? target.BlockedReason(this) : null;
@@ -127,6 +122,23 @@ public class PlayerInteractor : MonoBehaviour
         }
     }
 
+    private void UpdateTargetKey()
+    {
+        targetAction = null;
+        KeyLabel = "E";
+
+        if (target == null || InputSystem.actions == null) return;
+
+        targetAction = InputSystem.actions.FindAction(target.InputActionName);
+        if (targetAction == null) return;
+
+        string label = targetAction.GetBindingDisplayString(InputBinding.MaskByGroup("Keyboard&Mouse"));
+        if (!string.IsNullOrEmpty(label))
+        {
+            KeyLabel = label;
+        }
+    }
+
     private Interactable FindTarget()
     {
         Vector2 feet = (Vector2)transform.position + feetOffset;
@@ -155,7 +167,7 @@ public class PlayerInteractor : MonoBehaviour
 
     private bool IsInteractPressed()
     {
-        if (interactAction != null) return interactAction.IsPressed();
+        if (targetAction != null) return targetAction.IsPressed();
         return Keyboard.current != null && Keyboard.current.eKey.isPressed;
     }
 
