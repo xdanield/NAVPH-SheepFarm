@@ -74,8 +74,6 @@ public class PauseMenu : MonoBehaviour
     return Time.timeScale > 0f
         && !InventoryUI.IsOpen
         && !MorningSummaryUI.IsOpen
-        && !BuildWheel.IsOpen
-        && !BuildMode.IsActive
         && !LocationExit.Traveling;
   }
 

@@ -8,30 +8,35 @@ public class BuildMode : MonoBehaviour
 
     [Header("Grid")]
     [SerializeField] private LaneLayout layout;
-    [Tooltip("Stavat sa da len v tejto lokacii (Location.displayName).")]
     [SerializeField] private string buildLocationName = "Farm";
 
-    [Header("Defense")]
-    [SerializeField] private DefenseData selectedDefense;
+    [Header("Ghost")]
     [SerializeField] private Color ghostColor = new Color(0.4f, 1f, 0.4f, 0.6f);
     [SerializeField] private Color invalidColor = new Color(1f, 0.3f, 0.3f, 0.6f);
 
     [Header("Placement rules")]
     [SerializeField] private LayerMask blockingLayers;
     [SerializeField] private Color zoneColor = new Color(0.4f, 0.8f, 1f, 0.15f);
+
     private Camera cam;
+    private Inventory inventory;
     private SpriteRenderer ghost;
-    private Vector3Int hoveredCell;
     private GameObject zoneOverlay;
-    private bool canPlace;
+    private DefenseItem selectedDefense;
     private readonly Dictionary<Vector3Int, GameObject> placed = new Dictionary<Vector3Int, GameObject>();
 
     void Start()
     {
         cam = Camera.main;
+
+        GameObject player = GameObject.FindWithTag("Player");
+        if (player != null)
+        {
+            inventory = player.GetComponent<Inventory>();
+        }
+
         CreateGhost();
         CreateZoneOverlay();
-        SelectDefense(selectedDefense);
         SetActive(false);
     }
 
@@ -44,25 +49,29 @@ public class BuildMode : MonoBehaviour
     {
         if (Time.timeScale == 0f || LocationExit.Traveling) return;
 
-        if (IsActive && !CanBuildHere())
+        DefenseItem defense = GetSelectedDefense();
+        if (defense == null || !CanBuildHere())
         {
-            SetActive(false);
-        }
-
-        if (!IsActive) return;
-        if (BuildWheel.WasOpenThisFrame) return;
-
-        Keyboard keyboard = Keyboard.current;
-        if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
-        {
-            SetActive(false);
+            if (IsActive)
+            {
+                SetActive(false);
+            }
             return;
         }
 
-        hoveredCell = GetMouseCell();
-        ghost.transform.position = GetPlacePosition(hoveredCell, selectedDefense.Size);
+        if (defense != selectedDefense)
+        {
+            SelectDefense(defense);
+        }
+        if (!IsActive)
+        {
+            SetActive(true);
+        }
 
-        canPlace = CanPlace(hoveredCell, selectedDefense.Size);
+        Vector3Int cell = GetMouseCell();
+        ghost.transform.position = GetPlacePosition(cell, defense.Size);
+
+        bool canPlace = CanPlace(cell, defense.Size);
         ghost.color = canPlace ? ghostColor : invalidColor;
 
         Mouse mouse = Mouse.current;
@@ -70,34 +79,57 @@ public class BuildMode : MonoBehaviour
 
         if (mouse.leftButton.wasPressedThisFrame && canPlace)
         {
-            Place(hoveredCell, selectedDefense);
-        }
-        else if (mouse.rightButton.wasPressedThisFrame)
-        {
-            Remove(hoveredCell);
+            Place(cell, defense);
+            inventory.ConsumeSelected();
         }
     }
 
-    public void SelectDefense(DefenseData defense)
+    public void RemoveDefense(GameObject defense)
     {
-        selectedDefense = defense;
+        List<Vector3Int> cellsToFree = new List<Vector3Int>();
+        foreach (KeyValuePair<Vector3Int, GameObject> entry in placed)
+        {
+            if (entry.Value == defense)
+            {
+                cellsToFree.Add(entry.Key);
+            }
+        }
 
-        GameObject prefab = defense.Prefab;
-        SpriteRenderer prefabRenderer = prefab.GetComponent<SpriteRenderer>();
-        ghost.sprite = prefabRenderer.sprite;
-        ghost.sortingLayerID = prefabRenderer.sortingLayerID;
-        ghost.transform.localScale = prefab.transform.localScale;
+        foreach (Vector3Int freeCell in cellsToFree)
+        {
+            placed.Remove(freeCell);
+        }
+
+        Destroy(defense);
     }
 
-    public bool CanBuildHere()
+    private DefenseItem GetSelectedDefense()
+    {
+        if (inventory == null) return null;
+
+        ItemStack stack = inventory.SelectedStack;
+        if (stack.IsEmpty) return null;
+
+        DefenseItem defense = stack.item as DefenseItem;
+        if (defense == null || defense.BuildPrefab == null) return null;
+
+        return defense;
+    }
+
+    private bool CanBuildHere()
     {
         return IsInBuildLocation() && !InventoryUI.IsOpen;
     }
 
-    public void StartBuilding(DefenseData defense)
+    private void SelectDefense(DefenseItem defense)
     {
-        SelectDefense(defense);
-        SetActive(true);
+        selectedDefense = defense;
+
+        GameObject prefab = defense.BuildPrefab;
+        SpriteRenderer prefabRenderer = prefab.GetComponent<SpriteRenderer>();
+        ghost.sprite = prefabRenderer.sprite;
+        ghost.sortingLayerID = prefabRenderer.sortingLayerID;
+        ghost.transform.localScale = prefab.transform.localScale;
     }
 
     private bool IsInBuildLocation()
@@ -182,10 +214,10 @@ public class BuildMode : MonoBehaviour
         return Physics2D.OverlapBox(center, footprint * 0.9f, 0f, blockingLayers) != null;
     }
 
-    private void Place(Vector3Int cell, DefenseData defense)
+    private void Place(Vector3Int cell, DefenseItem defense)
     {
         Vector3 position = GetPlacePosition(cell, defense.Size);
-        GameObject placedDefense = Instantiate(defense.Prefab, position, Quaternion.identity, layout.transform);
+        GameObject placedDefense = Instantiate(defense.BuildPrefab, position, Quaternion.identity, layout.transform);
 
         for (int x = 0; x < defense.Size.x; x++)
         {
@@ -194,27 +226,6 @@ public class BuildMode : MonoBehaviour
                 placed[cell + new Vector3Int(x, y, 0)] = placedDefense;
             }
         }
-    }
-
-    private void Remove(Vector3Int cell)
-    {
-        if (!placed.TryGetValue(cell, out GameObject defense) || defense == null) return;
-
-        List<Vector3Int> cellsToFree = new List<Vector3Int>();
-        foreach (KeyValuePair<Vector3Int, GameObject> entry in placed)
-        {
-            if (entry.Value == defense)
-            {
-                cellsToFree.Add(entry.Key);
-            }
-        }
-
-        foreach (Vector3Int freeCell in cellsToFree)
-        {
-            placed.Remove(freeCell);
-        }
-
-        Destroy(defense);
     }
 
     private Vector3Int GetMouseCell()
