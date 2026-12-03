@@ -88,17 +88,23 @@ public class InteractionUI : MonoBehaviour
         prompt.gameObject.SetActive(false);
     }
 
-    private void UpdatePrompt()
+        private void UpdatePrompt()
     {
         var target = interactor.Target;
         bool show = target != null && !InventoryUI.IsOpen;
         prompt.gameObject.SetActive(show);
         if (!show) return;
 
-        string blocked = interactor.BlockedReason;
-        promptText.text = blocked != null
-            ? $"<color=#{ColorUtility.ToHtmlStringRGB(PixelUI.WarningColor)}>{blocked}</color>"
-            : $"<color=#{ColorUtility.ToHtmlStringRGB(PixelUI.AccentColor)}>{interactor.KeyLabel}</color>  {target.ActionName}";
+        string text = "";
+        foreach (Interactable action in interactor.TargetActions)
+        {
+            string part = GetActionText(action);
+            if (part == null) continue;
+
+            if (text != "") text += "     ";
+            text += part;
+        }
+        promptText.text = text;
 
         var size = new Vector2(Mathf.Ceil(promptText.preferredWidth) + 8, Mathf.Ceil(promptText.preferredHeight) + 4);
         prompt.sizeDelta = size;
@@ -107,6 +113,27 @@ public class InteractionUI : MonoBehaviour
         float progress = interactor.HoldProgress;
         bar.gameObject.SetActive(progress > 0f);
         barFill.anchorMax = new Vector2(progress, 1f);
+    }
+
+    private string GetActionText(Interactable action)
+    {
+        if (action == null) return null;
+
+        string key = interactor.GetKeyLabel(action);
+
+        if (!action.IsAvailable)
+        {
+            if (!action.ShowWhenUnavailable) return null;
+            return "<color=#808080>" + key + "  " + action.ActionName + "</color>";
+        }
+
+        string blocked = action.BlockedReason(interactor);
+        if (blocked != null)
+        {
+            return $"<color=#{ColorUtility.ToHtmlStringRGB(PixelUI.WarningColor)}>{blocked}</color>";
+        }
+
+        return $"<color=#{ColorUtility.ToHtmlStringRGB(PixelUI.AccentColor)}>{key}</color>  {action.ActionName}";
     }
 
     // ------------------------------------------------------------ vyskakujuce texty

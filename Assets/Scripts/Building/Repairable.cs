@@ -15,11 +15,9 @@ public class Repairable : Interactable
     }
 
     public override string ActionName => "Repair (" + repairCost + " " + repairItem.DisplayName + ")";
-
     public override float HoldDuration => repairTime;
-
     public override string InputActionName => "Repair";
-
+    public override bool ShowWhenUnavailable => true;
     public override bool IsAvailable => base.IsAvailable && !health.IsDead && health.CurrentHealth < health.Max;
 
     public override string BlockedReason(PlayerInteractor who)

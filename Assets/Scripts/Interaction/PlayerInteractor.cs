@@ -27,10 +27,12 @@ public class PlayerInteractor : MonoBehaviour
     private Animator animator;
     private AudioSource audioSource;
     private InteractionUI ui;
-    private InputAction targetAction;
     private bool hasGatherParam;
 
     private Interactable target;
+    private Interactable[] targetActions = new Interactable[0];
+    private Interactable holding;
+    private string releaseKey;
     private float holdTime;
     private bool waitForRelease;
     private Vector2 facing = Vector2.down;
@@ -38,13 +40,11 @@ public class PlayerInteractor : MonoBehaviour
     public Inventory Inventory => inventory;
     public InventoryUI InventoryUI { get; private set; }
     public Interactable Target => target;
-    public string BlockedReason { get; private set; }
+    public Interactable[] TargetActions => targetActions;
     /// <summary>0..1 kym hrac drzi E, inak 0.</summary>
-    public float HoldProgress => target != null && target.HoldDuration > 0f ? Mathf.Clamp01(holdTime / target.HoldDuration) : 0f;
+    public float HoldProgress => holding != null && holding.HoldDuration > 0f ? Mathf.Clamp01(holdTime / holding.HoldDuration) : 0f;
     /// <summary>Hrac prave zbiera (PlayerMovement ho vtedy nepusti chodit).</summary>
     public bool IsBusy => holdTime > 0f;
-    /// <summary>Nazov klavesu pre napovedu, napr. "E".</summary>
-    public string KeyLabel { get; private set; } = "E";
 
     void Start()
     {
@@ -59,7 +59,6 @@ public class PlayerInteractor : MonoBehaviour
         audioSource.playOnAwake = false;
         audioSource.spatialBlend = 0f;
 
-
         hasGatherParam = animator != null && animator.runtimeAnimatorController != null &&
                          animator.parameters.Any(p => p.name == GatherAnimParam && p.type == AnimatorControllerParameterType.Bool);
     }
@@ -68,6 +67,7 @@ public class PlayerInteractor : MonoBehaviour
     {
         CancelHold();
         target = null;
+        targetActions = new Interactable[0];
     }
 
     void Update()
@@ -82,61 +82,104 @@ public class PlayerInteractor : MonoBehaviour
         if (rb != null && rb.linearVelocity.sqrMagnitude > 0.01f) facing = rb.linearVelocity.normalized;
 
         var best = FindTarget();
-        if (best != target)
+        if (GetObject(best) != GetObject(target))
         {
             CancelHold();
             target = best;
-            UpdateTargetKey();
+            if (target != null)
+            {
+                targetActions = target.GetComponents<Interactable>();
+            }
+            else
+            {
+                targetActions = new Interactable[0];
+            }
         }
 
-        BlockedReason = target != null ? target.BlockedReason(this) : null;
+        if (waitForRelease && !IsKeyPressed(releaseKey))
+        {
+            waitForRelease = false;
+        }
 
-        bool pressed = IsInteractPressed();
-        if (!pressed) waitForRelease = false;
-
-        if (target == null || BlockedReason != null || !pressed || waitForRelease)
+        Interactable pressed = FindPressedAction();
+        if (pressed == null || waitForRelease)
         {
             CancelHold();
             return;
         }
 
-        if (target.HoldDuration <= 0f)
+        if (pressed != holding)
+        {
+            CancelHold();
+            holding = pressed;
+        }
+
+        if (holding.HoldDuration <= 0f)
         {
             waitForRelease = true;
-            target.Interact(this);
+            releaseKey = holding.InputActionName;
+            holding.Interact(this);
+            holding = null;
             return;
         }
 
         holdTime += Time.deltaTime;
         FaceTowards(target.transform.position);
         SetGatherAnim(true);
-        target.OnHoldProgress(this, HoldProgress);
+        holding.OnHoldProgress(this, HoldProgress);
 
-        if (holdTime >= target.HoldDuration)
+        if (holdTime >= holding.HoldDuration)
         {
-            var done = target;
+            var done = holding;
             holdTime = 0f;
+            holding = null;
             waitForRelease = true; // dalsi zber az po novom stlaceni E
+            releaseKey = done.InputActionName;
             SetGatherAnim(false);
             done.Interact(this);
         }
     }
 
-    private void UpdateTargetKey()
+    public string GetKeyLabel(Interactable action)
     {
-        targetAction = null;
-        KeyLabel = "E";
-
-        if (target == null || InputSystem.actions == null) return;
-
-        targetAction = InputSystem.actions.FindAction(target.InputActionName);
-        if (targetAction == null) return;
-
-        string label = targetAction.GetBindingDisplayString(InputBinding.MaskByGroup("Keyboard&Mouse"));
-        if (!string.IsNullOrEmpty(label))
+        InputAction input = InputSystem.actions != null ? InputSystem.actions.FindAction(action.InputActionName) : null;
+        if (input != null)
         {
-            KeyLabel = label;
+            string label = input.GetBindingDisplayString(InputBinding.MaskByGroup("Keyboard&Mouse"));
+            if (!string.IsNullOrEmpty(label))
+            {
+                return label;
+            }
         }
+        return "E";
+    }
+
+    private Interactable FindPressedAction()
+    {
+        foreach (Interactable action in targetActions)
+        {
+            if (action == null || !action.IsAvailable) continue;
+            if (action.BlockedReason(this) != null) continue;
+
+            if (IsKeyPressed(action.InputActionName))
+            {
+                return action;
+            }
+        }
+        return null;
+    }
+
+    private bool IsKeyPressed(string actionName)
+    {
+        InputAction input = InputSystem.actions != null ? InputSystem.actions.FindAction(actionName) : null;
+        if (input != null) return input.IsPressed();
+        return actionName == "Interact" && Keyboard.current != null && Keyboard.current.eKey.isPressed;
+    }
+
+    private GameObject GetObject(Interactable interactable)
+    {
+        if (interactable == null) return null;
+        return interactable.gameObject;
     }
 
     private Interactable FindTarget()
@@ -154,7 +197,7 @@ public class PlayerInteractor : MonoBehaviour
             float score = distance;
             Vector2 toTarget = (Vector2)candidate.transform.position - feet;
             if (toTarget.sqrMagnitude > 0.0001f && Vector2.Dot(toTarget.normalized, facing) > 0.5f) score -= facingBonus;
-            if (candidate == target) score -= 0.1f; // aby napoveda neskakala medzi dvoma objektmi
+            if (GetObject(candidate) == GetObject(target)) score -= 0.1f; // aby napoveda neskakala medzi dvoma objektmi
 
             if (score < bestScore)
             {
@@ -165,16 +208,11 @@ public class PlayerInteractor : MonoBehaviour
         return best;
     }
 
-    private bool IsInteractPressed()
-    {
-        if (targetAction != null) return targetAction.IsPressed();
-        return Keyboard.current != null && Keyboard.current.eKey.isPressed;
-    }
-
     private void CancelHold()
     {
-        if (holdTime > 0f && target != null) target.OnHoldCancel(this);
+        if (holdTime > 0f && holding != null) holding.OnHoldCancel(this);
         holdTime = 0f;
+        holding = null;
         SetGatherAnim(false);
     }
 
