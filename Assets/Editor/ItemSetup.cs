@@ -65,6 +65,11 @@ public static class ItemSetup
             GetOrAdd<PlayerBuffs>(root);
             GetOrAdd<PlayerItemUser>(root);
         });
+        EditPrefab("Assets/Prefabs/Sheep.prefab", root =>
+        {
+            GetOrAdd<SheepBuffs>(root);
+            GetOrAdd<SheepFeeding>(root);
+        });
 
         AssetDatabase.SaveAssets();
         Debug.Log($"Itemy nastavene: {items.Count} predmetov, {recipes.Count} receptov, truhla / stol / hrniec / hrac. " +
