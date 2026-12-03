@@ -8,6 +8,8 @@ public class SheepMovement : MonoBehaviour
   [SerializeField] private float maxIdleTime = 3f;
   [SerializeField] private float collisionStunDuration = 0.5f;
   [SerializeField] private float fleeRange = 2f;
+  [Tooltip("Speed multiplier when trotting to a treat.")]
+  [SerializeField] private float walkToSpeedMultiplier = 1.6f;
 
   [SerializeField] private float minSoundDelay = 5f;
   [SerializeField] private float maxSoundDelay = 60f;
@@ -23,6 +25,49 @@ public class SheepMovement : MonoBehaviour
   private bool isIdle;
   private float collisionStunTimer;
   private bool isFleeing;
+  private Vector2? walkTarget;
+  private bool standing;
+
+  public bool IsFleeing => isFleeing;
+
+  // WalkTo / StandFacing replace wandering until StopWalking (used by SheepFeeding). Fleeing always wins.
+
+  /// <summary>Walks straight to a point (rigidbody position).</summary>
+  public void WalkTo(Vector2 point)
+  {
+    walkTarget = point;
+    standing = false;
+    isIdle = false;
+    collisionStunTimer = 0f;
+  }
+
+  /// <summary>Stands still, turned toward a point on the x axis (e.g. while eating).</summary>
+  public void StandFacing(float worldX)
+  {
+    walkTarget = null;
+    standing = true;
+    float dx = worldX - rb.position.x;
+    if (dx != 0f)
+    {
+      currentDirection = new Vector2(Mathf.Sign(dx), 0f);
+      FaceDirection();
+    }
+  }
+
+  public void StopWalking()
+  {
+    walkTarget = null;
+    standing = false;
+    collisionStunTimer = 0f;
+    if (isFleeing) return;
+    PickRandomDirection();
+    directionChangeTimer = directionChangeInterval;
+  }
+
+  public void Bleat()
+  {
+    if (audioSource != null && audioSource.volume > 0f) audioSource.Play();
+  }
 
   void Start()
   {
@@ -51,6 +96,11 @@ public class SheepMovement : MonoBehaviour
     if (isFleeing)
     {
       Flee(fleeDirection);
+    }
+    else if (standing || walkTarget.HasValue)
+    {
+      UpdateWalkTo();
+      return;
     }
     else if (collisionStunTimer > 0)
     {
@@ -97,9 +147,33 @@ public class SheepMovement : MonoBehaviour
     }
   }
 
+  private void UpdateWalkTo()
+  {
+    animator.SetBool("IsMoving", !standing);
+    if (standing) return;
+
+    Vector2 to = walkTarget.Value - rb.position;
+    if (to.sqrMagnitude <= 0.0025f) return;
+    currentDirection = to.normalized;
+    // Small threshold, so the sheep doesn't flip back and forth when the spot is right above or below it.
+    if (Mathf.Abs(to.x) > 0.05f) FaceDirection();
+  }
+
   void FixedUpdate()
   {
-    if (!isIdle && collisionStunTimer <= 0)
+    if (!isFleeing && standing)
+    {
+      rb.linearVelocity = Vector2.zero;
+    }
+    else if (!isFleeing && walkTarget.HasValue)
+    {
+      Vector2 to = walkTarget.Value - rb.position;
+      // Slow down on the last bit so the sheep doesn't overshoot and jitter around the spot.
+      rb.linearVelocity = to.magnitude < 0.05f
+        ? Vector2.zero
+        : Vector2.ClampMagnitude(to / Time.fixedDeltaTime, speed * walkToSpeedMultiplier);
+    }
+    else if (!isIdle && collisionStunTimer <= 0)
     {
       rb.linearVelocity = currentDirection * speed;
     }
@@ -144,6 +218,8 @@ public class SheepMovement : MonoBehaviour
 
   private void Flee(Vector2 direction)
   {
+    walkTarget = null;
+    standing = false;
     isIdle = false;
     collisionStunTimer = 0f;
     directionChangeTimer = directionChangeInterval;

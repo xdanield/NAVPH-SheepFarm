@@ -13,8 +13,13 @@ public class GrabbableSheep : MonoBehaviour
     private Rigidbody2D rb;
     private Animator animator;
     private SpriteRenderer spriteRenderer;
+    private SheepBuffs buffs;
 
     public bool IsHeld => holders.Count > 0;
+
+    // A zombie sheep carries alone, regular zombies in pairs; Thick Stew (Sturdy) needs one more.
+    private int HoldersNeeded =>
+        (holders[0].zombieSheep ? 1 : 2) + (buffs != null && buffs.Has(SheepBuff.Sturdy) ? 1 : 0);
     public bool IsBitten { get; private set; }
     public bool IsCarried { get; private set; }
     public ZombieAI FrontHolder => holders[0];
@@ -25,6 +30,7 @@ public class GrabbableSheep : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
         spriteRenderer = GetComponent<SpriteRenderer>();
+        buffs = GetComponent<SheepBuffs>();
     }
 
     public bool TryGrab(ZombieAI zombie)
@@ -128,22 +134,23 @@ public class GrabbableSheep : MonoBehaviour
     {
         if (!IsHeld) return;
 
-        if (holders.Count == 1 && !holders[0].zombieSheep)
+        if (!IsCarried && holders.Count < HoldersNeeded)
         {
             ZombieAI helper = FindHelper(holders[0]);
             if (helper == null) return;
 
             holders.Add(helper);
             helper.Hold(this);
+            if (holders.Count < HoldersNeeded) return;
         }
 
         Vector2 first = holders[0].transform.position;
         Vector2 second = holders.Count > 1 ? (Vector2)holders[1].transform.position : first;
-    
+
         if (!IsCarried)
         {
-            if (Vector2.Distance(first, transform.position) > 1f) return;
-            if (Vector2.Distance(second, transform.position) > 1f) return;
+            foreach (ZombieAI zombie in holders)
+                if (Vector2.Distance(zombie.transform.position, transform.position) > 1f) return;
             PickUp();
         }
 
