@@ -18,6 +18,7 @@ GameObject:
   - component: {fileID: 8680153173830010621}
   - component: {fileID: -4697094863420379329}
   - component: {fileID: -6371038526045258977}
+  - component: {fileID: 1685772438907170115}
   m_Layer: 6
   m_Name: Zombie
   m_TagString: Untagged
@@ -288,6 +289,19 @@ CapsuleCollider2D:
   m_Offset: {x: -0.1168875, y: 0.1607208}
   m_Size: {x: 0.8837749, y: 0.4285583}
   m_Direction: 1
+--- !u!114 &1685772438907170115
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 663308612698045302}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38e3aa33ceb48e94f81c82da69d51b5d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NightScaling
+  increasePerNight: 0.05
 --- !u!1 &7013864381594401960
 GameObject:
   m_ObjectHideFlags: 0
