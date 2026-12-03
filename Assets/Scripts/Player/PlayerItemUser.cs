@@ -24,7 +24,10 @@ public class PlayerItemUser : MonoBehaviour
         var stack = inventory.SelectedStack;
         if (stack.IsEmpty || !(stack.item is UsableItem usable)) return;
 
-        if (!usable.TryUse(gameObject, out string reason))
+        Vector2 aim = Camera.main != null
+            ? (Vector2)Camera.main.ScreenToWorldPoint(mouse.position.ReadValue())
+            : (Vector2)transform.position;
+        if (!usable.TryUse(gameObject, aim, out string reason))
         {
             Popup(reason ?? "Can't use this now", PixelUI.WarningColor, null);
             return;

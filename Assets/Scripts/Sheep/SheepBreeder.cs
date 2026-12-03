@@ -7,6 +7,9 @@ public class SheepBreeder : MonoBehaviour
   [SerializeField] private GameObject sheepPrefab;
 
   [SerializeField] private float breedingChance = 0.6f;
+  [Tooltip("Love Potion: extra chance for a pair where at least one sheep is in love.")]
+  [SerializeField] private float loveBonus = 0.3f;
+  [SerializeField] private float maxChance = 0.9f;
   [SerializeField] private float lambSpawnRadius = 1f;
   [SerializeField] private string sheepTag = "Sheep";
 
@@ -55,18 +58,29 @@ public class SheepBreeder : MonoBehaviour
     }
 
     int pairCount = sheepCount / 2;
+    List<Transform> parents = OrderForPairs();
 
     for (int i = 0; i < pairCount; i++)
     {
-      if (Random.value < breedingChance)
+      bool inLove = IsInLove(parents[i * 2]) || IsInLove(parents[i * 2 + 1]);
+      float chance = inLove ? Mathf.Min(breedingChance + loveBonus, maxChance) : breedingChance;
+
+      if (Random.value < chance)
       {
-        Vector3 parent1Pos = sheep[i * 2].position;
-        Vector3 parent2Pos = sheep[i * 2 + 1].position;
+        Vector3 parent1Pos = parents[i * 2].position;
+        Vector3 parent2Pos = parents[i * 2 + 1].position;
         Vector3 lambSpawnPos = (parent1Pos + parent2Pos) / 2f + (Vector3)(Random.insideUnitCircle * lambSpawnRadius);
 
         Instantiate(sheepPrefab, lambSpawnPos, Quaternion.identity);
         BornThisNight++;
       }
+    }
+
+    // Love Potion only lasts for one morning, whether a lamb came or not.
+    foreach (Transform s in parents)
+    {
+      SheepBuffs buffs = s.GetComponent<SheepBuffs>();
+      if (buffs != null) buffs.Clear(SheepBuff.Love);
     }
 
     UpdateSheepList();
@@ -76,6 +90,36 @@ public class SheepBreeder : MonoBehaviour
       gameWon = true;
       Time.timeScale = 0f;
     }
+  }
+
+  private static bool IsInLove(Transform s)
+  {
+    SheepBuffs buffs = s.GetComponent<SheepBuffs>();
+    return buffs != null && buffs.Has(SheepBuff.Love);
+  }
+
+  // Each sheep in love gets a partner without love first, so two potions boost two pairs instead of one.
+  private List<Transform> OrderForPairs()
+  {
+    List<Transform> loved = new List<Transform>();
+    List<Transform> others = new List<Transform>();
+    foreach (Transform s in sheep)
+    {
+      (IsInLove(s) ? loved : others).Add(s);
+    }
+
+    List<Transform> ordered = new List<Transform>();
+    int next = 0;
+    foreach (Transform s in loved)
+    {
+      ordered.Add(s);
+      if (next < others.Count) ordered.Add(others[next++]);
+    }
+    for (; next < others.Count; next++)
+    {
+      ordered.Add(others[next]);
+    }
+    return ordered;
   }
 
   public void UpdateSheepList()

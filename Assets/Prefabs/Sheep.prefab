@@ -17,6 +17,8 @@ GameObject:
   - component: {fileID: 6251378530375050196}
   - component: {fileID: 2697609870710670825}
   - component: {fileID: 7963759333860311602}
+  - component: {fileID: 4815162342108153571}
+  - component: {fileID: 4815162342108153572}
   m_Layer: 8
   m_Name: Sheep
   m_TagString: Sheep
@@ -339,3 +341,27 @@ CapsuleCollider2D:
   m_Offset: {x: 0, y: 0.59}
   m_Size: {x: 0.78, y: 0.22}
   m_Direction: 1
+--- !u!114 &4815162342108153571
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6431272298626610446}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a2a919d45724a339b70a47149604c09, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SheepBuffs
+--- !u!114 &4815162342108153572
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6431272298626610446}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9441c7f891484f21b60aeef374cb7b8c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SheepFeeding

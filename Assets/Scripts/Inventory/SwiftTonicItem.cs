@@ -6,13 +6,16 @@ public class SwiftTonicItem : UsableItem
     [SerializeField, Range(1f, 3f)] private float speedMultiplier = 1.5f;
     [Tooltip("Seconds of game time.")]
     [SerializeField, Min(1f)] private float duration = 45f;
+    [SerializeField] private string useMessage = "Swift!";
 
     public float SpeedMultiplier => speedMultiplier;
     public float Duration => duration;
 
+    public override string UseMessage => useMessage;
+
     public override string UsageHint => $"Right-click to drink: +{Mathf.RoundToInt((speedMultiplier - 1f) * 100f)}% speed for {duration:0} s";
 
-    public override bool TryUse(GameObject user, out string reason)
+    public override bool TryUse(GameObject user, Vector2 aimPoint, out string reason)
     {
         var buffs = user.GetComponent<PlayerBuffs>();
         if (buffs == null)
