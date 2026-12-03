@@ -26,7 +26,7 @@ Hrateľné jadro hry. Stačí placeholder grafika. Poradie je zhruba také, v ak
 - [x] **P1-08 Noc vo vlnách** – 2–3 vlny; 10 zombie, +2 každú noc, +1 za každých 10 oviec nad 10; noc končí, keď zombie zmiznú, nie časovačom
 - [x] **P1-09 Zber surovín** – stromy, kamene, tráva cez E (drevo, kameň, vlákno)
 - [ ] **P1-10 Batoh a sklad** – hotbar 6 slotov + inventár na I ako v Core Keeper (hotové), truhla na farme bez limitu (chýba)
-- [ ] **P1-11 Stavanie obrany** – Q, mriežka; plot (2 drevo, 20 HP), bodce (2 drevo + 1 kameň, 15 dmg/s); odstránenie
+- [ ] **P1-11 Stavanie obrany** – Q, mriežka; plot (2 drevo, 20 HP), bodce (2 drevo + 1 kameň, 15 dmg/s); odstránenie - ROZROBENE
 - [x] **P1-12 Ráno** – každý pár má 60 % šancu na jahňa; zhrnutie prežilo / odnesené / narodené
 - [x] **P1-13 Výhra a prehra** – 100 oviec = výhra; 0 oviec alebo smrť = game over
 - [x] **P1-14 HUD** – srdcia, čas dňa, počet oviec, hotbar
@@ -39,7 +39,7 @@ Hrateľné jadro hry. Stačí placeholder grafika. Poradie je zhruba také, v ak
 - [ ] **P2-03 Varenie** – stanica, 2 ingrediencie, objavené recepty sa uložia, inak Mush; bobule, bylinky, huby
 - [ ] **P2-04 Kŕmenie oviec** – Love Potion (+30 % šanca, max 90 %), Thick Stew (treba 3 zombie na odnesenie)
 - [ ] **P2-05 Návrat pred nocou** – kto nie je doma, zobudí sa na farme a stratí polovicu batohu
-- [ ] **P2-06 Opravy (R)** – plot a ohrada za drevo
+- [x] **P2-06 Opravy (R)** – plot a ohrada za drevo
 - [ ] **P2-07 Obtiažnosť** – zombie +5 % HP a dmg každú noc; skupina odnesie max 3–4 ovce
 - [ ] **P2-08 Rozmiestnenie zdrojov** – bežné blízko, vzácne ďaleko; na štarte pár plotov a bodcov
 - [ ] **P2-09 Varovanie útoku** – červený výkričník na ľavom okraji
@@ -56,7 +56,7 @@ Hrateľné jadro hry. Stačí placeholder grafika. Poradie je zhruba také, v ak
 - [ ] **P3-03 Výbušná pochúťka** – ovca vybuchne pri zombie
 - [ ] **P3-04 Vylepšenie ohrady** – elektrický šok, nájdené v lese
 - [ ] **P3-05 Opustené stavby** – šrot a strelný prach
-- [ ] **P3-06 Noc a svetlá** – tma, svetlo okolo farmy
+- [x] **P3-06 Noc a svetlá** – tma, svetlo okolo farmy
 - [x] **P3-07 Animácia odnášania oviec**
 - [ ] **P3-08 Záverečná scéna** – stádo zaženie hordu
 - [ ] **P3-09 Presun a otáčanie obrany**
