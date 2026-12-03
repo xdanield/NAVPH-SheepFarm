@@ -122,7 +122,14 @@ public class ZombieAI : MonoBehaviour
         bool standStill = state == State.AttackObstacle || moveDirection == Vector2.zero;
         float speed = IsCarrying ? moveSpeed * 0.5f : moveSpeed;
         Vector2 velocity = standStill ? Vector2.zero : moveDirection * speed;
-        velocity += separation * separationStrength;
+
+        Vector2 push = separation * separationStrength;
+        if (StaysInLane())
+        {
+            push.y = 0f;
+        }
+        velocity += push;
+
         rb.linearVelocity = velocity;
     }
 
@@ -184,6 +191,11 @@ public class ZombieAI : MonoBehaviour
             currentObstacle = blocker;
             ResetStuckCheck();
         }
+    }
+
+    private bool StaysInLane()
+    {
+        return state == State.WalkRight || state == State.AttackObstacle;
     }
 
     private Vector2 WalkAround(Vector2 direction, Vector2 forward)

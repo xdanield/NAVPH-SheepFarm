@@ -13,7 +13,6 @@ GameObject:
   - component: {fileID: 7967353508198893108}
   - component: {fileID: 4795117658421736113}
   - component: {fileID: 3301883312427065096}
-  - component: {fileID: 8675558565137713291}
   - component: {fileID: 9178561073554662737}
   m_Layer: 0
   m_Name: Main Camera
@@ -72,7 +71,7 @@ Camera:
   far clip plane: 1000
   field of view: 60
   orthographic: 1
-  orthographic size: 8.15625
+  orthographic size: 8.171875
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -152,25 +151,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c2f8449a695d05f4f9b402d0f2b72a16, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraFollow
-  target: {fileID: 5287558216685327010, guid: 7c8d50e1257d6924a93acf3f81e297f2, type: 3}
+  target: {fileID: 0}
   clampToBounds: 1
   boundsMin: {x: 0, y: 0}
   boundsMax: {x: 64, y: 41}
---- !u!114 &8675558565137713291
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7553618343307833318}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8213ab8ff129b174bb40e1153779b7a7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DayNightVisual
-  dayNight: {fileID: 0}
-  dayColor: {r: 0.55, g: 0.8, b: 0.45, a: 1}
-  nightColor: {r: 0.08, g: 0.1, b: 0.2, a: 1}
 --- !u!114 &9178561073554662737
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -178,7 +162,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7553618343307833318}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c88f5cead0c0b2a4eb05b5900433f8d1, type: 3}
   m_Name: 

@@ -8,10 +8,12 @@ public class HUD : MonoBehaviour
   private DayNightCycle cycle;
   private SheepBreeder breeder;
   private Health health;
+  private WaveSpawner waves;
 
   private CanvasScaler scaler;
   private Image[] hearts;
   private Image phaseIcon, timeBar;
+  private Image[] waveMarkers;
   private Text dayText, sheepText;
 
 
@@ -20,6 +22,7 @@ public class HUD : MonoBehaviour
     cycle = FindFirstObjectByType<DayNightCycle>();
     breeder = FindFirstObjectByType<SheepBreeder>();
     health = FindFirstObjectByType<PlayerDeath>().GetComponent<Health>();
+    waves = FindFirstObjectByType<WaveSpawner>();
 
     Transform root = PixelUI.CreateCanvas("HUD", 80, out scaler).transform;
 
@@ -30,6 +33,13 @@ public class HUD : MonoBehaviour
     Place(barBack.rectTransform, 28, -20, 60, 4);
     timeBar = PixelUI.NewImage("Bar", root, PixelUI.AccentColor);
     Place(timeBar.rectTransform, 28, -20, 60, 4);
+
+    waveMarkers = new Image[waves.WaveCount];
+    for (int i = 0; i < waveMarkers.Length; i++)
+    {
+      waveMarkers[i] = PixelUI.NewImage("WaveMarker", root, PixelUI.BorderColor);
+      Place(waveMarkers[i].rectTransform, 28, -18, 2, 8);
+    }
 
     Icon(root, sheepIcon, 8, -31);
     sheepText = Label(root, 28, -31);
@@ -48,12 +58,29 @@ public class HUD : MonoBehaviour
 
     bool day = cycle.Phase == DayPhase.Day;
     phaseIcon.sprite = day ? sunIcon : moonIcon;
-    dayText.text = $"Day {cycle.DayNumber}";
     sheepText.text = breeder.sheep.Count.ToString();
 
-    float left = Mathf.Clamp01(cycle.TimeLeft / cycle.PhaseLength);
-    timeBar.rectTransform.sizeDelta = new Vector2(Mathf.Round(60 * left), 4);
-    timeBar.color = day ? PixelUI.AccentColor : new Color32(0x7a, 0x9c, 0xff, 0xff);
+    if (day)
+    {
+      dayText.text = $"Day {cycle.DayNumber}";
+      float left = Mathf.Clamp01(cycle.TimeLeft / cycle.PhaseLength);
+      timeBar.rectTransform.sizeDelta = new Vector2(Mathf.Round(60 * left), 4);
+      timeBar.color = PixelUI.AccentColor;
+    }
+    else
+    {
+      dayText.text = $"Night {cycle.DayNumber}  Wave {waves.CurrentWave}/{waves.WaveCount}";
+      timeBar.rectTransform.sizeDelta = new Vector2(Mathf.Round(60 * waves.Progress), 4);
+      timeBar.color = new Color32(0x7a, 0x9c, 0xff, 0xff);
+    }
+
+    for (int i = 0; i < waveMarkers.Length; i++)
+    {
+      float marker = waves.GetWaveMarker(i);
+      waveMarkers[i].gameObject.SetActive(!day);
+      waveMarkers[i].rectTransform.anchoredPosition = new Vector2(28 + Mathf.Round(60 * marker) - 1, -18);
+      waveMarkers[i].color = waves.Progress >= marker ? PixelUI.AccentColor : PixelUI.BorderColor;
+    }
   }
 
   private static void Place(RectTransform rt, float x, float y, float w, float h)

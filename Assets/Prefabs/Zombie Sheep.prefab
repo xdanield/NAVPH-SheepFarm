@@ -204,7 +204,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 0
   speedVariation: 0.1
-  laneOffsetRange: 0
+  laneOffsetRange: 0.4
 --- !u!114 &5100990259786174761
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -223,8 +223,10 @@ MonoBehaviour:
   sortingOrder: -50
   ignoreLightsOnSelf: 1
   contactShadow: 1
+  contactShape: 0
   contactAlpha: 0.3
   contactWidth: 0.6
+  contactHeight: 0.35
   noonContactAlpha: 0.5
   noonContactWidth: 0.8
 --- !u!95 &3710348395953660045
