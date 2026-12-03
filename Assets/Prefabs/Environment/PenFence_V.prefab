@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 4507869896900540308}
   - component: {fileID: 1471726228668864856}
   - component: {fileID: 4118644219857697912}
+  - component: {fileID: 2711506033596650040}
   m_Layer: 9
   m_Name: PenFence_V
   m_TagString: PenFence
@@ -191,6 +192,22 @@ MonoBehaviour:
   contactHeight: 0.35
   noonContactAlpha: 0.45
   noonContactWidth: 1
+--- !u!114 &2711506033596650040
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5920921311405527327}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0040c6ee5a5bdee46b62a29ccde7a47d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Repairable
+  promptHeight: 0
+  repairItem: {fileID: 11400000, guid: 4b1b7f8d11817cc42b70b118c07c759c, type: 2}
+  repairCost: 1
+  repairTime: 2
 --- !u!1001 &1182205557898987167
 PrefabInstance:
   m_ObjectHideFlags: 0

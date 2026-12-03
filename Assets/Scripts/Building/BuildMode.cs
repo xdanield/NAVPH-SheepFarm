@@ -38,6 +38,7 @@ public class BuildMode : MonoBehaviour
         CreateGhost();
         CreateZoneOverlay();
         SetActive(false);
+        RegisterExistingDefenses();
     }
 
     void OnDisable()
@@ -101,6 +102,16 @@ public class BuildMode : MonoBehaviour
         }
 
         Destroy(defense);
+    }
+
+    private void RegisterExistingDefenses()
+    {
+        foreach (Removable defense in FindObjectsByType<Removable>(FindObjectsSortMode.None))
+        {
+            Vector3 insideCell = defense.transform.position + new Vector3(0f, 0.1f, 0f);
+            Vector3Int cell = layout.Grid.WorldToCell(insideCell);
+            placed[cell] = defense.gameObject;
+        }
     }
 
     private DefenseItem GetSelectedDefense()

@@ -1822,25 +1822,9 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 2291252636822833381, guid: 519aad3e8e6332049b878041494c1236, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 17
-      objectReference: {fileID: 0}
-    - target: {fileID: 2291252636822833381, guid: 519aad3e8e6332049b878041494c1236, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 12.98
-      objectReference: {fileID: 0}
     - target: {fileID: 3729402258745992949, guid: 519aad3e8e6332049b878041494c1236, type: 3}
       propertyPath: m_Name
       value: Environment
-      objectReference: {fileID: 0}
-    - target: {fileID: 3925659281445504434, guid: 519aad3e8e6332049b878041494c1236, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 17.03
-      objectReference: {fileID: 0}
-    - target: {fileID: 3925659281445504434, guid: 519aad3e8e6332049b878041494c1236, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 11.03
       objectReference: {fileID: 0}
     - target: {fileID: 4568727243726375676, guid: 519aad3e8e6332049b878041494c1236, type: 3}
       propertyPath: m_CompositePaths.m_Paths.Array.size
@@ -1981,26 +1965,6 @@ PrefabInstance:
     - target: {fileID: 4568727243726375676, guid: 519aad3e8e6332049b878041494c1236, type: 3}
       propertyPath: m_ColliderPaths.Array.data[0].m_ColliderPaths.Array.data[1].Array.data[3].Y
       value: 300000000
-      objectReference: {fileID: 0}
-    - target: {fileID: 5538485339196638339, guid: 519aad3e8e6332049b878041494c1236, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 17.03
-      objectReference: {fileID: 0}
-    - target: {fileID: 5538485339196638339, guid: 519aad3e8e6332049b878041494c1236, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 15.09
-      objectReference: {fileID: 0}
-    - target: {fileID: 5546239075400269555, guid: 519aad3e8e6332049b878041494c1236, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 16.98
-      objectReference: {fileID: 0}
-    - target: {fileID: 5754521846618246297, guid: 519aad3e8e6332049b878041494c1236, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 17.01
-      objectReference: {fileID: 0}
-    - target: {fileID: 5754521846618246297, guid: 519aad3e8e6332049b878041494c1236, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 21.01
       objectReference: {fileID: 0}
     - target: {fileID: 6107180043060888925, guid: 519aad3e8e6332049b878041494c1236, type: 3}
       propertyPath: m_CompositePaths.m_Paths.Array.size
@@ -2429,14 +2393,6 @@ PrefabInstance:
     - target: {fileID: 7834497267342283316, guid: 519aad3e8e6332049b878041494c1236, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8778443763372682464, guid: 519aad3e8e6332049b878041494c1236, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 17.02
-      objectReference: {fileID: 0}
-    - target: {fileID: 8778443763372682464, guid: 519aad3e8e6332049b878041494c1236, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 19.01
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
