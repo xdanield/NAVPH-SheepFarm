@@ -511,6 +511,7 @@ GameObject:
   - component: {fileID: 1479441215}
   - component: {fileID: 1479441216}
   - component: {fileID: 1479441217}
+  - component: {fileID: 1479441218}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: GameController
@@ -606,6 +607,8 @@ MonoBehaviour:
   dayNightCycle: {fileID: 0}
   sheepPrefab: {fileID: 6431272298626610446, guid: dc883ca456a5fe34594637245da70fbe, type: 3}
   breedingChance: 0.6
+  loveBonus: 0.3
+  maxChance: 0.9
   lambSpawnRadius: 1
   sheepTag: Sheep
   sheep: []
@@ -691,6 +694,18 @@ MonoBehaviour:
   minTimeBetweenZombies: 0.5
   maxTimeBetweenZombies: 1.5
   maxWaveTime: 90
+--- !u!114 &1479441218
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1479441207}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cda84b25a644346a636f9ac550c2e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SaveManager
 --- !u!1001 &1480037131
 PrefabInstance:
   m_ObjectHideFlags: 0

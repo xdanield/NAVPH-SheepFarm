@@ -45,6 +45,13 @@ public class DayNightCycle : MonoBehaviour
         StartDay();
     }
 
+    public void RestoreMorning(int day)
+    {
+        DayNumber = day;
+        Phase = DayPhase.Day;
+        TimeLeft = dayLength;
+    }
+
     private void StartDay()
     {
         Phase = DayPhase.Day;

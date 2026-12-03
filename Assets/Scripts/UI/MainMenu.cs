@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 
 public class MainMenu : MonoBehaviour
@@ -9,6 +10,10 @@ public class MainMenu : MonoBehaviour
   [SerializeField] GameObject optionsButton;
   [SerializeField] GameObject exitButton;
 
+  void Start()
+  {
+    continueButton.GetComponent<Button>().interactable = SaveSystem.HasSave();
+  }
   public void onExitClicked()
   {
 #if UNITY_EDITOR
@@ -20,11 +25,16 @@ public class MainMenu : MonoBehaviour
 
   public void onNewGameClicked()
   {
+    SaveSystem.DeleteSave();
+    SaveSystem.LoadOnNextScene = false;
+    Time.timeScale = 1f;
     SceneManager.LoadScene("Farm");
   }
 
   public void onContinueClicked()
   {
+    SaveSystem.LoadOnNextScene = true;
+    Time.timeScale = 1f;
     SceneManager.LoadScene("Farm");
-  }  
+  }
 }
