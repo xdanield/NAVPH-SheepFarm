@@ -681,6 +681,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b9cda84b25a644346a636f9ac550c2e8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SaveManager
+  allItems:
+  - {fileID: 11400000, guid: 131522926358c3641bbd2416d983c1fc, type: 2}
+  - {fileID: 11400000, guid: 83fdc3559e3f8174ca574cb22156fe18, type: 2}
+  - {fileID: 11400000, guid: aa0203ff97096f443af8fc3cb5e04d9f, type: 2}
+  - {fileID: 11400000, guid: ff3b1c2b90ea2744086eccb6b1e42077, type: 2}
+  - {fileID: 11400000, guid: 2637212b19026d144a54556e00357469, type: 2}
+  - {fileID: 11400000, guid: f615554cb3186f1469db569fdfbc947c, type: 2}
+  - {fileID: 11400000, guid: 84b7cbc9d0f54b943a96255194cf4792, type: 2}
+  - {fileID: 11400000, guid: b726ef5cbd9df2e4fac2d10d98bfb849, type: 2}
+  - {fileID: 11400000, guid: bf37d9e79c0af264895638d02352680f, type: 2}
+  - {fileID: 11400000, guid: e0a7df3dd05fcb640be870eb756a1d40, type: 2}
+  - {fileID: 11400000, guid: cb10b73fc01fd8549bd8f6fd4f53551f, type: 2}
+  - {fileID: 11400000, guid: 7ea55bbcf1a7eec4d93ffdba16071adf, type: 2}
+  - {fileID: 11400000, guid: 459e685ccedea6c44ab8f6ec6ae305c3, type: 2}
+  - {fileID: 11400000, guid: 1b1e8c3943f020a4387d162396f6c712, type: 2}
+  - {fileID: 11400000, guid: 4b1b7f8d11817cc42b70b118c07c759c, type: 2}
 --- !u!1001 &1480037131
 PrefabInstance:
   m_ObjectHideFlags: 0

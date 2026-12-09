@@ -1,9 +1,11 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 [DefaultExecutionOrder(100)]
 public class SaveManager : MonoBehaviour
 {
   private DayNightCycle cycle;
+  [SerializeField] private List<ItemData> allItems = new List<ItemData>();
 
   void Start()
   {
@@ -46,6 +48,12 @@ public class SaveManager : MonoBehaviour
 
     data.zombieSheep = FindFirstObjectByType<BittenSheepTracker>().ZombieSheepCount;
 
+    Inventory inventory = FindFirstObjectByType<Inventory>();
+    data.inventory = SaveSlots(inventory.Container);
+
+    Chest chest = FindFirstObjectByType<Chest>();
+    data.chest = SaveSlots(chest.Container);
+
     SaveSystem.Save(data);
   }
 
@@ -75,5 +83,41 @@ public class SaveManager : MonoBehaviour
     breeder.UpdateSheepList();
 
     FindFirstObjectByType<BittenSheepTracker>().RestoreZombieSheep(data.zombieSheep);
+
+    Inventory inventory = FindFirstObjectByType<Inventory>();
+    LoadSlots(inventory.Container, data.inventory);
+
+    Chest chest = FindFirstObjectByType<Chest>();
+    LoadSlots(chest.Container, data.chest);
+  }
+
+  List<SlotSave> SaveSlots(ItemContainer container)
+  {
+    List<SlotSave> slots = new List<SlotSave>();
+    for (int i = 0; i < container.Count; i++)
+    {
+      ItemStack stack = container.Get(i);
+      if (stack.IsEmpty) continue;
+
+      SlotSave slot = new SlotSave();
+      slot.slot = i;
+      slot.item = stack.item.name;
+      slot.count = stack.count;
+      slots.Add(slot);
+    }
+    return slots;
+  }
+
+  void LoadSlots(ItemContainer container, List<SlotSave> slots)
+  {
+    for (int i = 0; i < container.Count; i++)
+      container.Set(i, ItemStack.Empty);
+
+    foreach (SlotSave slot in slots)
+    {
+      ItemData item = allItems.Find(x => x.name == slot.item);
+      if (item != null)
+        container.Set(slot.slot, new ItemStack(item, slot.count));
+    }
   }
 }
