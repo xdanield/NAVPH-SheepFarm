@@ -56,6 +56,12 @@ public class Health : MonoBehaviour
         Healed?.Invoke(CurrentHealth);
     }
 
+    public void SetMaxHealth(int newMax)
+    {
+        maxHealth = newMax;
+        CurrentHealth = newMax;
+    }
+
     private IEnumerator Shake()
     {
         for (float time = 0f; time < 0.2f; time += Time.unscaledDeltaTime)

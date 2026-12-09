@@ -46,4 +46,9 @@ public class ZombieAttack : MonoBehaviour
         target.TakeDamage(damage);
         cooldownTimer = cooldown;
     }
+
+    public void MultiplyBuildingDamage(float multiplier)
+    {
+        buildingDamage = Mathf.RoundToInt(buildingDamage * multiplier);
+    }
 }
