@@ -31,7 +31,7 @@ public class HealthBar : MonoBehaviour
         UpdateBar(health.CurrentHealth);
     }
 
-    private void UpdateBar(int current)
+    public void UpdateBar(int current)
     {
         float fraction = (float)current / health.Max;
         fillPivot.localScale = new Vector3(fraction, 1f, 1f);

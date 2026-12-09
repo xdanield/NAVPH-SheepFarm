@@ -54,6 +54,31 @@ public class SaveManager : MonoBehaviour
     Chest chest = FindFirstObjectByType<Chest>();
     data.chest = SaveSlots(chest.Container);
 
+    foreach (Removable defense in FindObjectsByType<Removable>(FindObjectsSortMode.None))
+    {
+      if (defense.Item == null) continue;
+
+      DefenseSave saved = new DefenseSave();
+      saved.item = defense.Item.name;
+      saved.position = defense.transform.position;
+
+      Health health = defense.GetComponent<Health>();
+      saved.health = health != null ? health.CurrentHealth : -1;
+
+      data.defenses.Add(saved);
+    }
+
+    foreach (GameObject fence in GameObject.FindGameObjectsWithTag("PenFence"))
+    {
+      Health health = fence.GetComponent<Health>();
+      if (health == null) continue;
+
+      FenceSave saved = new FenceSave();
+      saved.position = fence.transform.position;
+      saved.health = health.CurrentHealth;
+      data.fences.Add(saved);
+    }
+
     SaveSystem.Save(data);
   }
 
@@ -89,6 +114,36 @@ public class SaveManager : MonoBehaviour
 
     Chest chest = FindFirstObjectByType<Chest>();
     LoadSlots(chest.Container, data.chest);
+    BuildMode buildMode = FindFirstObjectByType<BuildMode>();
+
+    foreach (Removable defense in FindObjectsByType<Removable>(FindObjectsSortMode.None))
+      buildMode.RemoveDefense(defense.gameObject);
+
+    foreach (DefenseSave saved in data.defenses)
+    {
+      DefenseItem item = allItems.Find(x => x.name == saved.item) as DefenseItem;
+      if (item == null) continue;
+
+      GameObject obj = buildMode.RestoreDefense(item, saved.position);
+      Health health = obj.GetComponent<Health>();
+      if (health != null && saved.health > 0) health.SetCurrent(saved.health);
+    }
+
+    if (data.fences.Count > 0)
+    {
+      foreach (GameObject fence in GameObject.FindGameObjectsWithTag("PenFence"))
+      {
+        Health health = fence.GetComponent<Health>();
+        if (health == null) continue;
+
+        FenceSave saved = data.fences.Find(p => Vector2.Distance(p.position, fence.transform.position) < 0.05f);
+        if (saved == null) Destroy(fence);
+        else health.SetCurrent(saved.health);
+        HealthBar healthBar = fence.GetComponentInChildren<HealthBar>();
+        if (healthBar != null) healthBar.UpdateBar(health.CurrentHealth);
+      }
+    }
+
   }
 
   List<SlotSave> SaveSlots(ItemContainer container)

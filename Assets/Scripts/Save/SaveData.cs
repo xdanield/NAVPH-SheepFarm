@@ -14,6 +14,8 @@ public class SaveData
   public int zombieSheep;
   public List<SlotSave> inventory = new List<SlotSave>();
   public List<SlotSave> chest = new List<SlotSave>();
+  public List<DefenseSave> defenses = new List<DefenseSave>();
+  public List<FenceSave> fences = new List<FenceSave>();
 }
 
 [Serializable]
@@ -22,4 +24,19 @@ public class SlotSave
   public int slot;
   public string item;
   public int count;
+}
+
+[Serializable]
+public class DefenseSave
+{
+  public string item;
+  public int health;
+  public Vector2 position;
+}
+
+[Serializable]
+public class FenceSave
+{
+  public Vector2 position;
+  public int health;
 }

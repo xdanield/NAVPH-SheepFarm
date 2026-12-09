@@ -5,6 +5,7 @@ public class Removable : Interactable
     [SerializeField] private DefenseItem item;
     [SerializeField] private Recipe recipe;
     [SerializeField] private float removeTime = 1f;
+    public DefenseItem Item => item;
 
     private Health health;
 

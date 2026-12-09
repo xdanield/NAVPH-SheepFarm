@@ -104,6 +104,15 @@ public class BuildMode : MonoBehaviour
         Destroy(defense);
     }
 
+    public GameObject RestoreDefense(DefenseItem defense, Vector3 position)
+    {
+        GameObject obj = Instantiate(defense.BuildPrefab, position, Quaternion.identity, layout.transform);
+
+        Vector3Int cell = layout.Grid.WorldToCell(position + new Vector3(0f, 0.1f, 0f));
+        placed[cell] = obj;
+        return obj;
+    }
+
     private void RegisterExistingDefenses()
     {
         foreach (Removable defense in FindObjectsByType<Removable>(FindObjectsSortMode.None))
