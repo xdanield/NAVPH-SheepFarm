@@ -30,7 +30,7 @@ Hrateľné jadro hry. Stačí placeholder grafika. Poradie je zhruba také, v ak
 - [x] **P1-12 Ráno** – každý pár má 60 % šancu na jahňa; zhrnutie prežilo / odnesené / narodené
 - [x] **P1-13 Výhra a prehra** – 100 oviec = výhra; 0 oviec alebo smrť = game over
 - [x] **P1-14 HUD** – srdcia, čas dňa, počet oviec, hotbar
-- [ ] **P1-15 Menu a pauza** – New Game, Exit; ESC = pauza
+- [x] **P1-15 Menu a pauza** – New Game, Exit; ESC = pauza
 
 ## P2 – Mala by byť
 

@@ -145,6 +145,7 @@ MonoBehaviour:
   maxIdleTime: 3
   collisionStunDuration: 0.5
   fleeRange: 5
+  walkToSpeedMultiplier: 1.6
   minSoundDelay: 5
   maxSoundDelay: 60
 --- !u!82 &3516585707175349773
@@ -280,6 +281,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrabbableSheep
   bittenSprite: {fileID: -2383182340911058786, guid: e95b5d716cc98a249af12d66cb4f19c2, type: 3}
   carryingSpriteZombie: {fileID: 5998127434545090672, guid: c07bfa15500e27a4387983410fcd2e3a, type: 3}
+  carryingSpriteZombie3: {fileID: -7773007176860712578, guid: 2fa972fd56f95a942808e4c1e01ae24c, type: 3}
   carryingSpriteZombieSheep: {fileID: 7851758023750099124, guid: c74ed196e5bd24747a3edfabe78c4605, type: 3}
   carryOffset: {x: 0, y: 0.3}
 --- !u!114 &2697609870710670825
@@ -300,8 +302,10 @@ MonoBehaviour:
   sortingOrder: -50
   ignoreLightsOnSelf: 1
   contactShadow: 1
+  contactShape: 0
   contactAlpha: 0.3
   contactWidth: 0.6
+  contactHeight: 0.35
   noonContactAlpha: 0.5
   noonContactWidth: 0.8
 --- !u!70 &7963759333860311602
@@ -353,6 +357,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1a2a919d45724a339b70a47149604c09, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SheepBuffs
+  loveColor: {r: 1, g: 0.45, b: 0.6, a: 1}
+  goldColor: {r: 1, g: 0.85, b: 0.35, a: 1}
+  fuseColor: {r: 1, g: 0.55, b: 0.15, a: 1}
+  explosiveTint: {r: 1, g: 0.7, b: 0.65, a: 1}
+  sturdyScale: {x: 1.1, y: 1.05}
 --- !u!114 &4815162342108153572
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -365,3 +374,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9441c7f891484f21b60aeef374cb7b8c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SheepFeeding
+  noticeRadius: 4
+  lookInterval: 0.4
+  eatTime: 1.2
+  giveUpAfter: 6
+  headReach: 0.55

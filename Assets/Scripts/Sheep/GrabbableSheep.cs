@@ -5,6 +5,7 @@ public class GrabbableSheep : MonoBehaviour
 {
     [SerializeField] private Sprite bittenSprite;
     [SerializeField] private Sprite carryingSpriteZombie;
+    [SerializeField] private Sprite carryingSpriteZombie3;
     [SerializeField] private Sprite carryingSpriteZombieSheep;
     [SerializeField] private Vector2 carryOffset = new Vector2(0f, 0.3f);
 
@@ -118,6 +119,10 @@ public class GrabbableSheep : MonoBehaviour
         if (holders[0].zombieSheep)
         {
             spriteRenderer.sprite = carryingSpriteZombieSheep;
+        }
+        else if (holders.Count == 3)
+        {
+            spriteRenderer.sprite = carryingSpriteZombie3;
         }
         else
         {
