@@ -16,6 +16,8 @@ public class SaveData
   public List<SlotSave> chest = new List<SlotSave>();
   public List<DefenseSave> defenses = new List<DefenseSave>();
   public List<FenceSave> fences = new List<FenceSave>();
+  public List<SlotSave> cookingStationInput = new List<SlotSave>();
+  public List<SlotSave> cookingStationOutput = new List<SlotSave>();
 }
 
 [Serializable]

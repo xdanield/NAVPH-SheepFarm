@@ -78,6 +78,9 @@ public class SaveManager : MonoBehaviour
       saved.health = health.CurrentHealth;
       data.fences.Add(saved);
     }
+    CookingStation cookingStation = FindFirstObjectByType<CookingStation>();
+    data.cookingStationInput = SaveSlots(cookingStation.InputContainer);
+    data.cookingStationOutput = SaveSlots(cookingStation.OutputContainer);
 
     SaveSystem.Save(data);
   }
@@ -143,6 +146,10 @@ public class SaveManager : MonoBehaviour
         if (healthBar != null) healthBar.UpdateBar(health.CurrentHealth);
       }
     }
+
+    CookingStation cookingStation = FindFirstObjectByType<CookingStation>();
+    LoadSlots(cookingStation.InputContainer, data.cookingStationInput);
+    LoadSlots(cookingStation.OutputContainer, data.cookingStationOutput);
 
   }
 
