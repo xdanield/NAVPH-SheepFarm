@@ -27,9 +27,16 @@ public class LocationExit : MonoBehaviour
 
     /// <summary>Prave prebieha presun (hrac sa neda ovladat).</summary>
     public static bool Traveling { get; private set; }
+    private DayNightCycle cycle;
 
-    void OnTriggerEnter2D(Collider2D other)
+    void Start()
     {
+        cycle = FindFirstObjectByType<DayNightCycle>();
+    }
+
+    public void OnTriggerEnter2D(Collider2D other)
+    {
+        if (cycle.Phase == DayPhase.Night) return;
         if (Traveling || !Resolve()) return;
         var player = other.attachedRigidbody != null ? other.attachedRigidbody.gameObject : other.gameObject;
         if (!player.CompareTag("Player")) return;
@@ -72,6 +79,14 @@ public class LocationExit : MonoBehaviour
         if (movement != null) movement.enabled = true;
         fader.ShowTitle(target.DisplayName);
         Traveling = false;
+    }
+
+    public void TravelToFarm()
+    {
+        target = Location.Find("Farm");
+        arrival = target.transform.Find("Points/ArrivalFromExplore");
+        var player = GameObject.FindWithTag("Player");
+        if (player != null) StartCoroutine(Travel(player));
     }
 
     void OnDrawGizmos()

@@ -2383,6 +2383,10 @@ PrefabInstance:
       propertyPath: m_ColliderPaths.Array.data[0].m_ColliderPaths.Array.data[0].Array.data[23].Y
       value: 20000000
       objectReference: {fileID: 0}
+    - target: {fileID: 6534137274483105617, guid: 519aad3e8e6332049b878041494c1236, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 31.65
+      objectReference: {fileID: 0}
     - target: {fileID: 7834497267342283316, guid: 519aad3e8e6332049b878041494c1236, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

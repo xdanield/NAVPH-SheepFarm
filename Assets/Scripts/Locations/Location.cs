@@ -32,6 +32,8 @@ public class Location : MonoBehaviour
     public bool Contains(Vector2 point) =>
         point.x >= Min.x && point.x <= Max.x && point.y >= Min.y && point.y <= Max.y;
 
+    private DayNightCycle cycle;
+
     /// <summary>Lokacia podla mena (displayName), null ak nie je v scene.</summary>
     public static Location Find(string name)
     {
@@ -61,6 +63,8 @@ public class Location : MonoBehaviour
         // Na zaciatku hry: lokacia, v ktorej hrac stoji, nastavi kameru.
         var player = GameObject.FindWithTag("Player");
         if (player != null && Contains(player.transform.position)) Enter();
+        cycle = FindFirstObjectByType<DayNightCycle>();
+        cycle.PhaseChanged += OnPhaseChanged;
     }
 
     /// <summary>Hrac je odteraz tu: kamera sa drzi v tejto lokacii.</summary>
@@ -79,4 +83,19 @@ public class Location : MonoBehaviour
         Vector2 min = Min, max = Max;
         Gizmos.DrawWireCube((min + max) / 2f, max - min);
     }
+
+    private void OnPhaseChanged(DayPhase phase)
+    {
+        if (phase == DayPhase.Night && Current.displayName == "The Wilds")
+        {
+            var player = GameObject.FindWithTag("Player");
+            if (player != null && !Contains(player.transform.position))
+            {
+                LocationExit exit = FindFirstObjectByType<LocationExit>();
+                if (exit != null) exit.TravelToFarm();
+                Inventory inventory = FindFirstObjectByType<Inventory>();
+                inventory.LoseHalf();
+            }
+        }
+    } 
 }

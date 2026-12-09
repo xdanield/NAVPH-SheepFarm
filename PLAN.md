@@ -38,14 +38,14 @@ Hrateľné jadro hry. Stačí placeholder grafika. Poradie je zhruba také, v ak
 - [x] **P2-02 Ovce utekajú** – pred zombie, navzájom sa odtláčajú
 - [ ] **P2-03 Varenie** – stanica, 2 ingrediencie, objavené recepty sa uložia, inak Mush; bobule, bylinky, huby
 - [ ] **P2-04 Kŕmenie oviec** – Love Potion (+30 % šanca, max 90 %), Thick Stew (treba 3 zombie na odnesenie)
-- [ ] **P2-05 Návrat pred nocou** – kto nie je doma, zobudí sa na farme a stratí polovicu batohu
+- [x] **P2-05 Návrat pred nocou** – kto nie je doma, zobudí sa na farme a stratí polovicu batohu
 - [x] **P2-06 Opravy (R)** – plot a ohrada za drevo
 - [ ] **P2-07 Obtiažnosť** – zombie +5 % HP a dmg každú noc; skupina odnesie max 3–4 ovce
 - [ ] **P2-08 Rozmiestnenie zdrojov** – bežné blízko, vzácne ďaleko; na štarte pár plotov a bodcov
 - [ ] **P2-09 Varovanie útoku** – červený výkričník na ľavom okraji
 - [x] **P2-10 Grafika postáv** – hráčka, ovca, zombie, zombie ovca + animácie
 - [ ] **P2-11 Tileset** – farma, les, lúky, stromy, kamene
-- [ ] **P2-12 Ukladanie** – auto-save ráno, Continue v menu
+- [x] **P2-12 Ukladanie** – auto-save ráno, Continue v menu
 - [ ] **P2-13 Obrazovka skladu** – presun vecí batoh ↔ truhla
 - [x] **P2-14 Animacia hracoveho utoku** - Pridat animaciu nozika k utoku
 
