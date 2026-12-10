@@ -229,7 +229,7 @@ public class PlayerInteractor : MonoBehaviour
 
     // ------------------------------------------------------------ spatna vazba (volaju to Interactable objekty)
 
-    public void PlaySound(AudioClip clip, float volume = 1f)
+    public void PlaySound(AudioClip clip, float volume = 0.5f)
     {
         if (clip != null && audioSource != null) audioSource.PlayOneShot(clip, volume);
     }

@@ -29,7 +29,7 @@ public class Gate : Interactable
 
     public override void Interact(PlayerInteractor who)
     {
-        who.PlaySound(toggleSound);
+        who.PlaySound(toggleSound, 1f);
         SetOpen(!isOpen);
     }
 

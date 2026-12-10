@@ -187,5 +187,5 @@ MonoBehaviour:
     item: {fileID: 11400000, guid: b726ef5cbd9df2e4fac2d10d98bfb849, type: 2}
     count: 1
   chestRange: 8
-  cookSound: {fileID: 0}
-  discoverSound: {fileID: 0}
+  cookSound: {fileID: 8300000, guid: daf9a429e4a819b42890cbdf727b6510, type: 3}
+  discoverSound: {fileID: 8300000, guid: 12110fe621f3b24449ce9d7d3823f0c6, type: 3}

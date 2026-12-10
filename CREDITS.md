@@ -1,9 +1,8 @@
 ## Sounds
-**Sheep bleating**
-- ANIMAL SHEEP Bleat High 01 | https://www.weloveindies.com/en/sounds-for-games
-
-**Player walking**
-- FOLEY STEP Grass Walk 01 | https://www.weloveindies.com/en/sounds-for-games
+**https://www.weloveindies.com/en/sounds-for-games**
+- Sheep bleating
+- Player walking
+- Interactable objects: chest, gate, cooking, crafting
 
 ## Music
 **Day Tracks**

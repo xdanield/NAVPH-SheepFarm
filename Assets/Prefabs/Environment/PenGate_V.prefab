@@ -156,7 +156,7 @@ MonoBehaviour:
   closedSprite: {fileID: -2706080012492768495, guid: fdc384df96d8d57448fd0485c82e5672, type: 3}
   openSprite: {fileID: 2535230886081648912, guid: fdc384df96d8d57448fd0485c82e5672, type: 3}
   startOpen: 0
-  toggleSound: {fileID: 0}
+  toggleSound: {fileID: 8300000, guid: 96edef17cff53754995bd71cb5893153, type: 3}
 --- !u!114 &1491131917820239766
 MonoBehaviour:
   m_ObjectHideFlags: 0
