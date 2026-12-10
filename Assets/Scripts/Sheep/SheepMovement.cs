@@ -30,6 +30,21 @@ public class SheepMovement : MonoBehaviour
 
   public bool IsFleeing => isFleeing;
 
+  void OnEnable() => Location.Changed += OnLocationChanged;
+  void OnDisable() => Location.Changed -= OnLocationChanged;
+
+  private void OnLocationChanged(Location location)
+  {
+    if (location.DisplayName == "The Wilds")
+    {
+      audioSource.mute = true;
+    }
+    else
+    {
+      audioSource.mute = false;
+    }
+  }
+
   // WalkTo / StandFacing replace wandering until StopWalking (used by SheepFeeding). Fleeing always wins.
 
   /// <summary>Walks straight to a point (rigidbody position).</summary>
@@ -86,6 +101,7 @@ public class SheepMovement : MonoBehaviour
     PickRandomDirection();
     directionChangeTimer = directionChangeInterval;
     soundTimer = Random.Range(minSoundDelay, maxSoundDelay);
+    OnLocationChanged(Location.Current);
   }
 
   void Update()

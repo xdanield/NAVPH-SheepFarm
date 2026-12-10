@@ -89,7 +89,7 @@ public class Location : MonoBehaviour
         if (phase == DayPhase.Night && Current.displayName == "The Wilds")
         {
             var player = GameObject.FindWithTag("Player");
-            if (player != null && !Contains(player.transform.position))
+            if (player != null)
             {
                 LocationExit exit = FindFirstObjectByType<LocationExit>();
                 if (exit != null) exit.TravelToFarm();
