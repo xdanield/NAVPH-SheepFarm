@@ -511,6 +511,8 @@ GameObject:
   - component: {fileID: 1479441216}
   - component: {fileID: 1479441217}
   - component: {fileID: 1479441218}
+  - component: {fileID: 1479441219}
+  - component: {fileID: 1479441220}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: GameController
@@ -697,6 +699,123 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 459e685ccedea6c44ab8f6ec6ae305c3, type: 2}
   - {fileID: 11400000, guid: 1b1e8c3943f020a4387d162396f6c712, type: 2}
   - {fileID: 11400000, guid: 4b1b7f8d11817cc42b70b118c07c759c, type: 2}
+--- !u!114 &1479441219
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1479441207}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 394e9e5896323b541b35b8d93c439603, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MusicPlayer
+  dayTracks:
+  - {fileID: 8300000, guid: ef31ef924f51e9b47aa5be06154703e0, type: 3}
+  - {fileID: 8300000, guid: edca0ab546d278b49969368051fb9298, type: 3}
+  - {fileID: 8300000, guid: eb1e25d775b6e1244b73837111dda90b, type: 3}
+  nightTracks:
+  - {fileID: 8300000, guid: da7d60b53bedecc4e90e10c8fd9e6d2d, type: 3}
+  - {fileID: 8300000, guid: ca4f91b168429ca469a360ec92ed3219, type: 3}
+  - {fileID: 8300000, guid: be3d8329ad12a6a40b80b3510b858e49, type: 3}
+--- !u!82 &1479441220
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1479441207}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 0.5
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1001 &1480037131
 PrefabInstance:
   m_ObjectHideFlags: 0

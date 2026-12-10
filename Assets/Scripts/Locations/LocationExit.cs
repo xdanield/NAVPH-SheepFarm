@@ -40,7 +40,7 @@ public class LocationExit : MonoBehaviour
         if (Traveling || !Resolve()) return;
         var player = other.attachedRigidbody != null ? other.attachedRigidbody.gameObject : other.gameObject;
         if (!player.CompareTag("Player")) return;
-        StartCoroutine(Travel(player));
+        StartCoroutine(Travel(player, target, arrival));
     }
 
     /// <summary>Doplni target a arrival podla mena. False, ak ciel v scene nie je (napr. Explore este nie je postavene).</summary>
@@ -51,7 +51,7 @@ public class LocationExit : MonoBehaviour
         return target != null && arrival != null;
     }
 
-    private IEnumerator Travel(GameObject player)
+    private IEnumerator Travel(GameObject player, Location dest, Transform arriveAt)
     {
         Traveling = true;
         var movement = player.GetComponent<PlayerMovement>();
@@ -66,27 +66,27 @@ public class LocationExit : MonoBehaviour
         var fader = ScreenFader.Instance;
         yield return fader.Fade(1f, fadeTime);
 
-        Vector3 pos = arrival.position;
+        Vector3 pos = arriveAt.position;
         pos.z = player.transform.position.z;
         if (rb != null) rb.position = pos;
         player.transform.position = pos;
         Physics2D.SyncTransforms();
-        target.Enter(); // kamera dostane hranice novej lokacie a v LateUpdate skoci na hraca
+        dest.Enter(); // kamera dostane hranice novej lokacie a v LateUpdate skoci na hraca
 
         yield return null;
         yield return fader.Fade(0f, fadeTime);
 
         if (movement != null) movement.enabled = true;
-        fader.ShowTitle(target.DisplayName);
+        fader.ShowTitle(dest.DisplayName);
         Traveling = false;
     }
 
     public void TravelToFarm()
     {
-        target = Location.Find("Farm");
-        arrival = target.transform.Find("Points/ArrivalFromExplore");
+        var farm = Location.Find("Farm");
+        var arriveAt = farm.transform.Find("Points/ArrivalFromExplore");
         var player = GameObject.FindWithTag("Player");
-        if (player != null) StartCoroutine(Travel(player));
+        if (player != null) StartCoroutine(Travel(player, farm, arriveAt));
     }
 
     void OnDrawGizmos()

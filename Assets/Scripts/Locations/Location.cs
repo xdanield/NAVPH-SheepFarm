@@ -56,6 +56,7 @@ public class Location : MonoBehaviour
     {
         all.Remove(this);
         if (Current == this) Current = null;
+        if (cycle != null) cycle.PhaseChanged -= OnPhaseChanged;
     }
 
     void Start()
@@ -86,7 +87,7 @@ public class Location : MonoBehaviour
 
     private void OnPhaseChanged(DayPhase phase)
     {
-        if (phase == DayPhase.Night && Current.displayName == "The Wilds")
+        if (phase == DayPhase.Night && Current == this && displayName == "The Wilds")
         {
             var player = GameObject.FindWithTag("Player");
             if (player != null)

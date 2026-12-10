@@ -35,6 +35,7 @@ public class SheepMovement : MonoBehaviour
 
   private void OnLocationChanged(Location location)
   {
+    if (location == null) return;
     if (location.DisplayName == "The Wilds")
     {
       audioSource.mute = true;
@@ -83,13 +84,16 @@ public class SheepMovement : MonoBehaviour
   {
     if (audioSource != null && audioSource.volume > 0f) audioSource.Play();
   }
+  void Awake()
+  {
+    audioSource = GetComponent<AudioSource>();
+  }
 
   void Start()
   {
     rb = GetComponent<Rigidbody2D>();
     spriteRenderer = GetComponent<SpriteRenderer>();
     animator = GetComponent<Animator>();
-    audioSource = GetComponent<AudioSource>();
 
     float randomVolume = Random.Range(0.1f, 0.4f);
     float randomPitch = Random.Range(0.8f, 1.15f);

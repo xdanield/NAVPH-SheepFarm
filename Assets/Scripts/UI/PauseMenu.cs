@@ -36,7 +36,11 @@ public class PauseMenu : MonoBehaviour
 
   void OnDestroy()
   {
-    if (IsOpen) Time.timeScale = 1f;
+    if (IsOpen)
+    {
+      Time.timeScale = 1f;
+      AudioListener.pause = false;
+    }
     IsOpen = false;
     if (canvas != null) Destroy(canvas.gameObject);
   }
@@ -82,6 +86,7 @@ public class PauseMenu : MonoBehaviour
     IsOpen = open;
     canvas.gameObject.SetActive(open);
     Time.timeScale = open ? 0f : 1f;
+    AudioListener.pause = open;
     if (open) PixelUI.UpdateScale(scaler);
   }
 

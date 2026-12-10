@@ -10,6 +10,7 @@ public class PlayerMovement : MonoBehaviour
     private InputAction moveAction;
     private Vector2 moveInput;
     private Animator animator;
+    [SerializeField] private AudioSource walkingAudioSource;
     private PlayerInteractor interactor;
     private PlayerBuffs buffs;
     public Vector2 facingDirection = Vector2.down;
@@ -47,10 +48,18 @@ public class PlayerMovement : MonoBehaviour
         if (moveInput != Vector2.zero && Time.timeScale > 0f)
         {
             animator.SetBool("IsMoving", true);
+            if (!walkingAudioSource.isPlaying)
+            {
+                walkingAudioSource.Play();
+            }
         }
         else
         {
             animator.SetBool("IsMoving", false);
+            if (walkingAudioSource.isPlaying)
+            {
+                walkingAudioSource.Stop();
+            }
         }
     }
 
