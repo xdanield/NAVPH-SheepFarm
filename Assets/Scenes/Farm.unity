@@ -719,6 +719,7 @@ MonoBehaviour:
   - {fileID: 8300000, guid: da7d60b53bedecc4e90e10c8fd9e6d2d, type: 3}
   - {fileID: 8300000, guid: ca4f91b168429ca469a360ec92ed3219, type: 3}
   - {fileID: 8300000, guid: be3d8329ad12a6a40b80b3510b858e49, type: 3}
+  fadeDuration: 2
 --- !u!82 &1479441220
 AudioSource:
   m_ObjectHideFlags: 0
@@ -732,7 +733,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
-  m_Volume: 0.5
+  m_Volume: 0.2
   m_Pitch: 1
   Loop: 0
   Mute: 0

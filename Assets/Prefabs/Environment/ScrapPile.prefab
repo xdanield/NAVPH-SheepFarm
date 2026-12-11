@@ -164,7 +164,8 @@ MonoBehaviour:
   blockWhenDepleted: 0
   regrowDays: 5
   wobbleAngle: 4
-  gatherSound: {fileID: 0}
+  gatherSound: {fileID: 8300000, guid: c52e1a47fe1144e4399a7d5b49a24f28, type: 3}
+  gatherSoundVolume: 0.6
   gatherSoundInterval: 0.45
   completeSound: {fileID: 0}
 --- !u!114 &1082355235255090840

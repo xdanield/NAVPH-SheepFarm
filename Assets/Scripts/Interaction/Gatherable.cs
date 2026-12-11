@@ -39,10 +39,12 @@ public class Gatherable : Interactable
     [SerializeField] private float wobbleAngle = 4f;
     [Tooltip("Zvuk pocas zberu (sekera, kopanie...), opakuje sa.")]
     [SerializeField] private AudioClip gatherSound;
+    [SerializeField] private float gatherSoundVolume = 0.8f;
     [SerializeField, Min(0.05f)] private float gatherSoundInterval = 0.45f;
     [Tooltip("Zvuk, ked zber skonci.")]
     [SerializeField] private AudioClip completeSound;
 
+    private AudioSource gatherSource;
     private Sprite fullSprite;
     private bool[] colliderEnabled;
     private Quaternion baseRotation;
@@ -69,6 +71,11 @@ public class Gatherable : Interactable
         baseRotation = transform.localRotation;
         harvestsLeft = harvests;
         if (item == null) Debug.LogWarning($"{name}: Gatherable nema nastaveny predmet.", this);
+        gatherSource = gameObject.AddComponent<AudioSource>();
+        gatherSource.playOnAwake = false;
+        gatherSource.spatialBlend = 0f;
+        gatherSource.clip = gatherSound;
+        gatherSource.volume = gatherSoundVolume;
     }
 
     void Start()
@@ -104,7 +111,7 @@ public class Gatherable : Interactable
         soundTimer -= Time.deltaTime;
         if (soundTimer <= 0f)
         {
-            who.PlaySound(gatherSound, 0.8f);
+            gatherSource.Play();
             soundTimer = gatherSoundInterval;
         }
     }
@@ -156,6 +163,7 @@ public class Gatherable : Interactable
     {
         transform.localRotation = baseRotation;
         soundTimer = 0f;
+        gatherSource.Stop();
     }
 
     // ------------------------------------------------------------ minutie a dorastanie
