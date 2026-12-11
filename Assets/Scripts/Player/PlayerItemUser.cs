@@ -35,7 +35,7 @@ public class PlayerItemUser : MonoBehaviour
 
         inventory.ConsumeSelected();
         Popup(usable.UseMessage, PixelUI.AccentColor, usable.Icon);
-        if (interactor != null) interactor.PlaySound(useSound);
+        if (interactor != null) interactor.PlaySound(useSound, 0.1f);
     }
 
     private void Popup(string text, Color color, Sprite icon)
