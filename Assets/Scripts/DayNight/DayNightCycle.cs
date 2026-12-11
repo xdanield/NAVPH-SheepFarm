@@ -65,4 +65,9 @@ public class DayNightCycle : MonoBehaviour
         TimeLeft = 0f;
         PhaseChanged?.Invoke(Phase);
     }
+
+    public void Sleep()
+    {
+        TimeLeft = 5f;  
+    }
 }

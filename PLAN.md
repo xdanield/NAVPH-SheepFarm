@@ -62,5 +62,5 @@ Hrateľné jadro hry. Stačí placeholder grafika. Poradie je zhruba také, v ak
 - [ ] **P3-09 Presun a otáčanie obrany**
 - [x] **P3-10 Zvuky a hudba**
 - [ ] **P3-11 Options** – hlasitosť, ovládanie, fullscreen
-- [ ] **P3-12 Posteľ** – preskočenie dňa
+- [x] **P3-12 Posteľ** – preskočenie dňa
 - [ ] **P3-13 Úvod prvej noci** – krátke texty z príbehu
