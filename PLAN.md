@@ -60,7 +60,7 @@ Hrateľné jadro hry. Stačí placeholder grafika. Poradie je zhruba také, v ak
 - [x] **P3-07 Animácia odnášania oviec**
 - [ ] **P3-08 Záverečná scéna** – stádo zaženie hordu
 - [ ] **P3-09 Presun a otáčanie obrany**
-- [ ] **P3-10 Zvuky a hudba**
+- [x] **P3-10 Zvuky a hudba**
 - [ ] **P3-11 Options** – hlasitosť, ovládanie, fullscreen
 - [ ] **P3-12 Posteľ** – preskočenie dňa
 - [ ] **P3-13 Úvod prvej noci** – krátke texty z príbehu

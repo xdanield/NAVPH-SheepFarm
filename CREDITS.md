@@ -1,9 +1,10 @@
 ## Sounds
 **https://www.weloveindies.com/en/sounds-for-games**
 - Sheep bleating
-- Player walking
+- Player sounds: walking, hit
 - Interactable objects: chest, gate, cooking, crafting
 - Gatherable objects: grass, herbs, berry bush, mushrooms, crate, rock, scrap pile, tree, completed
+- Zombie sounds: groan, hit
 
 ## Music
 **Day Tracks**

@@ -95,7 +95,7 @@ public class SheepMovement : MonoBehaviour
     spriteRenderer = GetComponent<SpriteRenderer>();
     animator = GetComponent<Animator>();
 
-    float randomVolume = Random.Range(0.1f, 0.4f);
+    float randomVolume = Random.Range(0.1f, 0.2f);
     float randomPitch = Random.Range(0.8f, 1.15f);
     bool mute = Random.value < 0.25f;
 
