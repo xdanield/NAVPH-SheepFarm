@@ -16,3 +16,6 @@
 - Dark Ambient - Alexandr Zhelanov | https://opengameart.org/content/dark-ambient-0
 - The Creep - Ruskerdax | https://opengameart.org/content/the-creep
 - Dark Cavern Ambient - Paul Wortmann | https://opengameart.org/content/dark-cavern-ambient
+
+## Fonts
+- https://www.dafont.com/vcr-osd-mono.font

@@ -12,6 +12,7 @@ public class MusicPlayer : MonoBehaviour
   private AudioSource audioSource;
   private List<AudioClip> currentTrackList;
   private float volume;
+  private float fadeLevel = 1f;
   private Coroutine fade;
 
   void Start()
@@ -42,14 +43,14 @@ public class MusicPlayer : MonoBehaviour
 
   IEnumerator FadeOut()
   {
-    float startVolume = audioSource.volume;
-    float duration = fadeDuration * startVolume / volume;
+    float startLevel = fadeLevel;
+    float duration = fadeDuration * startLevel;
     for (float t = 0; t < duration; t += Time.deltaTime)
     {
-      audioSource.volume = Mathf.Lerp(startVolume, 0, t / duration);
+      fadeLevel = Mathf.Lerp(startLevel, 0, t / duration);
       yield return null;
     }
-    audioSource.volume = 0;
+    fadeLevel = 0;
   }
 
   IEnumerator SwitchTracks()
@@ -62,11 +63,11 @@ public class MusicPlayer : MonoBehaviour
 
     for (float t = 0; t < fadeDuration; t += Time.deltaTime)
     {
-      audioSource.volume = Mathf.Lerp(0, volume, t / fadeDuration);
+      fadeLevel = Mathf.Lerp(0, 1, t / fadeDuration);
       yield return null;
     }
 
-    audioSource.volume = volume;
+    fadeLevel = 1;
     fade = null;
   }
 
@@ -75,13 +76,21 @@ public class MusicPlayer : MonoBehaviour
     if (tracks.Count == 0 || tracks == currentTrackList) return;
 
     currentTrackList = tracks;
+    ApplyVolume();
     audioSource.Stop();
     audioSource.clip = tracks[Random.Range(0, tracks.Count)];
     audioSource.Play();
   }
 
+  private void ApplyVolume()
+  {
+    audioSource.volume = volume * fadeLevel * GameSettings.MusicVolume;
+  }
+
   void Update()
   {
+    ApplyVolume();
+
     if (cycle.Phase == DayPhase.Day && cycle.TimeLeft <= fadeDuration && fade == null && nightTracks.Count > 0)
     {
       fade = StartCoroutine(FadeOut());
