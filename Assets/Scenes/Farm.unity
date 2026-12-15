@@ -4888,6 +4888,7 @@ GameObject:
   - component: {fileID: 1479441218}
   - component: {fileID: 1479441219}
   - component: {fileID: 1479441220}
+  - component: {fileID: 1479441221}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: GameController
@@ -5096,6 +5097,20 @@ MonoBehaviour:
   - {fileID: 8300000, guid: ca4f91b168429ca469a360ec92ed3219, type: 3}
   - {fileID: 8300000, guid: be3d8329ad12a6a40b80b3510b858e49, type: 3}
   fadeDuration: 2
+--- !u!114 &1479441221
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1479441207}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 37c44b3a1ea2fb241a4ea55dae394a28, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AttackWarning
+  comingTime: 4
+  attackMemory: 2
 --- !u!82 &1479441220
 AudioSource:
   m_ObjectHideFlags: 0

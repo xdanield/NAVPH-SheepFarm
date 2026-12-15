@@ -42,7 +42,7 @@ Hrateľné jadro hry. Stačí placeholder grafika. Poradie je zhruba také, v ak
 - [x] **P2-06 Opravy (R)** – plot a ohrada za drevo
 - [x] **P2-07 Obtiažnosť** – zombie +5 % HP a dmg každú noc
 - [ ] **P2-08 Rozmiestnenie zdrojov** – bežné blízko, vzácne ďaleko; na štarte pár plotov a bodcov
-- [ ] **P2-09 Varovanie útoku** – červený výkričník na ľavom okraji
+- [x] **P2-09 Varovanie útoku** – červený výkričník na ľavom okraji
 - [x] **P2-10 Grafika postáv** – hráčka, ovca, zombie, zombie ovca + animácie
 - [ ] **P2-11 Tileset** – farma, les, lúky, stromy, kamene
 - [x] **P2-12 Ukladanie** – auto-save ráno, Continue v menu

@@ -1,7 +1,10 @@
+using System;
 using UnityEngine;
 
 public class ZombieAttack : MonoBehaviour
 {
+    public static event Action<Health> BuildingAttacked;
+
     [SerializeField] private int buildingDamage = 1;
     [SerializeField] private int playerDamage = 1;
     [SerializeField] private float range = 1f;
@@ -44,6 +47,10 @@ public class ZombieAttack : MonoBehaviour
 
         int damage = target.CompareTag("Player") ? playerDamage : buildingDamage;
         target.TakeDamage(damage);
+        if (!target.CompareTag("Player"))
+        {
+            BuildingAttacked?.Invoke(target);
+        }
         cooldownTimer = cooldown;
     }
 
