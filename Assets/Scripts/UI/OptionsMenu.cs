@@ -8,6 +8,7 @@ public class OptionsMenu : MonoBehaviour
   [SerializeField] Slider masterSlider;
   [SerializeField] Slider musicSlider;
   [SerializeField] Toggle fullscreenToggle;
+  public static bool IsOpen { get; private set; }
 
   void Awake()
   {
@@ -18,10 +19,13 @@ public class OptionsMenu : MonoBehaviour
 
   void OnEnable()
   {
+    IsOpen = true;
     masterSlider.SetValueWithoutNotify(GameSettings.MasterVolume);
     musicSlider.SetValueWithoutNotify(GameSettings.MusicVolume);
     fullscreenToggle.SetIsOnWithoutNotify(Screen.fullScreen);
   }
+
+  void OnDisable() { IsOpen = false; }
 
   void Update()
   {

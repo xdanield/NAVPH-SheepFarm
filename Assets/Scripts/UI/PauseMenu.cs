@@ -27,6 +27,7 @@ public class PauseMenu : MonoBehaviour
 
   void Update()
   {
+    if (OptionsMenu.IsOpen) return;
     var keyboard = Keyboard.current;
     if (keyboard == null || !keyboard.escapeKey.wasPressedThisFrame) return;
 
