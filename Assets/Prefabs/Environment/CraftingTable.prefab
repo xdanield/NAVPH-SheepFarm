@@ -183,5 +183,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 07aad755084494944aa3f339309e14ce, type: 2}
   - {fileID: 11400000, guid: 6c5c21efa13e46f0a5e3afb3d333af5f, type: 2}
   - {fileID: 11400000, guid: b8ab285368ba4360ba956522c35ac4e8, type: 2}
+  - {fileID: 11400000, guid: 15750b0f57eb2f44bb17f57b25a97f2b, type: 2}
   chestRange: 8
   craftSound: {fileID: 8300000, guid: 670f8ab82f5e6924d909f467b9cec59a, type: 3}

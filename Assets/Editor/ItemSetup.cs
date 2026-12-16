@@ -28,6 +28,7 @@ public static class ItemSetup
     {
         new RecipeDef { Name = "Craft_Fence", Station = RecipeStation.CraftingTable, Ingredients = new[] { ("wood", 2) }, Result = "fence" },
         new RecipeDef { Name = "Craft_Spikes", Station = RecipeStation.CraftingTable, Ingredients = new[] { ("wood", 2), ("stone", 1) }, Result = "spikes" },
+        new RecipeDef { Name = "Craft_ZombieTrap", Station = RecipeStation.CraftingTable, Ingredients = new[] { ("scrap", 2), ("wood", 3), ("fiber", 1) }, Result = "zombie_trap" },
         new RecipeDef { Name = "Cook_LovePotion", Station = RecipeStation.CookingPot, Ingredients = new[] { ("berries", 1), ("herbs", 1) }, Result = "love_potion", Count = 2 },
         new RecipeDef { Name = "Cook_ThickStew", Station = RecipeStation.CookingPot, Ingredients = new[] { ("mushroom", 1), ("herbs", 1) }, Result = "thick_stew", Count = 3 },
         new RecipeDef { Name = "Cook_ExplosiveTreat", Station = RecipeStation.CookingPot, Ingredients = new[] { ("gunpowder", 1), ("berries", 1) }, Result = "explosive_treat" },

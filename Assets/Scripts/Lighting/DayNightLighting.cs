@@ -27,6 +27,12 @@ public class DayNightLighting : MonoBehaviour
     [SerializeField] private AnimationCurve intensity = new AnimationCurve(
         new Keyframe(0f, 1f), new Keyframe(0.5f, 0.85f), new Keyframe(1f, 0.3f));
 
+    [Header("Soft light around the player at night")]
+    [SerializeField] private Color playerLightColor = new Color(0.8f, 0.86f, 1f);
+    [SerializeField, Range(0f, 1f)] private float playerLightIntensity = 0.28f;
+    [SerializeField, Min(1f)] private float playerLightRadius = 10f;
+    private Light2D playerLight;
+
     [Header("Slnko - tiene postav (SpriteShadow)")]
     [Tooltip("Slnko ide po oblohe PONAD postavu: rano nizko (dlhy tien), na poludnie hore (len kruzok pod nohami), vecer zase nizko na druhej strane.")]
     [SerializeField] private bool sunMoves = true;
@@ -157,6 +163,27 @@ public class DayNightLighting : MonoBehaviour
             globalLight.intensity = intensity.Evaluate(Night);
         }
         WarmLight.RefreshAll();
+        UpdatePlayerLight();
+    }
+
+    // Not a WarmLight on purpose: those cast shadows, this one only keeps the surroundings readable.
+    void UpdatePlayerLight()
+    {
+        if (!Application.isPlaying) return;
+        if (playerLight == null)
+        {
+            var player = GameObject.FindWithTag("Player");
+            if (player == null) return;
+            var go = new GameObject("Night Light");
+            go.transform.SetParent(player.transform, false);
+            go.transform.localPosition = new Vector3(0f, 0.8f);
+            playerLight = go.AddComponent<Light2D>();
+            playerLight.lightType = Light2D.LightType.Point;
+            playerLight.pointLightInnerRadius = 1.5f;
+        }
+        playerLight.color = playerLightColor;
+        playerLight.pointLightOuterRadius = playerLightRadius;
+        playerLight.intensity = playerLightIntensity * Mathf.InverseLerp(0.4f, 1f, Night);
     }
 
     float FromCycle(DayNightCycle c)

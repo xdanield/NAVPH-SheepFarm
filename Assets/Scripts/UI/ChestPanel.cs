@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class ChestPanel : SidePanel
 {
-    private const int ButtonHeight = 12;
+    private const int ButtonHeight = 14;
 
     private readonly Chest chest;
     private InventoryUI.ButtonView storeButton;
@@ -20,7 +20,7 @@ public class ChestPanel : SidePanel
         float gridHeight = rows * UI.SlotSize + (rows - 1) * UI.SlotGap;
         float footer = ButtonHeight + 4;
 
-        Root = UI.NewPanel("Chest Panel", chest.Title, gridWidth, gridHeight + footer, canvasRoot);
+        Root = UI.NewPanel("Chest Panel", chest.Title, gridWidth, gridHeight + footer, canvasRoot, 2);
         int p = UI.Padding;
 
         for (int r = 0; r < rows; r++)
@@ -31,7 +31,7 @@ public class ChestPanel : SidePanel
             }
 
         storeButton = UI.CreateButton(Root, "Store materials", new Vector2(p, p), new Vector2(80, ButtonHeight));
-        BuildStatus(Root, new Vector2(p + 84, p + 1), gridWidth - 84);
+        BuildStatus(Root, new Vector2(p + 84, p + 2), gridWidth - 84);
     }
 
     public override void Refresh(Vector2 screenPointer)
@@ -46,12 +46,6 @@ public class ChestPanel : SidePanel
         int moved = chest.StoreMaterials(UI.Inventory);
         if (moved > 0) SetStatus($"Stored {moved}", PixelUI.AccentColor);
         else SetStatus("Chest is full", PixelUI.WarningColor);
-    }
-
-    public override string TooltipAt(Vector2 screenPointer)
-    {
-        if (!InventoryUI.IsOver(storeButton.rect, screenPointer)) return null;
-        return "Store materials\n<size=7><color=#b8b0c8>Moves all materials and ingredients\nfrom your bag into the chest.</color></size>";
     }
 
     public override ItemContainer QuickMoveTarget(ItemData item) => chest.Container;

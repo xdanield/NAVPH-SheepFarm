@@ -85,19 +85,35 @@ public class Inventory : MonoBehaviour
         if (left > 0) container.Set(index, new ItemStack(stack.item, left));
     }
 
-    public void LoseHalf()
+    /// <summary>Removes a random half of all carried pieces and returns what was lost, one stack per item.</summary>
+    public List<ItemStack> LoseHalf()
     {
+        // One entry per piece, so single items are at risk too and big stacks lose proportionally more.
+        var pieces = new List<int>();
         for (int i = 0; i < container.Count; i++)
         {
             var stack = container.Get(i);
             if (stack.IsEmpty) continue;
-            int lost = stack.count / 2;
-            if (lost > 0)
-            {
-                stack.count -= lost;
-                container.Set(i, stack);
-            }
+            for (int n = 0; n < stack.count; n++) pieces.Add(i);
         }
+
+        var lost = new List<ItemStack>();
+        int toLose = pieces.Count / 2;
+        for (int n = 0; n < toLose; n++)
+        {
+            int pick = UnityEngine.Random.Range(0, pieces.Count);
+            int slot = pieces[pick];
+            pieces.RemoveAt(pick);
+
+            var stack = container.Get(slot);
+            int known = lost.FindIndex(s => s.item == stack.item);
+            if (known >= 0) lost[known] = new ItemStack(stack.item, lost[known].count + 1);
+            else lost.Add(new ItemStack(stack.item, 1));
+
+            stack.count--;
+            container.Set(slot, stack.count > 0 ? stack : ItemStack.Empty);
+        }
+        return lost;
     }
 
     public int Return(ItemStack hand)

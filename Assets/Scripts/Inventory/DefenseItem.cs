@@ -10,5 +10,5 @@ public class DefenseItem : ItemData
     public GameObject BuildPrefab => buildPrefab;
     public Vector2Int Size => new Vector2Int(Mathf.Max(1, size.x), Mathf.Max(1, size.y));
 
-    public override string UsageHint => "Select it and click to place";
+    public override string UsageHint => "Click: place";
 }

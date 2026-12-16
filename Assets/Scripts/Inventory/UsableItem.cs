@@ -5,7 +5,7 @@ public abstract class UsableItem : ItemData
     /// <summary>Popup after a successful use. null or empty = no popup.</summary>
     public virtual string UseMessage => null;
 
-    public override string UsageHint => "Right-click to use";
+    public override string UsageHint => "Right-click: use";
 
     /// <summary>
     /// Returns false (nothing is consumed) when the item can't be used right now.

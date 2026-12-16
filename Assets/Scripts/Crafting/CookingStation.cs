@@ -11,6 +11,10 @@ public class CookingStation : Interactable
     [SerializeField] private AudioClip cookSound;
     [SerializeField] private AudioClip discoverSound;
 
+    [Header("Fire")]
+    [SerializeField] private Sprite[] fireFrames;
+    [SerializeField, Min(0)] private float fireFps = 7f;
+
     private ItemContainer input;
     private ItemContainer output;
     public ItemContainer InputContainer => input;
@@ -28,6 +32,12 @@ public class CookingStation : Interactable
         base.Awake();
         EnsureContainers();
         if (mush.IsEmpty) Debug.LogWarning($"{name}: no Mush item set (run Baa-ricade > Nastavit itemy).", this);
+    }
+
+    void Update()
+    {
+        if (fireFrames != null && fireFrames.Length > 0)
+            spriteRenderer.sprite = fireFrames[(int)(Time.time * fireFps) % fireFrames.Length];
     }
 
     private void EnsureContainers()

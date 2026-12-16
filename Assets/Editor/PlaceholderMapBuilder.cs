@@ -365,7 +365,8 @@ public static partial class PlaceholderMapBuilder
         if (gate == null) gate = root.AddComponent<Gate>();
         var so = new SerializedObject(gate);
         so.FindProperty("closedSprite").objectReferenceValue = ResolveSprite(def.Aseprite, def.Frame, $"Objects/{def.Name}", def.Paint);
-        so.FindProperty("openSprite").objectReferenceValue = ResolveSprite(def.Aseprite, def.Frame + 1, $"Objects/{def.Name}_Open", def.Paint);
+        if (so.FindProperty("upperLeaf").objectReferenceValue == null) // the split gate has its own open sprites
+            so.FindProperty("openSprite").objectReferenceValue = ResolveSprite(def.Aseprite, def.Frame + 1, $"Objects/{def.Name}_Open", def.Paint);
         so.ApplyModifiedPropertiesWithoutUndo();
     }
 

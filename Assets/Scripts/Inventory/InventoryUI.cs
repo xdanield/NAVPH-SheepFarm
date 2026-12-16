@@ -16,21 +16,17 @@ public class InventoryUI : MonoBehaviour
     [Header("Rozmery (herne pixely)")]
     [SerializeField] private int slotSize = 24;
     [SerializeField] private int slotGap = 2;
-    [SerializeField] private int iconSize = 18;
-    [SerializeField] private int padding = 5;
+    [SerializeField] private int iconSize = 16;
+    [SerializeField] private int padding = 10;
     [SerializeField] private int hotbarBottomMargin = 6;
     [SerializeField] private int panelGap = 6;
 
-    [Header("Farby")]
-    [SerializeField] private Color panelColor = new Color32(0x1d, 0x1a, 0x24, 0xf0);
-    [SerializeField] private Color panelBorderColor = new Color32(0x5a, 0x4e, 0x6b, 0xff);
-    [SerializeField] private Color slotColor = new Color32(0x2b, 0x26, 0x35, 0xe6);
-    [SerializeField] private Color slotHoverColor = new Color32(0x45, 0x3d, 0x55, 0xf0);
-    [SerializeField] private Color slotBorderColor = new Color32(0x4a, 0x42, 0x58, 0xff);
-    [SerializeField] private Color selectedBorderColor = new Color32(0xf2, 0xc1, 0x4e, 0xff);
-
-    public const int TitleHeight = 12;
-    public static readonly Color MutedTextColor = new Color32(0xb8, 0xb0, 0xc8, 0xff);
+    public const int TitleHeight = 18;
+    private const float TooltipMaxWidth = 150;
+    /// <summary>Less important text on wood.</summary>
+    public static readonly Color MutedTextColor = new Color32(0x7a, 0x48, 0x41, 0xff);
+    public static readonly Color SeparatorColor = new Color32(0x24, 0x16, 0x0f, 0x80);
+    private static readonly Color HintColor = new Color32(0xa3, 0x48, 0x0f, 0xff);
 
     /// <summary>While open, other scripts (attack, building, item use) should ignore input.</summary>
     public static bool IsOpen { get; private set; }
@@ -43,7 +39,6 @@ public class InventoryUI : MonoBehaviour
         public int index;
         public bool isHotbar;
         public RectTransform rect;
-        public Image border;
         public Image background;
         public Image icon;
         public Text count;
@@ -54,6 +49,8 @@ public class InventoryUI : MonoBehaviour
         public RectTransform rect;
         public Image background;
         public Text label;
+        public Image icon;
+        public GameObject flowers;
         public bool interactable = true;
     }
 
@@ -82,9 +79,6 @@ public class InventoryUI : MonoBehaviour
     public int SlotGap => slotGap;
     public int Padding => padding;
     public int IconSize => iconSize;
-    public Color SlotColor => slotColor;
-    public Color SlotHoverColor => slotHoverColor;
-    public Color PanelBorderColor => panelBorderColor;
     public bool IsHolding => !hand.IsEmpty;
 
     void Start()
@@ -322,7 +316,7 @@ public class InventoryUI : MonoBehaviour
             if (hovered != null && !hovered.container.Get(hovered.index).IsEmpty)
                 text = ItemTooltip(hovered.container.Get(hovered.index).item);
             else if (IsOver(trash.rect, pointer))
-                text = "Trash\n<size=7><color=#b8b0c8>Click here while holding an item to destroy it.</color></size>";
+                text = Tooltip("Trash", "Drop an item here to destroy it");
             else if (side != null)
                 text = side.TooltipAt(pointer);
         }
@@ -331,7 +325,9 @@ public class InventoryUI : MonoBehaviour
         if (text != null)
         {
             tooltipText.text = text;
-            var size = new Vector2(Mathf.Ceil(tooltipText.preferredWidth) + 8, Mathf.Ceil(tooltipText.preferredHeight) + 6);
+            float width = Mathf.Min(Mathf.Ceil(tooltipText.preferredWidth) + 1, TooltipMaxWidth) + 16;
+            tooltip.sizeDelta = new Vector2(width, 100); // the height depends on how the text wraps
+            var size = new Vector2(width, Mathf.Ceil(tooltipText.preferredHeight) + 14);
             tooltip.sizeDelta = size;
             float maxX = root.rect.width - size.x;
             float minY = size.y;
@@ -339,14 +335,16 @@ public class InventoryUI : MonoBehaviour
         }
     }
 
-    public static string ItemTooltip(ItemData item)
+    /// <summary>Big name, one line about what it does, and a quiet line about how to use it.</summary>
+    public static string ItemTooltip(ItemData item, bool showUsage = true) =>
+        item == null ? null : Tooltip(item.DisplayName, item.Description, showUsage ? item.UsageHint : null);
+
+    public static string Tooltip(string title, string body = null, string hint = null)
     {
-        if (item == null) return null;
-        string muted = ColorUtility.ToHtmlStringRGB(MutedTextColor);
-        string accent = ColorUtility.ToHtmlStringRGB(PixelUI.AccentColor);
-        string text = $"{item.DisplayName}\n<size=7><color=#{muted}>{item.CategoryLabel}</color></size>";
-        if (!string.IsNullOrEmpty(item.Description)) text += $"\n<size=7>{item.Description}</size>";
-        if (!string.IsNullOrEmpty(item.UsageHint)) text += $"\n<size=7><color=#{accent}>{item.UsageHint}</color></size>";
+        string text = $"<size={PixelUI.BigText}>{title}</size>";
+        if (!string.IsNullOrEmpty(body)) text += "\n" + body;
+        if (!string.IsNullOrEmpty(hint))
+            text += $"\n<size=4> </size>\n<color=#{ColorUtility.ToHtmlStringRGB(HintColor)}>{hint}</color>";
         return text;
     }
 
@@ -355,8 +353,7 @@ public class InventoryUI : MonoBehaviour
         var stack = view.container.Get(view.index);
         bool selected = view.isHotbar && view.index == inventory.SelectedIndex;
 
-        view.border.color = selected ? selectedBorderColor : slotBorderColor;
-        view.background.color = view == hovered ? slotHoverColor : slotColor;
+        view.background.sprite = PixelUI.Skin(selected ? "slot_selected" : view == hovered ? "slot_hover" : "slot");
         view.icon.enabled = !stack.IsEmpty && stack.item.Icon != null;
         if (!stack.IsEmpty) view.icon.sprite = stack.item.Icon;
         view.count.text = stack.count > 1 ? stack.count.ToString() : "";
@@ -366,40 +363,51 @@ public class InventoryUI : MonoBehaviour
     {
         button.interactable = interactable;
         bool over = interactable && IsOver(button.rect, screenPointer);
-        button.background.color = over ? slotHoverColor : slotColor;
-        button.label.color = interactable ? Color.white : new Color(1f, 1f, 1f, 0.35f);
+        button.background.sprite = PixelUI.Skin(over ? "button_hover" : "button");
+        if (button.flowers != null) button.flowers.SetActive(over);
+        var tint = new Color(1f, 1f, 1f, interactable ? 1f : 0.65f);
+        button.label.color = PixelUI.InkColor * tint;
+        if (button.icon != null) button.icon.color = tint;
     }
 
     // ------------------------------------------------------------ building blocks (also used by side panels)
 
-    /// <summary>Panel frame with a title. Content area starts at (Padding, Padding) from the bottom left.</summary>
-    public RectTransform NewPanel(string name, string title, float contentWidth, float contentHeight, Transform parent = null)
+    /// <summary>Wooden panel with a title. Content area starts at (Padding, Padding) from the bottom left.</summary>
+    public RectTransform NewPanel(string name, string title, float contentWidth, float contentHeight, Transform parent = null, int flower = 1)
     {
-        var border = PixelUI.NewImage(name, parent != null ? parent : root, panelBorderColor);
-        var rect = border.rectTransform;
+        var rect = PixelUI.NewSkin(name, parent != null ? parent : root, "panel").rectTransform;
         rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
         rect.sizeDelta = new Vector2(contentWidth + 2 * padding, contentHeight + TitleHeight + 2 * padding);
-        PixelUI.Stretch(PixelUI.NewImage("Background", rect, panelColor).rectTransform, 1);
 
-        var label = PixelUI.NewText("Title", rect, 9, TextAnchor.MiddleLeft);
-        label.text = title;
+        var label = PixelUI.NewMenuText("Title", rect, PixelUI.BigText, TextAnchor.MiddleCenter, PixelUI.CreamColor);
+        label.fontStyle = FontStyle.Bold;
+        label.text = title.ToUpperInvariant();
         label.rectTransform.anchorMin = new Vector2(0, 1);
         label.rectTransform.anchorMax = new Vector2(1, 1);
         label.rectTransform.pivot = new Vector2(0.5f, 1);
-        label.rectTransform.offsetMin = new Vector2(padding + 1, -padding - TitleHeight);
-        label.rectTransform.offsetMax = new Vector2(-padding, -padding);
+        label.rectTransform.offsetMin = new Vector2(padding, 4 - padding - TitleHeight);
+        label.rectTransform.offsetMax = new Vector2(-padding, 4 - padding);
+        float flowerX = Mathf.Round(label.preferredWidth / 2f) + 8;
+        AddFlower(label.rectTransform, flower, new Vector2(0.5f, 0.5f), new Vector2(-flowerX, 0));
+        AddFlower(label.rectTransform, flower, new Vector2(0.5f, 0.5f), new Vector2(flowerX, 0));
         return rect;
+    }
+
+    private static void AddFlower(RectTransform parent, int index, Vector2 anchor, Vector2 position)
+    {
+        var rt = PixelUI.NewSkin("Flower", parent, "flower_" + index).rectTransform;
+        rt.anchorMin = rt.anchorMax = anchor;
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.anchoredPosition = position;
+        rt.sizeDelta = new Vector2(6, 6);
     }
 
     public SlotView CreateSlot(RectTransform parent, ItemContainer container, int index, Vector2 position, bool isHotbar = false)
     {
         var view = new SlotView { container = container, index = index, isHotbar = isHotbar };
-        view.border = PixelUI.NewImage($"Slot {index}", parent, slotBorderColor);
-        view.rect = view.border.rectTransform;
+        view.background = PixelUI.NewSkin($"Slot {index}", parent, "slot");
+        view.rect = view.background.rectTransform;
         PixelUI.SetBottomLeft(view.rect, position, new Vector2(slotSize, slotSize));
-
-        view.background = PixelUI.NewImage("Background", view.rect, slotColor);
-        PixelUI.Stretch(view.background.rectTransform, 1);
 
         view.icon = PixelUI.NewImage("Icon", view.rect, Color.white);
         view.icon.preserveAspect = true;
@@ -407,30 +415,47 @@ public class InventoryUI : MonoBehaviour
         iconRect.anchorMin = iconRect.anchorMax = iconRect.pivot = new Vector2(0.5f, 0.5f);
         iconRect.sizeDelta = new Vector2(iconSize, iconSize);
 
-        view.count = PixelUI.NewText("Count", view.rect, 8, TextAnchor.LowerRight);
+        view.count = NewCount(view.rect);
         PixelUI.Stretch(view.count.rectTransform, 2);
 
         if (isHotbar && index < 10)
         {
-            var key = PixelUI.NewText("Key", view.rect, 6, TextAnchor.UpperLeft);
+            var key = PixelUI.NewMenuText("Key", view.rect, PixelUI.SmallText, TextAnchor.UpperLeft, PixelUI.InkColor);
             key.text = ((index + 1) % 10).ToString();
-            key.color = new Color(1, 1, 1, 0.55f);
-            PixelUI.Stretch(key.rectTransform, 2);
+            key.color = MutedTextColor;
+            PixelUI.Stretch(key.rectTransform, 3);
         }
         return view;
+    }
+
+    /// <summary>Item count: white with a dark outline, readable on top of any icon.</summary>
+    private static Text NewCount(RectTransform parent)
+    {
+        var text = PixelUI.NewMenuText("Count", parent, PixelUI.SmallText, TextAnchor.LowerRight, Color.white);
+        text.GetComponent<Shadow>().enabled = false;
+        var outline = text.gameObject.AddComponent<Outline>();
+        outline.effectColor = PixelUI.InkColor;
+        outline.effectDistance = new Vector2(1, -1);
+        return text;
     }
 
     public ButtonView CreateButton(RectTransform parent, string label, Vector2 position, Vector2 size)
     {
         var button = new ButtonView();
-        var border = PixelUI.NewImage(label, parent, slotBorderColor);
-        button.rect = border.rectTransform;
+        button.background = PixelUI.NewSkin(label, parent, "button");
+        button.rect = button.background.rectTransform;
         PixelUI.SetBottomLeft(button.rect, position, size);
-        button.background = PixelUI.NewImage("Background", button.rect, slotColor);
-        PixelUI.Stretch(button.background.rectTransform, 1);
-        button.label = PixelUI.NewText("Label", button.rect, 8, TextAnchor.MiddleCenter);
-        button.label.text = label;
+        button.label = PixelUI.NewMenuText("Label", button.rect, PixelUI.SmallText, TextAnchor.MiddleCenter, PixelUI.InkColor);
+        button.label.text = label.ToUpperInvariant();
         PixelUI.Stretch(button.label.rectTransform, 1);
+
+        // Same hover as in the main menu: flowers on the corners.
+        var flowers = PixelUI.NewRect("Flowers", button.rect);
+        PixelUI.Stretch(flowers, 0);
+        AddFlower(flowers, 3, new Vector2(0, 0), new Vector2(1, 2));
+        AddFlower(flowers, 3, new Vector2(1, 1), new Vector2(-1, -2));
+        button.flowers = flowers.gameObject;
+        button.flowers.SetActive(false);
         return button;
     }
 
@@ -474,7 +499,7 @@ public class InventoryUI : MonoBehaviour
 
         if (rows > 0)
         {
-            var line = PixelUI.NewImage("Separator", panel, panelBorderColor).rectTransform;
+            var line = PixelUI.NewImage("Separator", panel, SeparatorColor).rectTransform;
             PixelUI.SetBottomLeft(line, new Vector2(padding, padding + slotSize + separator / 2f - 0.5f), new Vector2(gridWidth, 1));
         }
 
@@ -489,7 +514,11 @@ public class InventoryUI : MonoBehaviour
         }
 
         float top = panel.sizeDelta.y - padding - TitleHeight;
-        trash = CreateButton(panel, "x", new Vector2(panel.sizeDelta.x - padding - 11, top + 1), new Vector2(11, 11));
+        trash = CreateButton(panel, "", new Vector2(panel.sizeDelta.x - padding - 14, top + 5), new Vector2(14, 14));
+        Destroy(trash.flowers);
+        trash.flowers = null;
+        trash.icon = PixelUI.NewSkin("Icon", trash.rect, "trash");
+        PixelUI.SetBottomLeft(trash.icon.rectTransform, new Vector2(3, 3), new Vector2(7, 8));
     }
 
     private void BuildHandAndTooltip()
@@ -500,16 +529,16 @@ public class InventoryUI : MonoBehaviour
         rt.anchorMin = rt.anchorMax = Vector2.zero;
         rt.pivot = new Vector2(0.5f, 0.5f);
         rt.sizeDelta = new Vector2(iconSize, iconSize);
-        handCount = PixelUI.NewText("Count", rt, 8, TextAnchor.LowerRight);
+        handCount = NewCount(rt);
         PixelUI.Stretch(handCount.rectTransform, -3);
 
-        var bg = PixelUI.NewImage("Tooltip", root, panelBorderColor);
-        tooltip = bg.rectTransform;
+        tooltip = PixelUI.NewSkin("Tooltip", root, "tooltip").rectTransform;
         tooltip.anchorMin = tooltip.anchorMax = Vector2.zero;
         tooltip.pivot = new Vector2(0, 1);
-        PixelUI.Stretch(PixelUI.NewImage("Background", tooltip, panelColor).rectTransform, 1);
-        tooltipText = PixelUI.NewText("Text", tooltip, 8, TextAnchor.MiddleLeft);
-        PixelUI.Stretch(tooltipText.rectTransform, 4);
+        tooltipText = PixelUI.NewMenuText("Text", tooltip, PixelUI.SmallText, TextAnchor.UpperLeft, PixelUI.InkColor);
+        tooltipText.horizontalOverflow = HorizontalWrapMode.Wrap;
+        PixelUI.Stretch(tooltipText.rectTransform, 8);
+        tooltipText.rectTransform.offsetMax = new Vector2(-7, -6);
     }
 
     void LateUpdate()

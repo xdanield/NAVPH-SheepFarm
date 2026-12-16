@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: Spikes
   m_EditorClassIdentifier: Assembly-CSharp::DefenseItem
   displayName: Spikes
-  description: Hurts zombies walking over it.
+  description: Hurts zombies that walk over it
   icon: {fileID: 21300000, guid: 86e1136523267714fb1d489b3fe511df, type: 3}
   category: 4
   maxStack: 10
   buildPrefab: {fileID: 4626014912277504707, guid: bdfe82e4e60b5dd41888193f43565aa8, type: 3}
+  size: {x: 1, y: 1}

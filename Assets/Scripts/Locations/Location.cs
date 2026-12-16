@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -87,16 +88,25 @@ public class Location : MonoBehaviour
 
     private void OnPhaseChanged(DayPhase phase)
     {
-        if (phase == DayPhase.Night && Current == this && displayName == "The Wilds")
-        {
-            var player = GameObject.FindWithTag("Player");
-            if (player != null)
-            {
-                LocationExit exit = FindFirstObjectByType<LocationExit>();
-                if (exit != null) exit.TravelToFarm();
-                Inventory inventory = FindFirstObjectByType<Inventory>();
-                inventory.LoseHalf();
-            }
-        }
-    } 
+        if (phase == DayPhase.Night && displayName == "The Wilds") StartCoroutine(SendHome());
+    }
+
+    private IEnumerator SendHome()
+    {
+        // Night can fall mid-travel: let it finish, then only whoever ended up out here is sent back.
+        while (LocationExit.Traveling) yield return null;
+        if (Current != this) yield break;
+
+        var player = GameObject.FindWithTag("Player");
+        var exit = FindFirstObjectByType<LocationExit>();
+        if (player == null || exit == null) yield break;
+
+        List<ItemStack> lost = player.GetComponent<Inventory>().LoseHalf();
+        yield return exit.PassOut(player);
+
+        var interactor = player.GetComponent<PlayerInteractor>();
+        foreach (var stack in lost)
+            interactor.ShowPopup(player.transform.position + Vector3.up, $"-{stack.count} {stack.item.DisplayName}",
+                stack.item.Icon, PixelUI.WarningColor, 3f);
+    }
 }

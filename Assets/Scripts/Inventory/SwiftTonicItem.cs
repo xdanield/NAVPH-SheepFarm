@@ -13,7 +13,8 @@ public class SwiftTonicItem : UsableItem
 
     public override string UseMessage => useMessage;
 
-    public override string UsageHint => $"Right-click to drink: +{Mathf.RoundToInt((speedMultiplier - 1f) * 100f)}% speed for {duration:0} s";
+    public override string Description => $"+{Mathf.RoundToInt((speedMultiplier - 1f) * 100f)}% speed for {duration:0} s";
+    public override string UsageHint => "Right-click: drink";
 
     public override bool TryUse(GameObject user, Vector2 aimPoint, out string reason)
     {

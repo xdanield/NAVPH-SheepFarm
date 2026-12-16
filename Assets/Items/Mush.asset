@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Mush
   m_EditorClassIdentifier: Assembly-CSharp::SheepFoodItem
   displayName: Mush
-  description: Well, that did not work.
+  description: Well, that did not work
   icon: {fileID: 21300000, guid: 73d5671fd9f60184caa801a11f7b9d62, type: 3}
   category: 2
   maxStack: 5

@@ -9,6 +9,8 @@ public class Gate : Interactable
 {
     [SerializeField] private Sprite closedSprite;
     [SerializeField] private Sprite openSprite;
+    [Tooltip("Vertical gate only: the far leaf, separate so that someone in the gateway is drawn in front of it.")]
+    [SerializeField] private GameObject upperLeaf;
     [SerializeField] private bool startOpen;
     [SerializeField] private AudioClip toggleSound;
     [Tooltip("Collider across the opening (not the posts).")]
@@ -45,6 +47,7 @@ public class Gate : Interactable
         }
         var sprite = open ? openSprite : closedSprite;
         if (spriteRenderer != null && sprite != null) spriteRenderer.sprite = sprite;
+        if (upperLeaf != null) upperLeaf.SetActive(open);
     }
 
     // Closing on top of someone would trap them inside the collider, so they are moved out the shorter way.

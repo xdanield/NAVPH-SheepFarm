@@ -66,6 +66,17 @@ public class ZombieAI : MonoBehaviour
 
     private bool IsCarrying => heldSheep != null && heldSheep.IsCarried;
 
+    private float trappedTime;
+
+    /// <summary>Pins the zombie to the spot. False if it cannot be caught right now.</summary>
+    public bool TryTrap(float seconds)
+    {
+        // The rear carrier only follows the front one, pinning it would tear the pair apart.
+        if (trappedTime > 0f || (IsCarrying && heldSheep.FrontHolder != this)) return false;
+        trappedTime = seconds;
+        return true;
+    }
+
     public void Hold(GrabbableSheep sheep)
     {
         heldSheep = sheep;
@@ -94,6 +105,7 @@ public class ZombieAI : MonoBehaviour
 
     void Start()
     {
+        if (zombieSheep) transform.position += Vector3.forward * GrabbableSheep.SpriteFeetHeight;
         rb = GetComponent<Rigidbody2D>();
         spriteRenderer = GetComponent<SpriteRenderer>();
         attack = GetComponent<ZombieAttack>();
@@ -113,6 +125,14 @@ public class ZombieAI : MonoBehaviour
 
     void Update()
     {
+        if (trappedTime > 0f)
+        {
+            trappedTime -= Time.deltaTime;
+            UpdateAnimation();
+            UpdateGroanSound();
+            return;
+        }
+
         Think();
         separation = GetSeparation();
 
@@ -147,6 +167,12 @@ public class ZombieAI : MonoBehaviour
 
     void FixedUpdate()
     {
+        if (trappedTime > 0f)
+        {
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
+
         if (IsCarrying && heldSheep.FrontHolder != this)
         {
             rb.linearVelocity = (heldSheep.FrontHolder.transform.position + Vector3.right - transform.position) * 5f;
