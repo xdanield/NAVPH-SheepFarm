@@ -284,6 +284,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrabbableSheep
   bittenSprite: {fileID: -2383182340911058786, guid: e95b5d716cc98a249af12d66cb4f19c2, type: 3}
   carryingSpriteZombie: {fileID: 5998127434545090672, guid: c07bfa15500e27a4387983410fcd2e3a, type: 3}
+  carryingSpriteZombie3: {fileID: -7773007176860712578, guid: 2fa972fd56f95a942808e4c1e01ae24c, type: 3}
   carryingSpriteZombieSheep: {fileID: 7851758023750099124, guid: c74ed196e5bd24747a3edfabe78c4605, type: 3}
   carryOffset: {x: 0, y: 0.3}
 --- !u!114 &2697609870710670825

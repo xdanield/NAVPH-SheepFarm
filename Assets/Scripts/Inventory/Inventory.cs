@@ -85,6 +85,21 @@ public class Inventory : MonoBehaviour
         if (left > 0) container.Set(index, new ItemStack(stack.item, left));
     }
 
+    public void LoseHalf()
+    {
+        for (int i = 0; i < container.Count; i++)
+        {
+            var stack = container.Get(i);
+            if (stack.IsEmpty) continue;
+            int lost = stack.count / 2;
+            if (lost > 0)
+            {
+                stack.count -= lost;
+                container.Set(i, stack);
+            }
+        }
+    }
+
     public int Return(ItemStack hand)
     {
         return hand.IsEmpty ? 0 : Add(hand.item, hand.count);

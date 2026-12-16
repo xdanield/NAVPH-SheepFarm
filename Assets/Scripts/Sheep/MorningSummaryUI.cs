@@ -82,6 +82,7 @@ public class MorningSummaryUI : MonoBehaviour
     PixelUI.UpdateScale(scaler);
     IsOpen = true;
     Time.timeScale = 0f;
+    AudioListener.pause = true;
   }
 
   private void CloseSummary()
@@ -89,5 +90,6 @@ public class MorningSummaryUI : MonoBehaviour
     canvas.gameObject.SetActive(false);
     IsOpen = false;
     Time.timeScale = 1f;
+    AudioListener.pause = false;
   }
 }

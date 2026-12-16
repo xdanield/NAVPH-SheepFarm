@@ -4,6 +4,7 @@ public class PlayerDeath : MonoBehaviour
 {
     private Health health;
     private bool gameOver;
+    [SerializeField] private AudioSource hitAudioSource;
 
     void Awake()
     {
@@ -13,11 +14,19 @@ public class PlayerDeath : MonoBehaviour
     void OnEnable()
     {
         health.Died += OnDied;
+        health.Damaged += OnDamaged;
     }
 
     void OnDisable()
     {
         health.Died -= OnDied;
+        health.Damaged -= OnDamaged;
+    }
+
+    private void OnDamaged(int currentHealth)
+    {
+        if (hitAudioSource == null) return;
+        hitAudioSource.PlayOneShot(hitAudioSource.clip);
     }
 
     private void OnDied()

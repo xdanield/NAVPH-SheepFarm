@@ -52,6 +52,15 @@ public class ZombieAI : MonoBehaviour
     private Vector2 lastPosition;
     private float stuckTimer;
     private float bigStepTimer;
+    private AudioSource audioSource;
+
+    [Header("Audio")]
+    [SerializeField] private AudioClip[] groanClips;
+    [SerializeField] private AudioClip[] hitClips;
+    private float groanTimer;
+    private float minGroanDelay = 5f;
+    private float maxGroanDelay = 25f;
+    private Health health;
 
     public bool IsFree => !zombieSheep && isActiveAndEnabled && heldSheep == null;
 
@@ -73,6 +82,16 @@ public class ZombieAI : MonoBehaviour
         spriteRenderer.enabled = false;
     }
 
+    void Awake() { health = GetComponent<Health>(); }
+    void OnEnable() { health.Damaged += OnDamaged; }
+
+    private void OnDamaged(int currentHealth)
+    {
+        AudioClip clip = hitClips[Random.Range(0, hitClips.Length)];
+        audioSource.pitch = Random.Range(0.9f, 1.1f);
+        audioSource.PlayOneShot(clip);
+    }
+
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -80,6 +99,7 @@ public class ZombieAI : MonoBehaviour
         attack = GetComponent<ZombieAttack>();
         bodyCollider = GetComponent<Collider2D>();
         animator = GetComponent<Animator>();
+        audioSource = gameObject.GetComponent<AudioSource>();
 
         GameObject playerObject = GameObject.FindWithTag("Player");
         if (playerObject != null) player = playerObject.transform;
@@ -88,6 +108,7 @@ public class ZombieAI : MonoBehaviour
 
         moveSpeed *= Random.Range(1f - speedVariation, 1f + speedVariation);
         laneOffset = Random.Range(-laneOffsetRange, laneOffsetRange);
+        groanTimer = Random.Range(minGroanDelay, maxGroanDelay);
     }
 
     void Update()
@@ -109,7 +130,20 @@ public class ZombieAI : MonoBehaviour
             spriteRenderer.flipX = moveDirection.x < 0f;
         }
         UpdateAnimation();
+        UpdateGroanSound();
     }
+
+    private void UpdateGroanSound()
+    {
+        groanTimer -= Time.deltaTime;
+        if (groanTimer > 0f) return;
+
+        AudioClip clip = groanClips[Random.Range(0, groanClips.Length)];
+        audioSource.pitch = Random.Range(0.9f, 1.1f);
+        audioSource.PlayOneShot(clip);
+        groanTimer = Random.Range(minGroanDelay, maxGroanDelay);
+    }
+
 
     void FixedUpdate()
     {
@@ -140,6 +174,7 @@ public class ZombieAI : MonoBehaviour
             heldSheep.Release(this);
             heldSheep = null;
         }
+        health.Damaged -= OnDamaged;
     }
 
     private void Think()
@@ -162,7 +197,7 @@ public class ZombieAI : MonoBehaviour
             // 3. Sheep in sight?
             GrabbableSheep sheep = FindNearestSheep();
             if (sheep != null)
-            {   
+            {
                 if (TryGrabSheep(sheep))
                 {
                     state = State.HoldSheep;

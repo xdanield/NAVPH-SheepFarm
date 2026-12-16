@@ -20,6 +20,11 @@ public class Health : MonoBehaviour
         CurrentHealth = maxHealth;
     }
 
+    public void SetCurrent(int health)
+    {
+        CurrentHealth = Mathf.Clamp(health, 0, maxHealth);
+    }
+
     public void TakeDamage(int damage)
     {
         if (IsDead || damage <= 0) return;
@@ -49,6 +54,18 @@ public class Health : MonoBehaviour
             CurrentHealth = maxHealth;
 
         Healed?.Invoke(CurrentHealth);
+    }
+
+    public void Revive()
+    {
+        CurrentHealth = maxHealth;
+        Healed?.Invoke(CurrentHealth);
+    }
+
+    public void SetMaxHealth(int newMax)
+    {
+        maxHealth = newMax;
+        CurrentHealth = newMax;
     }
 
     private IEnumerator Shake()

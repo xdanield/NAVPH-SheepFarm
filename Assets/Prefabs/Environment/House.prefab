@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 7624246218393510906}
   - component: {fileID: 7833614201770757488}
   - component: {fileID: 8083661990861709736}
+  - component: {fileID: 8576718049979926753}
   m_Layer: 0
   m_Name: House
   m_TagString: Untagged
@@ -163,3 +164,16 @@ MonoBehaviour:
   contactHeight: 0.4
   noonContactAlpha: 0.4
   noonContactWidth: 0.85
+--- !u!114 &8576718049979926753
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8303970537855975489}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 892f03c1087bf3d4aab15957d11e9fe3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Sleep
+  promptHeight: 0

@@ -181,4 +181,4 @@ MonoBehaviour:
   columns: 6
   rows: 6
   startingItems: []
-  openSound: {fileID: 0}
+  openSound: {fileID: 8300000, guid: f93d1d9bed360e04c8b4e08365e5fcae, type: 3}

@@ -34,6 +34,22 @@ public class SheepMovement : MonoBehaviour
   public bool IsFleeing => isFleeing;
   public bool IsCharging => charging;
 
+  void OnEnable() => Location.Changed += OnLocationChanged;
+  void OnDisable() => Location.Changed -= OnLocationChanged;
+
+  private void OnLocationChanged(Location location)
+  {
+    if (location == null) return;
+    if (location.DisplayName == "The Wilds")
+    {
+      audioSource.mute = true;
+    }
+    else
+    {
+      audioSource.mute = false;
+    }
+  }
+
   // WalkTo / StandFacing replace wandering until StopWalking (used by SheepFeeding). Fleeing always wins,
   // except over a charge (ExplosiveSheep), which also ignores WalkTo / StandFacing / StopWalking until StopCharging.
 
@@ -93,15 +109,18 @@ public class SheepMovement : MonoBehaviour
   {
     if (audioSource != null && audioSource.volume > 0f) audioSource.Play();
   }
+  void Awake()
+  {
+    audioSource = GetComponent<AudioSource>();
+  }
 
   void Start()
   {
     rb = GetComponent<Rigidbody2D>();
     spriteRenderer = GetComponent<SpriteRenderer>();
     animator = GetComponent<Animator>();
-    audioSource = GetComponent<AudioSource>();
 
-    float randomVolume = Random.Range(0.1f, 0.4f);
+    float randomVolume = Random.Range(0.1f, 0.2f);
     float randomPitch = Random.Range(0.8f, 1.15f);
     bool mute = Random.value < 0.25f;
 
@@ -111,6 +130,7 @@ public class SheepMovement : MonoBehaviour
     PickRandomDirection();
     directionChangeTimer = directionChangeInterval;
     soundTimer = Random.Range(minSoundDelay, maxSoundDelay);
+    OnLocationChanged(Location.Current);
   }
 
   void Update()

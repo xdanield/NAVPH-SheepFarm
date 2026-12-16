@@ -97,7 +97,7 @@
                     "priority": 0
                 },
                 {
-                    "name": "Build",
+                    "name": "Remove",
                     "type": "Button",
                     "id": "96ede0d8-828e-4671-aea3-664580effa5c",
                     "expectedControlType": "",
@@ -509,8 +509,8 @@
                     "path": "<Keyboard>/q",
                     "interactions": "",
                     "processors": "",
-                    "groups": "",
-                    "action": "Build",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "Remove",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

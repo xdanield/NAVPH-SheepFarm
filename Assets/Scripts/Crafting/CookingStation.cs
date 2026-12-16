@@ -13,6 +13,8 @@ public class CookingStation : Interactable
 
     private ItemContainer input;
     private ItemContainer output;
+    public ItemContainer InputContainer => input;
+    public ItemContainer OutputContainer => output;
 
     public string Title => title;
     public IReadOnlyList<Recipe> Recipes => recipes;

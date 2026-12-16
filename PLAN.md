@@ -26,11 +26,11 @@ Hrateľné jadro hry. Stačí placeholder grafika. Poradie je zhruba také, v ak
 - [x] **P1-08 Noc vo vlnách** – 2–3 vlny; 10 zombie, +2 každú noc, +1 za každých 10 oviec nad 10; noc končí, keď zombie zmiznú, nie časovačom
 - [x] **P1-09 Zber surovín** – stromy, kamene, tráva cez E (drevo, kameň, vlákno)
 - [ ] **P1-10 Batoh a sklad** – hotbar 6 slotov + inventár na I ako v Core Keeper (hotové), truhla na farme bez limitu (chýba)
-- [ ] **P1-11 Stavanie obrany** – Q, mriežka; plot (2 drevo, 20 HP), bodce (2 drevo + 1 kameň, 15 dmg/s); odstránenie - ROZROBENE
+- [x] **P1-11 Stavanie obrany** – Q, mriežka; plot (2 drevo, 20 HP), bodce (2 drevo + 1 kameň, 15 dmg/s); odstránenie
 - [x] **P1-12 Ráno** – každý pár má 60 % šancu na jahňa; zhrnutie prežilo / odnesené / narodené
 - [x] **P1-13 Výhra a prehra** – 100 oviec = výhra; 0 oviec alebo smrť = game over
 - [x] **P1-14 HUD** – srdcia, čas dňa, počet oviec, hotbar
-- [ ] **P1-15 Menu a pauza** – New Game, Exit; ESC = pauza
+- [x] **P1-15 Menu a pauza** – New Game, Exit; ESC = pauza
 
 ## P2 – Mala by byť
 
@@ -38,14 +38,14 @@ Hrateľné jadro hry. Stačí placeholder grafika. Poradie je zhruba také, v ak
 - [x] **P2-02 Ovce utekajú** – pred zombie, navzájom sa odtláčajú
 - [ ] **P2-03 Varenie** – stanica, 2 ingrediencie, objavené recepty sa uložia, inak Mush; bobule, bylinky, huby
 - [ ] **P2-04 Kŕmenie oviec** – Love Potion (+30 % šanca, max 90 %), Thick Stew (treba 3 zombie na odnesenie)
-- [ ] **P2-05 Návrat pred nocou** – kto nie je doma, zobudí sa na farme a stratí polovicu batohu
+- [x] **P2-05 Návrat pred nocou** – kto nie je doma, zobudí sa na farme a stratí polovicu batohu
 - [x] **P2-06 Opravy (R)** – plot a ohrada za drevo
-- [ ] **P2-07 Obtiažnosť** – zombie +5 % HP a dmg každú noc; skupina odnesie max 3–4 ovce
+- [x] **P2-07 Obtiažnosť** – zombie +5 % HP a dmg každú noc
 - [ ] **P2-08 Rozmiestnenie zdrojov** – bežné blízko, vzácne ďaleko; na štarte pár plotov a bodcov
-- [ ] **P2-09 Varovanie útoku** – červený výkričník na ľavom okraji
+- [x] **P2-09 Varovanie útoku** – červený výkričník na ľavom okraji
 - [x] **P2-10 Grafika postáv** – hráčka, ovca, zombie, zombie ovca + animácie
 - [ ] **P2-11 Tileset** – farma, les, lúky, stromy, kamene
-- [ ] **P2-12 Ukladanie** – auto-save ráno, Continue v menu
+- [x] **P2-12 Ukladanie** – auto-save ráno, Continue v menu
 - [ ] **P2-13 Obrazovka skladu** – presun vecí batoh ↔ truhla
 - [x] **P2-14 Animacia hracoveho utoku** - Pridat animaciu nozika k utoku
 
@@ -60,7 +60,7 @@ Hrateľné jadro hry. Stačí placeholder grafika. Poradie je zhruba také, v ak
 - [x] **P3-07 Animácia odnášania oviec**
 - [ ] **P3-08 Záverečná scéna** – stádo zaženie hordu
 - [ ] **P3-09 Presun a otáčanie obrany**
-- [ ] **P3-10 Zvuky a hudba**
-- [ ] **P3-11 Options** – hlasitosť, ovládanie, fullscreen
-- [ ] **P3-12 Posteľ** – preskočenie dňa
+- [x] **P3-10 Zvuky a hudba**
+- [x] **P3-11 Options** – hlasitosť, ovládanie, fullscreen
+- [x] **P3-12 Posteľ** – preskočenie dňa
 - [ ] **P3-13 Úvod prvej noci** – krátke texty z príbehu

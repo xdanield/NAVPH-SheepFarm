@@ -17,6 +17,7 @@ public class SheepBreeder : MonoBehaviour
   private int lastBreedingDay = -1;
   private bool gameWon;
   public int BornThisNight { get; private set; }
+  public GameObject SheepPrefab => sheepPrefab;
 
   void Start()
   {

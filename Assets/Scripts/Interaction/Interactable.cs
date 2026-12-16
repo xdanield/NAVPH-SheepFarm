@@ -28,6 +28,9 @@ public abstract class Interactable : MonoBehaviour
     /// <summary>Ktore klavesy sa pouziju na interakciu.</summary>
     public virtual string InputActionName => "Interact";
 
+    /// <summary>Ukazat moznost v napovede sivou, aj ked sa prave neda pouzit (napr. Repair pri plnom HP).</summary>
+    public virtual bool ShowWhenUnavailable => false;
+
     /// <summary>Da sa objekt vobec vybrat? (napr. vyzbierany ker nie)</summary>
     public virtual bool IsAvailable => isActiveAndEnabled;
 

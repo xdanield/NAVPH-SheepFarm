@@ -18,6 +18,7 @@ GameObject:
   - component: {fileID: 5100990259786174761}
   - component: {fileID: 3710348395953660045}
   - component: {fileID: -5403688016215037452}
+  - component: {fileID: 3546967226362732650}
   m_Layer: 6
   m_Name: Zombie Sheep
   m_TagString: Untagged
@@ -288,6 +289,19 @@ CapsuleCollider2D:
   m_Offset: {x: 0, y: 0.59}
   m_Size: {x: 0.78, y: 0.22}
   m_Direction: 1
+--- !u!114 &3546967226362732650
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6431272298626610446}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38e3aa33ceb48e94f81c82da69d51b5d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NightScaling
+  increasePerNight: 0.05
 --- !u!1 &8457880020757495723
 GameObject:
   m_ObjectHideFlags: 0
