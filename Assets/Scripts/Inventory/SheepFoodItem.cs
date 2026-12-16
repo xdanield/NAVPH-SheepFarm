@@ -1,12 +1,14 @@
 using UnityEngine;
 
-// Effects live on the sheep (SheepBuffs): SheepBreeder reads Love, GrabbableSheep reads Sturdy.
+// Effects live on the sheep (SheepBuffs): SheepBreeder reads Love, GrabbableSheep reads Sturdy,
+// ExplosiveSheep reads Explosive, CoolSheep reads Cool. Items store the index, so only append new values.
 public enum SheepBuff
 {
     None,
     Love,
     Sturdy,
     Explosive,
+    Cool,
 }
 
 /// <summary>Right-click throws the treat toward the cursor; a nearby sheep comes and eats it (SheepFeeding).</summary>

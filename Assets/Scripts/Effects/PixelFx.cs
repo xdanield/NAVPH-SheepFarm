@@ -12,7 +12,7 @@ public class PixelFx : MonoBehaviour
     /// <summary>Buffs are gold (GDD palette).</summary>
     public static readonly Color Gold = new Color(1f, 0.85f, 0.35f);
 
-    private static Sprite heart, sparkle, dot;
+    private static Sprite heart, sparkle, dot, puff;
 
     public static Sprite Heart => heart != null ? heart : heart = Make(
         ".X.X.",
@@ -27,6 +27,12 @@ public class PixelFx : MonoBehaviour
         ".X.");
 
     public static Sprite Dot => dot != null ? dot : dot = Make("X");
+
+    public static Sprite Puff => puff != null ? puff : puff = Make(
+        ".XX.",
+        "XXXX",
+        "XXXX",
+        ".XX.");
 
     private Vector3 basePosition;
     private Vector2 velocity;
@@ -102,7 +108,13 @@ public class PixelFx : MonoBehaviour
         sr.color = new Color(color.r, color.g, color.b, color.a * fade);
     }
 
-    static Sprite Make(params string[] rows)
+    static Sprite Make(params string[] rows) => Paint(rows, _ => Color.white, new Vector2(0.5f, 0.5f));
+
+    /// <summary>
+    /// Sprite from text rows: '.' is transparent, any other character gets its color from the palette.
+    /// The pivot is normalized and may lie outside the sprite.
+    /// </summary>
+    public static Sprite Paint(string[] rows, System.Func<char, Color> palette, Vector2 pivot)
     {
         int h = rows.Length, w = rows[0].Length;
         var tex = new Texture2D(w, h, TextureFormat.RGBA32, false)
@@ -112,8 +124,8 @@ public class PixelFx : MonoBehaviour
         };
         for (int y = 0; y < h; y++)
             for (int x = 0; x < w; x++)
-                tex.SetPixel(x, h - 1 - y, rows[y][x] == 'X' ? Color.white : Color.clear);
+                tex.SetPixel(x, h - 1 - y, rows[y][x] == '.' ? Color.clear : palette(rows[y][x]));
         tex.Apply();
-        return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), PixelsPerUnit);
+        return Sprite.Create(tex, new Rect(0, 0, w, h), pivot, PixelsPerUnit);
     }
 }

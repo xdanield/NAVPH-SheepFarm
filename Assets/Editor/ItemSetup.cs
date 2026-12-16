@@ -31,6 +31,7 @@ public static class ItemSetup
         new RecipeDef { Name = "Cook_LovePotion", Station = RecipeStation.CookingPot, Ingredients = new[] { ("berries", 1), ("herbs", 1) }, Result = "love_potion", Count = 2 },
         new RecipeDef { Name = "Cook_ThickStew", Station = RecipeStation.CookingPot, Ingredients = new[] { ("mushroom", 1), ("herbs", 1) }, Result = "thick_stew", Count = 3 },
         new RecipeDef { Name = "Cook_ExplosiveTreat", Station = RecipeStation.CookingPot, Ingredients = new[] { ("gunpowder", 1), ("berries", 1) }, Result = "explosive_treat" },
+        new RecipeDef { Name = "Cook_TriggerTreat", Station = RecipeStation.CookingPot, Ingredients = new[] { ("gunpowder", 1), ("mushroom", 1) }, Result = "trigger_treat" },
         new RecipeDef { Name = "Cook_SwiftTonic", Station = RecipeStation.CookingPot, Ingredients = new[] { ("berries", 1), ("mushroom", 1) }, Result = "swift_tonic", Count = 2 },
     };
 
@@ -69,6 +70,8 @@ public static class ItemSetup
         {
             GetOrAdd<SheepBuffs>(root);
             GetOrAdd<SheepFeeding>(root);
+            GetOrAdd<ExplosiveSheep>(root);
+            GetOrAdd<CoolSheep>(root);
         });
 
         AssetDatabase.SaveAssets();

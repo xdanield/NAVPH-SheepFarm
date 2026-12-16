@@ -52,7 +52,7 @@ public static partial class PlaceholderMapBuilder
     const int HouseWidth = 8, HouseHeight = 7;
     const int ExitX = 44;                                            // stred cesty, ktora vedie hore na Explore
     static readonly int[] ZombieLanes = { 11, 17, 23 };              // riadky, kde zombie vychadzaju z lesa
-    // Must lie on a pen edge, not on a corner.
+    // Left/bottom cell of a 2-cell gate. Must lie on a pen edge, both cells off the corners.
     static readonly Vector2Int[] PenGates = { new Vector2Int(40, 21), new Vector2Int(21, 26) };
     const int Seed = 12345;
 
@@ -577,10 +577,27 @@ public static partial class PlaceholderMapBuilder
         {
             bool vEdge = x == Pen.xMin || x == Pen.xMax - 1;
             bool hEdge = y == Pen.yMin || y == Pen.yMax - 1;
-            if (vEdge != hEdge && PenGates.Contains(new Vector2Int(x, y))) Spawn(p[hEdge ? "PenGate_H" : "PenGate_V"], pen, x, y);
+            Vector2Int along = hEdge ? Vector2Int.right : Vector2Int.up;
+            var cell = new Vector2Int(x, y);
+            if (vEdge != hEdge && PenGates.Contains(cell))
+            {
+                var gate = Spawn(p[hEdge ? "PenGate_H" : "PenGate_V"], pen, x, y);
+                if (hEdge) gate.transform.position += Vector3.right * 0.5f; // pivot between its two cells
+            }
+            else if (vEdge != hEdge && PenGates.Contains(cell - along)) { } // second cell of a gate
             else if (vEdge && hEdge) Spawn(p[$"PenFence_Corner_{(y == Pen.yMin ? "B" : "T")}{(x == Pen.xMin ? "L" : "R")}"], pen, x, y);
-            else if (hEdge) Spawn(p[FencePost(x - Pen.xMin, Pen.width) ? "PenFence_H" : "PenFence_H_Rail"], pen, x, y);
-            else if (vEdge) Spawn(p[FencePost(y - Pen.yMin, Pen.height) ? "PenFence_V" : "PenFence_V_Rail"], pen, x, y);
+            else if (hEdge)
+            {
+                // The H gate has its own posts, a fence post right next to them would double up.
+                bool post = FencePost(x - Pen.xMin, Pen.width) && !NextToGate(cell, along);
+                Spawn(p[post ? "PenFence_H" : "PenFence_H_Rail"], pen, x, y);
+            }
+            else if (vEdge)
+            {
+                // The V gate hangs between the neighbouring posts.
+                bool post = FencePost(y - Pen.yMin, Pen.height) || NextToGate(cell, along);
+                Spawn(p[post ? "PenFence_V" : "PenFence_V_Rail"], pen, x, y);
+            }
         }
 
         // Obrana na start (GDD: hrac zacina s par plotmi a bodcami) na lavej strane ohrady.
@@ -641,6 +658,9 @@ public static partial class PlaceholderMapBuilder
         if (len % 2 == 0 && i == len / 2) return false; // dva stredy: kolik len na jednom z nich
         return Mathf.Min(i, len - 1 - i) % 2 == 0;
     }
+
+    static bool NextToGate(Vector2Int cell, Vector2Int along) =>
+        PenGates.Contains(cell + along) || PenGates.Contains(cell - along * 2);
 
     static GameObject Spawn(GameObject prefab, Transform parent, int x, int y)
     {

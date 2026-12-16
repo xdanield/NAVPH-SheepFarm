@@ -19,6 +19,8 @@ GameObject:
   - component: {fileID: 7963759333860311602}
   - component: {fileID: 4815162342108153571}
   - component: {fileID: 4815162342108153572}
+  - component: {fileID: 2869627367386531530}
+  - component: {fileID: 6395033936695885476}
   m_Layer: 8
   m_Name: Sheep
   m_TagString: Sheep
@@ -145,6 +147,8 @@ MonoBehaviour:
   maxIdleTime: 3
   collisionStunDuration: 0.5
   fleeRange: 5
+  walkToSpeedMultiplier: 1.6
+  chargeSpeedMultiplier: 3
   minSoundDelay: 5
   maxSoundDelay: 60
 --- !u!82 &3516585707175349773
@@ -300,8 +304,10 @@ MonoBehaviour:
   sortingOrder: -50
   ignoreLightsOnSelf: 1
   contactShadow: 1
+  contactShape: 0
   contactAlpha: 0.3
   contactWidth: 0.6
+  contactHeight: 0.35
   noonContactAlpha: 0.5
   noonContactWidth: 0.8
 --- !u!70 &7963759333860311602
@@ -353,6 +359,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1a2a919d45724a339b70a47149604c09, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SheepBuffs
+  loveColor: {r: 1, g: 0.45, b: 0.6, a: 1}
+  goldColor: {r: 1, g: 0.85, b: 0.35, a: 1}
+  fuseColor: {r: 1, g: 0.55, b: 0.15, a: 1}
+  explosiveTint: {r: 1, g: 0.7, b: 0.65, a: 1}
+  fuseFlashColor: {r: 1, g: 0.35, b: 0.3, a: 1}
+  sturdyScale: {x: 1.1, y: 1.05}
 --- !u!114 &4815162342108153572
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -365,3 +377,47 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9441c7f891484f21b60aeef374cb7b8c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SheepFeeding
+  noticeRadius: 4
+  lookInterval: 0.4
+  eatTime: 1.2
+  giveUpAfter: 6
+  headReach: 0.55
+--- !u!114 &2869627367386531530
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6431272298626610446}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 453c2f5e2c9b5fa43beeea07918fa5fd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ExplosiveSheep
+  sightRange: 7
+  contactRadius: 0.55
+  blastRadius: 2
+  blastDamage: 1000
+  fuseTime: 0.35
+  lookInterval: 0.25
+  woolColor: {r: 0.95, g: 0.95, b: 0.92, a: 1}
+--- !u!114 &6395033936695885476
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6431272298626610446}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 977c0de98f20dea4dbb8753c40846b82, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CoolSheep
+  range: 5
+  fireInterval: 0.7
+  damage: 20
+  bulletSpeed: 12
+  drawTime: 0.3
+  standDownDelay: 1.5
+  lookInterval: 0.2
+  muzzleColor: {r: 1, g: 0.85, b: 0.4, a: 1}

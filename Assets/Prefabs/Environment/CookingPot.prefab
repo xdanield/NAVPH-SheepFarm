@@ -183,6 +183,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 1c3198ee12581fb4189138f67b72dc4f, type: 2}
   - {fileID: 11400000, guid: 2632a37be8811c643b8b739d622a3668, type: 2}
   - {fileID: 11400000, guid: 1abf7236e1bfa984eabce0397d518e97, type: 2}
+  - {fileID: 11400000, guid: b041b3a2b9618d04e881978b18e1ea90, type: 2}
   mush:
     item: {fileID: 11400000, guid: b726ef5cbd9df2e4fac2d10d98bfb849, type: 2}
     count: 1

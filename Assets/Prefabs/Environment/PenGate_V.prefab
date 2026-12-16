@@ -128,17 +128,17 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0.5}
+  m_Offset: {x: 0, y: 1}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.42857146, y: 0}
-    oldSize: {x: 0.4375, y: 1}
+    pivot: {x: 0.375, y: 0}
+    oldSize: {x: 0.5, y: 2}
     newSize: {x: 0.4375, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 1, y: 2}
   m_EdgeRadius: 0
 --- !u!114 &2398368141100490717
 MonoBehaviour:
@@ -157,6 +157,8 @@ MonoBehaviour:
   openSprite: {fileID: 2535230886081648912, guid: fdc384df96d8d57448fd0485c82e5672, type: 3}
   startOpen: 0
   toggleSound: {fileID: 0}
+  opening: {fileID: 2220967728419981772}
+  sheepLayer: Sheep
 --- !u!114 &1491131917820239766
 MonoBehaviour:
   m_ObjectHideFlags: 0

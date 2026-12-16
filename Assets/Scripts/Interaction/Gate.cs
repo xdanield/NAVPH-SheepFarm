@@ -2,7 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Pen gate. E opens/closes it; an open gate has no collision, so the player and sheep can walk through.
+/// Double pen gate. E opens/closes it. The opening collider stays on while open but only for sheep,
+/// so the player and zombies walk through and the sheep stay in the pen.
 /// </summary>
 public class Gate : Interactable
 {
@@ -10,9 +11,12 @@ public class Gate : Interactable
     [SerializeField] private Sprite openSprite;
     [SerializeField] private bool startOpen;
     [SerializeField] private AudioClip toggleSound;
+    [Tooltip("Collider across the opening (not the posts).")]
+    [SerializeField] private BoxCollider2D opening;
+    [SerializeField] private string sheepLayer = "Sheep";
 
+    private const float PushMargin = 0.02f;
     private static readonly List<Collider2D> hits = new List<Collider2D>();
-    private BoxCollider2D solid;
     private bool isOpen;
 
     public bool IsOpen => isOpen;
@@ -21,11 +25,9 @@ public class Gate : Interactable
     protected override void Awake()
     {
         base.Awake();
-        solid = GetComponent<BoxCollider2D>();
+        if (opening == null) opening = GetComponent<BoxCollider2D>();
         SetOpen(startOpen);
     }
-
-    public override string BlockedReason(PlayerInteractor who) => isOpen && Occupied() ? "Something is in the way" : null;
 
     public override void Interact(PlayerInteractor who)
     {
@@ -36,20 +38,31 @@ public class Gate : Interactable
     public void SetOpen(bool open)
     {
         isOpen = open;
-        if (solid != null) solid.enabled = !open;
+        if (opening != null)
+        {
+            opening.excludeLayers = open ? ~LayerMask.GetMask(sheepLayer) : 0;
+            if (!open) PushOutOccupants();
+        }
         var sprite = open ? openSprite : closedSprite;
         if (spriteRenderer != null && sprite != null) spriteRenderer.sprite = sprite;
     }
 
-    // Closing on top of someone would trap them inside the collider.
-    private bool Occupied()
+    // Closing on top of someone would trap them inside the collider, so they are moved out the shorter way.
+    private void PushOutOccupants()
     {
-        if (solid == null) return false;
-        Vector2 center = transform.TransformPoint(solid.offset);
-        Vector2 size = Vector2.Scale(solid.size, transform.lossyScale) * 0.9f;
-        Physics2D.OverlapBox(center, size, 0f, default(ContactFilter2D), hits);
+        Bounds area = opening.bounds;
+        bool acrossY = area.size.x >= area.size.y;
+        Physics2D.OverlapBox(area.center, area.size, 0f, default(ContactFilter2D), hits);
         foreach (var hit in hits)
-            if (hit != solid && !hit.isTrigger) return true;
-        return false;
+        {
+            var body = hit.attachedRigidbody;
+            if (hit.isTrigger || hit.gameObject == gameObject || body == null || body.bodyType == RigidbodyType2D.Static) continue;
+
+            Bounds b = hit.bounds;
+            float before = acrossY ? area.min.y - b.max.y : area.min.x - b.max.x;
+            float after = acrossY ? area.max.y - b.min.y : area.max.x - b.min.x;
+            float shift = -before < after ? before - PushMargin : after + PushMargin;
+            body.position += acrossY ? new Vector2(0f, shift) : new Vector2(shift, 0f);
+        }
     }
 }

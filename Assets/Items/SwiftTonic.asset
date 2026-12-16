@@ -17,6 +17,6 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: 5605eff2846eef147ab336db4070631c, type: 3}
   category: 3
   maxStack: 5
-  useMessage: Swift!
   speedMultiplier: 1.5
   duration: 45
+  useMessage: Swift!

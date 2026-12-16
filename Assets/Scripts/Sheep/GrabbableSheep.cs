@@ -37,6 +37,9 @@ public class GrabbableSheep : MonoBehaviour
     {
         if (IsBitten) return false;
 
+        // An explosive sheep blows up instead of getting bitten.
+        if (TryGetComponent(out ExplosiveSheep bomb) && bomb.Ignite()) return false;
+
         Bite();
         holders.Add(zombie);
         return true;

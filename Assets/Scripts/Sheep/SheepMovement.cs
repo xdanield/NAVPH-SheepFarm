@@ -10,6 +10,8 @@ public class SheepMovement : MonoBehaviour
   [SerializeField] private float fleeRange = 2f;
   [Tooltip("Speed multiplier when trotting to a treat.")]
   [SerializeField] private float walkToSpeedMultiplier = 1.6f;
+  [Tooltip("Speed multiplier when an explosive sheep charges at zombies (zombies walk at about 1.5).")]
+  [SerializeField] private float chargeSpeedMultiplier = 3f;
 
   [SerializeField] private float minSoundDelay = 5f;
   [SerializeField] private float maxSoundDelay = 60f;
@@ -27,14 +29,35 @@ public class SheepMovement : MonoBehaviour
   private bool isFleeing;
   private Vector2? walkTarget;
   private bool standing;
+  private bool charging;
 
   public bool IsFleeing => isFleeing;
+  public bool IsCharging => charging;
 
-  // WalkTo / StandFacing replace wandering until StopWalking (used by SheepFeeding). Fleeing always wins.
+  // WalkTo / StandFacing replace wandering until StopWalking (used by SheepFeeding). Fleeing always wins,
+  // except over a charge (ExplosiveSheep), which also ignores WalkTo / StandFacing / StopWalking until StopCharging.
+
+  /// <summary>Runs fast and fearless at a point (rigidbody position).</summary>
+  public void ChargeAt(Vector2 point)
+  {
+    charging = true;
+    walkTarget = point;
+    standing = false;
+    isIdle = false;
+    collisionStunTimer = 0f;
+  }
+
+  public void StopCharging()
+  {
+    if (!charging) return;
+    charging = false;
+    StopWalking();
+  }
 
   /// <summary>Walks straight to a point (rigidbody position).</summary>
   public void WalkTo(Vector2 point)
   {
+    if (charging) return;
     walkTarget = point;
     standing = false;
     isIdle = false;
@@ -44,6 +67,7 @@ public class SheepMovement : MonoBehaviour
   /// <summary>Stands still, turned toward a point on the x axis (e.g. while eating).</summary>
   public void StandFacing(float worldX)
   {
+    if (charging) return;
     walkTarget = null;
     standing = true;
     float dx = worldX - rb.position.x;
@@ -56,6 +80,7 @@ public class SheepMovement : MonoBehaviour
 
   public void StopWalking()
   {
+    if (charging) return;
     walkTarget = null;
     standing = false;
     collisionStunTimer = 0f;
@@ -90,7 +115,7 @@ public class SheepMovement : MonoBehaviour
 
   void Update()
   {
-    Vector2 fleeDirection = GetFleeDirection();
+    Vector2 fleeDirection = charging ? Vector2.zero : GetFleeDirection();
     isFleeing = fleeDirection != Vector2.zero;
 
     if (isFleeing)
@@ -171,7 +196,7 @@ public class SheepMovement : MonoBehaviour
       // Slow down on the last bit so the sheep doesn't overshoot and jitter around the spot.
       rb.linearVelocity = to.magnitude < 0.05f
         ? Vector2.zero
-        : Vector2.ClampMagnitude(to / Time.fixedDeltaTime, speed * walkToSpeedMultiplier);
+        : Vector2.ClampMagnitude(to / Time.fixedDeltaTime, speed * (charging ? chargeSpeedMultiplier : walkToSpeedMultiplier));
     }
     else if (!isIdle && collisionStunTimer <= 0)
     {

@@ -76,6 +76,9 @@ public class DayNightLighting : MonoBehaviour
     public static float SunShadowStrength { get; private set; }
     /// <summary>0 = slnko nizko, 1 = slnko nad hlavou (kontaktny tien pod nohami je vtedy vyraznejsi).</summary>
     public static float SunOverhead { get; private set; }
+    /// <summary>Same sun progress the shadows use (0 = sunrise, 0.5 = noon, 1 = sunset); SkyCycle places the backdrop sun with it.</summary>
+    public static float SunTime { get; private set; } = 0.5f;
+    public static bool SunRisesLeft { get; private set; } = true;
 
     [Header("Nahlad v editore (mimo Play)")]
     [Range(0f, 1f)] [SerializeField] private float preview = 0f;
@@ -105,6 +108,8 @@ public class DayNightLighting : MonoBehaviour
         ShadowBlurFeet = shadowBlurFeet;
         ShadowBlurHead = shadowBlurHead;
         ShadowHeadAlpha = shadowHeadAlpha;
+        SunTime = t;
+        SunRisesLeft = sunriseDirection.x <= 0f;
 
         float daylight = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.45f, 0.8f, Night));
         Vector2 shadow;

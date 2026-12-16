@@ -87,10 +87,78 @@ public static partial class PlaceholderMapBuilder
 
         root.transform.position = ExploreOrigin;
         SetupExploreLocation(root);
+        SetupResourceZone(root);
         SaveAsMapPrefab(root, ExplorePrefab);
 
         EditorSceneManager.MarkSceneDirty(scene);
         Debug.Log($"Explore {map.width}x{map.height} (seed {map.seed}) hotove na {ExploreOrigin}. Nezabudni ulozit scenu (Ctrl+S).");
+    }
+
+    class RegrowDef
+    {
+        public string Item;
+        public int Rest, Guaranteed, Cap;
+        public float Near, Far;
+    }
+
+    // A node comes back after about Rest - 1 + 1 / chance mornings on average.
+    static readonly RegrowDef[] ExploreRegrow =
+    {
+        new RegrowDef { Item = "wood",      Rest = 2, Near = 0.20f, Far = 0.50f, Guaranteed = 7 },
+        new RegrowDef { Item = "stone",     Rest = 2, Near = 0.20f, Far = 0.50f, Guaranteed = 7 },
+        new RegrowDef { Item = "fiber",     Rest = 1, Near = 0.40f, Far = 0.70f, Guaranteed = 4 },
+        new RegrowDef { Item = "berries",   Rest = 2, Near = 0.30f, Far = 0.60f, Guaranteed = 5 },
+        new RegrowDef { Item = "herbs",     Rest = 1, Near = 0.25f, Far = 0.50f, Guaranteed = 5 },
+        new RegrowDef { Item = "mushroom",  Rest = 1, Near = 0.30f, Far = 0.50f, Guaranteed = 5 },
+        new RegrowDef { Item = "scrap",     Rest = 3, Near = 0.50f, Far = 0.50f, Cap = 2 },
+        new RegrowDef { Item = "gunpowder", Rest = 2, Near = 0.50f, Far = 0.50f, Cap = 1 },
+    };
+
+    [MenuItem("Baa-ricade/Nastavit regeneraciu Explore")]
+    public static void SetupExploreRegrowth()
+    {
+        if (AssetDatabase.LoadAssetAtPath<GameObject>(ExplorePrefab) == null)
+        {
+            EditorUtility.DisplayDialog("Explore", $"{ExplorePrefab} neexistuje. Najprv Baa-ricade > Vygenerovat Explore lokaciu.", "OK");
+            return;
+        }
+        var root = PrefabUtility.LoadPrefabContents(ExplorePrefab);
+        try
+        {
+            SetupResourceZone(root);
+            PrefabUtility.SaveAsPrefabAsset(root, ExplorePrefab);
+        }
+        finally
+        {
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+        Debug.Log($"ResourceZone nastaveny na {ExplorePrefab}. Hodnoty sa doladuju v Inspectore (ResourceZone > Rules).");
+    }
+
+    /// Fills the rules only when the list is empty, so values tweaked in the Inspector survive a rebuild.
+    static void SetupResourceZone(GameObject explore)
+    {
+        var zone = explore.GetComponent<ResourceZone>();
+        if (zone == null) zone = explore.AddComponent<ResourceZone>();
+
+        var so = new SerializedObject(zone);
+        var rules = so.FindProperty("rules");
+        if (rules.arraySize > 0) return;
+
+        var items = InventorySetup.EnsureItems();
+        foreach (var def in ExploreRegrow)
+        {
+            if (!items.TryGetValue(def.Item, out var item)) { Debug.LogWarning($"ResourceZone: item '{def.Item}' not found."); continue; }
+            rules.InsertArrayElementAtIndex(rules.arraySize);
+            var r = rules.GetArrayElementAtIndex(rules.arraySize - 1);
+            r.FindPropertyRelative("item").objectReferenceValue = item;
+            r.FindPropertyRelative("restDays").intValue = def.Rest;
+            r.FindPropertyRelative("chanceNear").floatValue = def.Near;
+            r.FindPropertyRelative("chanceFar").floatValue = def.Far;
+            r.FindPropertyRelative("guaranteedAfterDays").intValue = def.Guaranteed;
+            r.FindPropertyRelative("maxPerMorning").intValue = def.Cap;
+        }
+        so.ApplyModifiedPropertiesWithoutUndo();
     }
 
     /// Farma: Location (hranice kamery, hore aj vyhlad z kopca ako v SetupCamera) a vychod hore na ceste do Explore.

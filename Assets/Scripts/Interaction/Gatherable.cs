@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 /// <summary>
@@ -55,6 +56,9 @@ public class Gatherable : Interactable
 
     public ItemData Item => item;
     public bool IsDepleted { get; private set; }
+    /// <summary>A ResourceZone decides when this regrows; regrowDays is ignored.</summary>
+    public bool RegrowManaged { get; set; }
+    public event Action<Gatherable> Depleted;
 
     public override string ActionName => actionName;
     public override float HoldDuration => gatherTime;
@@ -119,7 +123,7 @@ public class Gatherable : Interactable
         ResetEffects();
 
         // Pocet sa hodi len raz; ked sa nezmesti, zvysok ostane tu a neda sa "prehadzovat".
-        if (pendingAmount <= 0) pendingAmount = Random.Range(amount.x, amount.y + 1);
+        if (pendingAmount <= 0) pendingAmount = UnityEngine.Random.Range(amount.x, amount.y + 1);
 
         int left = who.Inventory.Add(item, pendingAmount);
         int given = pendingAmount - left;
@@ -145,7 +149,7 @@ public class Gatherable : Interactable
 
     private void TryBonus(PlayerInteractor who, Vector3 popupAt)
     {
-        if (bonusItem == null || Random.value >= bonusChance) return;
+        if (bonusItem == null || UnityEngine.Random.value >= bonusChance) return;
         if (who.Inventory.Add(bonusItem, 1) == 0)
             who.ShowPopup(popupAt, $"+1 {bonusItem.DisplayName}!", bonusItem.Icon, PixelUI.AccentColor);
         else
@@ -174,19 +178,21 @@ public class Gatherable : Interactable
 
         if (!hasDepletedSprite || !blockWhenDepleted)
             foreach (var col in colliders) col.enabled = false;
+
+        Depleted?.Invoke(this);
     }
 
     private void OnPhaseChanged(DayPhase phase)
     {
-        if (phase != DayPhase.Day || !IsDepleted || regrowDays <= 0) return;
+        if (RegrowManaged || phase != DayPhase.Day || !IsDepleted || regrowDays <= 0) return;
         daysUntilRegrow--;
         if (daysUntilRegrow <= 0) TryRegrow();
     }
 
-    private void TryRegrow()
+    /// <summary>False if it is not depleted or something is standing in the way (it would get stuck inside).</summary>
+    public bool TryRegrow()
     {
-        // Ak na mieste niekto stoji (hrac, ovca, zombie), skusime to zajtra, inak by sa zasekol v strome.
-        if (IsOccupied()) return;
+        if (!IsDepleted || IsOccupied()) return false;
 
         IsDepleted = false;
         harvestsLeft = harvests;
@@ -197,6 +203,7 @@ public class Gatherable : Interactable
             spriteRenderer.enabled = true;
         }
         for (int i = 0; i < colliders.Length; i++) colliders[i].enabled = colliderEnabled[i];
+        return true;
     }
 
     private bool IsOccupied()

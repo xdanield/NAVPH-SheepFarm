@@ -46,7 +46,7 @@ public class SheepFeeding : MonoBehaviour
     }
 
     // A bitten sheep has its movement switched off (GrabbableSheep), so this covers being bitten and carried too.
-    private bool CanFeed => movement.enabled && !movement.IsFleeing;
+    private bool CanFeed => movement.enabled && !movement.IsFleeing && !movement.IsCharging;
 
     void Update()
     {
@@ -69,7 +69,7 @@ public class SheepFeeding : MonoBehaviour
         float bestDistance = noticeRadius * noticeRadius;
         foreach (var t in SheepTreat.All)
         {
-            if (!t.IsFree || buffs.Has(t.Food.Buff)) continue;
+            if (!t.IsFree || !buffs.Accepts(t.Food.Buff)) continue;
             float d = (t.Position - Feet).sqrMagnitude;
             if (d < bestDistance)
             {

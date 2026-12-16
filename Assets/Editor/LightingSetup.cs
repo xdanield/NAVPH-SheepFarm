@@ -120,16 +120,16 @@ public static class LightingSetup
         return go;
     }
 
-    // Prefaby, ktore dostanu SpriteShadow (postavy, stromy, kamene a kriky ho uz maju).
-    // noonRing = kruzok pod objektom len na poludnie, ked vrhany tien zmizne (cez den by bol druhy tien navyse).
-    // Dom, ploty a bodaky namiesto kruzku dostanu makky pas pri spodku (Strip) - nizky plot by inak tien
-    // skoro nemal, vrhany tien sa schova za plot.
-    static bool UsesStrip(string name) => name == "House" || name == "Spikes" || name == "Fence" || name.StartsWith("PenFence") || name.StartsWith("PenGate");
+    // Prefabs that get a SpriteShadow (characters, trees, rocks and bushes already have one).
+    // noonRing: ring under the object only at noon, otherwise it would read as a second shadow.
+    // House and fences get a soft strip instead, a low fence would hide its cast shadow behind itself.
+    // Spikes are a flat floor tile and cast nothing.
+    static bool UsesStrip(string name) => name == "House" || name == "Fence" || name.StartsWith("PenFence") || name.StartsWith("PenGate");
 
     static readonly (string name, bool noonRing, int maxShadows)[] ShadowPrefabs =
     {
         ("House", false, 2), ("Chest", true, 2), ("CraftingTable", true, 2), ("CookingPot", true, 2),
-        ("ScrapPile", true, 2), ("PowderCrate", true, 2), ("HerbPatch", true, 1), ("Mushroom", true, 1), ("GrassTuft", false, 1), ("Spikes", false, 1), ("Fence", false, 2),
+        ("ScrapPile", true, 2), ("PowderCrate", true, 2), ("HerbPatch", true, 1), ("Mushroom", true, 1), ("GrassTuft", false, 1), ("Fence", false, 2),
         ("PenFence_H", false, 2), ("PenFence_V", false, 2), ("PenFence_H_Rail", false, 2), ("PenFence_V_Rail", false, 2),
         ("PenFence_Corner_BL", false, 2), ("PenFence_Corner_BR", false, 2), ("PenFence_Corner_TL", false, 2), ("PenFence_Corner_TR", false, 2),
         ("PenGate_H", false, 2), ("PenGate_V", false, 2),

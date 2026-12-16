@@ -242,6 +242,8 @@ MonoBehaviour:
     count: 3
   - item: {fileID: 11400000, guid: 83fdc3559e3f8174ca574cb22156fe18, type: 2}
     count: 3
+  - item: {fileID: 11400000, guid: e7528dc21c2269a409c13ce7c1926f66, type: 2}
+    count: 3
 --- !u!114 &4732399045582120879
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -320,33 +322,6 @@ MonoBehaviour:
   contactHeight: 0.35
   noonContactAlpha: 0.5
   noonContactWidth: 0.8
---- !u!114 &2225327272400087436
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7841681221009350379}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 17f764791dadbca4685bd2e0690b25c5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerBuffs
-  warnTime: 5
-  animationSpeedUp: 0.6
---- !u!114 &3167491722045842351
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7841681221009350379}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0e1a380e9c1539b4d9e607bc9f85294a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerItemUser
-  useSound: {fileID: 0}
 --- !u!70 &-3461679352905088014
 CapsuleCollider2D:
   m_ObjectHideFlags: 0
@@ -384,3 +359,30 @@ CapsuleCollider2D:
   m_Offset: {x: 0, y: 0.09}
   m_Size: {x: 0.65, y: 0.19}
   m_Direction: 1
+--- !u!114 &2225327272400087436
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7841681221009350379}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17f764791dadbca4685bd2e0690b25c5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerBuffs
+  warnTime: 5
+  animationSpeedUp: 0.6
+--- !u!114 &3167491722045842351
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7841681221009350379}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e1a380e9c1539b4d9e607bc9f85294a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerItemUser
+  useSound: {fileID: 0}

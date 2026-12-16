@@ -36,6 +36,14 @@ public class BittenSheepTracker : MonoBehaviour
   public void RegisterBittenSheep()
   {
     ZombieSheepCount++;
+    RegisterLostSheep();
+  }
+
+  // Blown-up sheep are gone for good: no zombie sheep comes back from them.
+  public void RegisterExplodedSheep() => RegisterLostSheep();
+
+  private void RegisterLostSheep()
+  {
     LostThisNight++;
     breeder.UpdateSheepList();
     if (breeder.sheep.Count == 0)

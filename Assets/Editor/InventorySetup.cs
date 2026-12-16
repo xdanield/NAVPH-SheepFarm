@@ -50,6 +50,8 @@ public static class InventorySetup
                       Type = typeof(SheepFoodItem), Category = ItemCategory.SheepFood, Extra = so => SetBuff(so, SheepBuff.Sturdy) },
         new ItemDef { File = "explosive_treat", Name = "Explosive Treat", Description = "The sheep charges at zombies and explodes.", MaxStack = 5, Paint = Icon.ExplosiveTreat,
                       Type = typeof(SheepFoodItem), Category = ItemCategory.SheepFood, Extra = so => SetBuff(so, SheepBuff.Explosive) },
+        new ItemDef { File = "trigger_treat", Name = "Trigger Treat", Description = "For one night the sheep puts on shades, stands up and shoots zombies.", MaxStack = 5, Paint = Icon.TriggerTreat,
+                      Type = typeof(SheepFoodItem), Category = ItemCategory.SheepFood, Extra = so => SetBuff(so, SheepBuff.Cool) },
         new ItemDef { File = "mush", Name = "Mush", Description = "Well, that did not work.", MaxStack = 5, Paint = Icon.Mush,
                       Type = typeof(SheepFoodItem), Category = ItemCategory.SheepFood, Extra = so => SetBuff(so, SheepBuff.None) },
         new ItemDef { File = "swift_tonic", Name = "Swift Tonic", Description = "You run faster for a while.", MaxStack = 5, Paint = Icon.SwiftTonic,
@@ -371,6 +373,21 @@ public static class InventorySetup
             i.Rect(8, 2, 9, 4, "c9a86a");
             i.Set(10, 1, "f2c14e");
             i.Set(9, 0, "ff6b5a");
+        }
+
+        public static void TriggerTreat(Icon i)
+        {
+            i.Disc(8f, 8.5f, 6.5f, "8a5a32");
+            i.Disc(8f, 8.5f, 5.5f, "c9935a");
+            i.Disc(6.5f, 6.5f, 1.5f, "dcae74");
+            i.Rect(2, 6, 13, 6, "111018");
+            i.Rect(3, 7, 6, 9, "111018");
+            i.Rect(9, 7, 12, 9, "111018");
+            i.Set(4, 7, "ffffff");
+            i.Set(10, 7, "ffffff");
+            i.Rect(6, 12, 10, 12, "5e3b20");
+            i.Set(5, 11, "5e3b20");
+            i.Set(11, 11, "5e3b20");
         }
 
         public static void Scrap(Icon i)
