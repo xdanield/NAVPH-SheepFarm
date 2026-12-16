@@ -181,5 +181,7 @@ MonoBehaviour:
   recipes:
   - {fileID: 11400000, guid: b32ccefaec1e5ed43b547dfb3e074d5a, type: 2}
   - {fileID: 11400000, guid: 07aad755084494944aa3f339309e14ce, type: 2}
+  - {fileID: 11400000, guid: 6c5c21efa13e46f0a5e3afb3d333af5f, type: 2}
+  - {fileID: 11400000, guid: b8ab285368ba4360ba956522c35ac4e8, type: 2}
   chestRange: 8
   craftSound: {fileID: 8300000, guid: 670f8ab82f5e6924d909f467b9cec59a, type: 3}

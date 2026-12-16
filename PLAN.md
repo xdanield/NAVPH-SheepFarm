@@ -51,7 +51,7 @@ Hrateľné jadro hry. Stačí placeholder grafika. Poradie je zhruba také, v ak
 
 ## P3 – Ak bude čas
 
-- [ ] **P3-01 Padajúci kmeň** – 3 drevo + 1 vlákno, 50 dmg v rade
+- [x] **P3-01 Padajúci kmeň** – 3 drevo + 1 vlákno, 50 dmg v rade
 - [ ] **P3-02 Pasca na zombie** – 2 šrot, drží zombie 4 s
 - [ ] **P3-03 Výbušná pochúťka** – ovca vybuchne pri zombie
 - [ ] **P3-04 Vylepšenie ohrady** – elektrický šok, nájdené v lese

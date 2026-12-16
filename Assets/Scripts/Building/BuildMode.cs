@@ -109,7 +109,7 @@ public class BuildMode : MonoBehaviour
         GameObject obj = Instantiate(defense.BuildPrefab, position, Quaternion.identity, layout.transform);
 
         Vector3Int cell = layout.Grid.WorldToCell(position + new Vector3(0f, 0.1f, 0f));
-        placed[cell] = obj;
+        MarkCells(cell, defense.Size, obj);
         return obj;
     }
 
@@ -119,7 +119,24 @@ public class BuildMode : MonoBehaviour
         {
             Vector3 insideCell = defense.transform.position + new Vector3(0f, 0.1f, 0f);
             Vector3Int cell = layout.Grid.WorldToCell(insideCell);
-            placed[cell] = defense.gameObject;
+
+            Vector2Int size = Vector2Int.one;
+            if (defense.Item != null)
+            {
+                size = defense.Item.Size;
+            }
+            MarkCells(cell, size, defense.gameObject);
+        }
+    }
+
+    private void MarkCells(Vector3Int cell, Vector2Int size, GameObject defense)
+    {
+        for (int x = 0; x < size.x; x++)
+        {
+            for (int y = 0; y < size.y; y++)
+            {
+                placed[cell + new Vector3Int(x, y, 0)] = defense;
+            }
         }
     }
 
@@ -238,14 +255,7 @@ public class BuildMode : MonoBehaviour
     {
         Vector3 position = GetPlacePosition(cell, defense.Size);
         GameObject placedDefense = Instantiate(defense.BuildPrefab, position, Quaternion.identity, layout.transform);
-
-        for (int x = 0; x < defense.Size.x; x++)
-        {
-            for (int y = 0; y < defense.Size.y; y++)
-            {
-                placed[cell + new Vector3Int(x, y, 0)] = placedDefense;
-            }
-        }
+        MarkCells(cell, defense.Size, placedDefense);
     }
 
     private Vector3Int GetMouseCell()
