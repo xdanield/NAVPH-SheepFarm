@@ -56,6 +56,12 @@ public class Health : MonoBehaviour
         Healed?.Invoke(CurrentHealth);
     }
 
+    public void Revive()
+    {
+        CurrentHealth = maxHealth;
+        Healed?.Invoke(CurrentHealth);
+    }
+
     public void SetMaxHealth(int newMax)
     {
         maxHealth = newMax;

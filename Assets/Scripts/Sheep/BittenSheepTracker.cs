@@ -67,6 +67,7 @@ public class BittenSheepTracker : MonoBehaviour
       position.x -= Random.Range(0f, 2f);
       Instantiate(zombieSheepPrefab, position, Quaternion.identity);
     }
+    ZombieSheepCount = 0;
   }
 
   void OnGUI()

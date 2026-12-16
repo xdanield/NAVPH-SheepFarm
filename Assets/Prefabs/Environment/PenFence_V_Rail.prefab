@@ -176,9 +176,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 5525024949517742998}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 569c0523ae27c584a8be8048e5a78a71, type: 3}
+  m_Script: {fileID: 11500000, guid: f93cef36f23e4563aa972a18d9f4883b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DestroyOnDeath
+  m_EditorClassIdentifier: Assembly-CSharp::BreakOnDeath
+  brokenColor: {r: 1, g: 1, b: 1, a: 0.35}
 --- !u!114 &6100000000000000002
 MonoBehaviour:
   m_ObjectHideFlags: 0
