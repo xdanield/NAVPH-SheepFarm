@@ -63,6 +63,11 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
+    void OnDisable()
+    {
+        if (walkingAudioSource != null) walkingAudioSource.Stop();
+    }
+
     void FixedUpdate()
     {
         float multiplier = buffs != null ? buffs.SpeedMultiplier : 1f;

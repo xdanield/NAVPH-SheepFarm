@@ -81,12 +81,72 @@ public class LocationExit : MonoBehaviour
         Traveling = false;
     }
 
-    public void TravelToFarm()
+    /// <summary>The player falls asleep on the spot and wakes up in front of the house.</summary>
+    public Coroutine PassOut(GameObject player) => StartCoroutine(PassOutRoutine(player));
+
+    private IEnumerator PassOutRoutine(GameObject player)
     {
         var farm = Location.Find("Farm");
-        var arriveAt = farm.transform.Find("Points/ArrivalFromExplore");
-        var player = GameObject.FindWithTag("Player");
-        if (player != null) StartCoroutine(Travel(player, farm, arriveAt));
+        var wakeAt = farm.transform.Find("Points/PlayerStart");
+        if (wakeAt == null) wakeAt = farm.transform.Find("Points/ArrivalFromExplore");
+
+        Traveling = true;
+        var rb = player.GetComponent<Rigidbody2D>();
+        var animator = player.GetComponent<Animator>();
+        var interactor = player.GetComponent<PlayerInteractor>();
+        var controls = new Behaviour[]
+        {
+            player.GetComponent<PlayerMovement>(), interactor,
+            player.GetComponent<PlayerAttack>(), player.GetComponent<PlayerItemUser>()
+        };
+        foreach (var c in controls) if (c != null) c.enabled = false;
+        rb.linearVelocity = Vector2.zero;
+        rb.simulated = false; // the collider turns with the sprite and would push her out of trees
+        animator.SetBool("IsMoving", false);
+
+        float side = player.GetComponent<SpriteRenderer>().flipX ? 90f : -90f;
+        var fader = ScreenFader.Instance;
+
+        for (float t = 0f; t < 0.9f; t += Time.deltaTime)
+        {
+            player.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * 7f) * 5f);
+            yield return null;
+        }
+        yield return Tilt(player.transform, 0f, side, 0.5f);
+
+        var snore = new Color(0.75f, 0.85f, 1f);
+        Vector3 head = player.transform.position + new Vector3(side < 0f ? 1.4f : -1.4f, 0.3f);
+        for (int i = 1; i <= 3; i++)
+        {
+            if (i == 2) StartCoroutine(fader.Fade(1f, 1.4f));
+            interactor.ShowPopup(head, "Z" + new string('z', i - 1), null, snore, 1.6f);
+            yield return new WaitForSeconds(0.6f);
+        }
+        yield return new WaitForSeconds(1f);
+
+        Vector3 pos = wakeAt.position;
+        pos.z = player.transform.position.z;
+        player.transform.position = pos;
+        farm.Enter();
+        yield return null;
+        yield return fader.Fade(0f, 1.2f);
+        yield return Tilt(player.transform, side, 0f, 0.6f);
+
+        player.transform.rotation = Quaternion.identity;
+        rb.simulated = true;
+        rb.position = pos;
+        foreach (var c in controls) if (c != null) c.enabled = true;
+        Traveling = false;
+    }
+
+    private static IEnumerator Tilt(Transform who, float from, float to, float duration)
+    {
+        for (float t = 0f; t < duration; t += Time.deltaTime)
+        {
+            who.rotation = Quaternion.Euler(0f, 0f, Mathf.SmoothStep(from, to, t / duration));
+            yield return null;
+        }
+        who.rotation = Quaternion.Euler(0f, 0f, to);
     }
 
     void OnDrawGizmos()

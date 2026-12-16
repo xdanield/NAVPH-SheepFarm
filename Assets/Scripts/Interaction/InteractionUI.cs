@@ -18,6 +18,7 @@ public class InteractionUI : MonoBehaviour
     [SerializeField] private float popupRise = 16f;
 
     private PlayerInteractor interactor;
+    private SpriteRenderer playerSprite;
     private Camera cam;
     private CanvasScaler scaler;
     private RectTransform root;
@@ -36,11 +37,13 @@ public class InteractionUI : MonoBehaviour
         public Vector3 world;
         public float age;
         public float stackOffset;
+        public float duration;
     }
 
     void Start()
     {
         interactor = GetComponent<PlayerInteractor>();
+        playerSprite = GetComponent<SpriteRenderer>();
         var canvas = PixelUI.CreateCanvas("Interaction UI", 90, out scaler);
         root = (RectTransform)canvas.transform;
         BuildPrompt();
@@ -68,7 +71,7 @@ public class InteractionUI : MonoBehaviour
         prompt.anchorMin = prompt.anchorMax = Vector2.zero;
         prompt.pivot = new Vector2(0.5f, 0f);
 
-        promptText = PixelUI.NewText("Text", prompt, 8, TextAnchor.MiddleCenter);
+        promptText = PixelUI.NewMenuText("Text", prompt, PixelUI.SmallText, TextAnchor.MiddleCenter, Color.white);
         PixelUI.Stretch(promptText.rectTransform, 2);
 
         bar = PixelUI.NewImage("Progress", prompt, PixelUI.BorderColor).rectTransform;
@@ -106,13 +109,22 @@ public class InteractionUI : MonoBehaviour
         }
         promptText.text = text;
 
-        var size = new Vector2(Mathf.Ceil(promptText.preferredWidth) + 8, Mathf.Ceil(promptText.preferredHeight) + 4);
+        var size = new Vector2(Mathf.Ceil(promptText.preferredWidth) + 10, Mathf.Ceil(promptText.preferredHeight) + 6);
         prompt.sizeDelta = size;
-        prompt.anchoredPosition = ClampToScreen(WorldToCanvas(target.PromptPosition), size);
+        prompt.anchoredPosition = ClampToScreen(AbovePlayer(WorldToCanvas(target.PromptPosition), size), size);
 
         float progress = interactor.HoldProgress;
         bar.gameObject.SetActive(progress > 0f);
         barFill.anchorMax = new Vector2(progress, 1f);
+    }
+
+    // Moves the prompt over the player's head when it would cover the player.
+    private Vector2 AbovePlayer(Vector2 pos, Vector2 size)
+    {
+        Vector2 min = WorldToCanvas(playerSprite.bounds.min), max = WorldToCanvas(playerSprite.bounds.max);
+        bool covers = pos.x - size.x / 2f < max.x && pos.x + size.x / 2f > min.x && pos.y < max.y && pos.y + size.y > min.y;
+        if (covers) pos.y = max.y + 3f;
+        return pos;
     }
 
     private string GetActionText(Interactable action)
@@ -138,7 +150,8 @@ public class InteractionUI : MonoBehaviour
 
     // ------------------------------------------------------------ vyskakujuce texty
 
-    public void ShowPopup(Vector3 worldPosition, string text, Sprite icon, Color color)
+    /// <summary>duration 0 = the default popupDuration.</summary>
+    public void ShowPopup(Vector3 worldPosition, string text, Sprite icon, Color color, float duration = 0f)
     {
         if (root == null) return;
 
@@ -172,7 +185,8 @@ public class InteractionUI : MonoBehaviour
         int alive = 0;
         foreach (var p in popups) if (p.age < 0.4f) alive++;
 
-        popups.Add(new Popup { rect = rect, group = group, world = worldPosition, stackOffset = alive * 11f });
+        popups.Add(new Popup { rect = rect, group = group, world = worldPosition, stackOffset = alive * 11f,
+                               duration = duration > 0f ? duration : popupDuration });
     }
 
     private void UpdatePopups()
@@ -181,7 +195,7 @@ public class InteractionUI : MonoBehaviour
         {
             var p = popups[i];
             p.age += Time.deltaTime;
-            float t = p.age / popupDuration;
+            float t = p.age / p.duration;
             if (t >= 1f)
             {
                 Destroy(p.rect.gameObject);

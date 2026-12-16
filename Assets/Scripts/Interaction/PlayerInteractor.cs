@@ -234,8 +234,8 @@ public class PlayerInteractor : MonoBehaviour
         if (clip != null && audioSource != null) audioSource.PlayOneShot(clip, volume);
     }
 
-    public void ShowPopup(Vector3 worldPosition, string text, Sprite icon, Color color)
+    public void ShowPopup(Vector3 worldPosition, string text, Sprite icon, Color color, float duration = 0f)
     {
-        if (ui != null) ui.ShowPopup(worldPosition, text, icon, color);
+        if (ui != null) ui.ShowPopup(worldPosition, text, icon, color, duration);
     }
 }

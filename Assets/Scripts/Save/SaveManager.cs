@@ -64,6 +64,7 @@ public class SaveManager : MonoBehaviour
 
       Health health = defense.GetComponent<Health>();
       saved.health = health != null ? health.CurrentHealth : -1;
+      saved.sprung = defense.TryGetComponent(out ZombieTrap trap) && trap.IsSprung;
 
       data.defenses.Add(saved);
     }
@@ -130,6 +131,7 @@ public class SaveManager : MonoBehaviour
       GameObject obj = buildMode.RestoreDefense(item, saved.position);
       Health health = obj.GetComponent<Health>();
       if (health != null && saved.health > 0) health.SetCurrent(saved.health);
+      if (saved.sprung && obj.TryGetComponent(out ZombieTrap trap)) trap.SetSprung(true);
     }
 
     if (data.fences.Count > 0)

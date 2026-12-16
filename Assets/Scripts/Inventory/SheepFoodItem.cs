@@ -23,7 +23,7 @@ public class SheepFoodItem : UsableItem
 
     public override string UsageHint => buff == SheepBuff.None
         ? "Useless. Throw it in the trash"
-        : "Right-click to throw it to a sheep";
+        : "Right-click: throw to a sheep";
 
     public override bool TryUse(GameObject user, Vector2 aimPoint, out string reason)
     {

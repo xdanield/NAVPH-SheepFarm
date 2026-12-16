@@ -35,7 +35,7 @@ public abstract class SidePanel
 
     protected void BuildStatus(RectTransform parent, Vector2 position, float width)
     {
-        status = PixelUI.NewText("Status", parent, 7, TextAnchor.MiddleLeft);
+        status = PixelUI.NewMenuText("Status", parent, PixelUI.SmallText, TextAnchor.MiddleCenter, PixelUI.CreamColor);
         PixelUI.SetBottomLeft(status.rectTransform, position, new Vector2(width, 10));
         status.text = "";
     }

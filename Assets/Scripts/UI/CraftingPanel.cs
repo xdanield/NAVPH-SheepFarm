@@ -5,14 +5,16 @@ using UnityEngine.UI;
 public class CraftingPanel : SidePanel
 {
     private const float Width = 176;
-    private const float RowHeight = 26;
+    private const float RowHeight = 34;
     private const int ShiftAmount = 5;
+    private static readonly Color MissingColor = new Color32(0xa8, 0x1c, 0x1c, 0xff);
 
     private class Row
     {
         public Recipe recipe;
         public RectTransform rect;
         public Image background;
+        public Image icon;
         public Text name;
         public Text[] counts;
     }
@@ -35,8 +37,8 @@ public class CraftingPanel : SidePanel
             if (r != null && r.IsValid) recipes.Add(r);
 
         float listHeight = Mathf.Max(1, recipes.Count) * RowHeight;
-        const float footer = 22;
-        Root = UI.NewPanel("Crafting Panel", station.Title, Width, listHeight + footer, canvasRoot);
+        const float footer = 12;
+        Root = UI.NewPanel("Crafting Panel", station.Title, Width, listHeight + footer, canvasRoot, 0);
         int p = UI.Padding;
 
         for (int i = 0; i < recipes.Count; i++)
@@ -46,44 +48,40 @@ public class CraftingPanel : SidePanel
         }
         if (recipes.Count == 0)
         {
-            var empty = PixelUI.NewText("Empty", Root, 8, TextAnchor.MiddleCenter);
+            var empty = PixelUI.NewMenuText("Empty", Root, PixelUI.SmallText, TextAnchor.MiddleCenter, PixelUI.CreamColor);
             PixelUI.SetBottomLeft(empty.rectTransform, new Vector2(p, p + footer), new Vector2(Width, RowHeight));
             empty.text = "No recipes";
-            empty.color = InventoryUI.MutedTextColor;
         }
 
-        var hint = PixelUI.NewText("Hint", Root, 7, TextAnchor.MiddleLeft);
-        PixelUI.SetBottomLeft(hint.rectTransform, new Vector2(p, p + 11), new Vector2(Width, 10));
-        hint.text = $"Click: craft 1   Shift+click: craft {ShiftAmount}";
-        hint.color = InventoryUI.MutedTextColor;
-        BuildStatus(Root, new Vector2(p, p), Width);
+        BuildStatus(Root, new Vector2(p, p - 2), Width);
     }
 
     private Row BuildRow(Recipe recipe, Vector2 position)
     {
         var row = new Row { recipe = recipe };
-        row.background = PixelUI.NewImage(recipe.name, Root, UI.SlotColor);
+        row.background = PixelUI.NewSkin(recipe.name, Root, "slot");
         row.rect = row.background.rectTransform;
         PixelUI.SetBottomLeft(row.rect, position, new Vector2(Width, RowHeight - 2));
 
         var result = recipe.Result;
-        var icon = UI.CreateIcon(row.rect, new Vector2(3, 3), 18);
-        icon.sprite = result.item.Icon;
+        row.icon = UI.CreateIcon(row.rect, new Vector2(8, 8), 16);
+        row.icon.sprite = result.item.Icon;
 
-        row.name = PixelUI.NewText("Name", row.rect, 8, TextAnchor.MiddleLeft);
-        PixelUI.SetBottomLeft(row.name.rectTransform, new Vector2(25, 12), new Vector2(Width - 28, 11));
+        row.name = PixelUI.NewMenuText("Name", row.rect, PixelUI.SmallText, TextAnchor.MiddleLeft, PixelUI.InkColor);
+        row.name.fontStyle = FontStyle.Bold;
+        PixelUI.SetBottomLeft(row.name.rectTransform, new Vector2(34, 20), new Vector2(Width - 36, 9));
         row.name.text = result.count > 1 ? $"{result.item.DisplayName} x{result.count}" : result.item.DisplayName;
 
         row.counts = new Text[recipe.Ingredients.Count];
-        float x = 25;
+        float x = 32;
         for (int i = 0; i < recipe.Ingredients.Count; i++)
         {
-            var ingredientIcon = UI.CreateIcon(row.rect, new Vector2(x, 1), 10);
+            var ingredientIcon = UI.CreateIcon(row.rect, new Vector2(x, 2), 16);
             ingredientIcon.sprite = recipe.Ingredients[i].item.Icon;
-            var count = PixelUI.NewText("Count", row.rect, 7, TextAnchor.MiddleLeft);
-            PixelUI.SetBottomLeft(count.rectTransform, new Vector2(x + 11, 1), new Vector2(30, 10));
+            var count = PixelUI.NewMenuText("Count", row.rect, PixelUI.SmallText, TextAnchor.MiddleLeft, PixelUI.InkColor);
+            PixelUI.SetBottomLeft(count.rectTransform, new Vector2(x + 18, 5), new Vector2(26, 10));
             row.counts[i] = count;
-            x += 44;
+            x += 46;
         }
         return row;
     }
@@ -100,15 +98,16 @@ public class CraftingPanel : SidePanel
             bool over = InventoryUI.IsOver(row.rect, screenPointer);
             if (over) hoveredRow = row;
 
-            row.background.color = over && !UI.IsHolding ? UI.SlotHoverColor : UI.SlotColor;
-            row.name.color = canCraft ? Color.white : InventoryUI.MutedTextColor;
+            row.background.sprite = PixelUI.Skin(over && !UI.IsHolding ? "slot_hover" : "slot");
+            row.icon.color = new Color(1f, 1f, 1f, canCraft ? 1f : 0.5f);
+            row.name.color = canCraft ? PixelUI.InkColor : InventoryUI.MutedTextColor;
 
             for (int i = 0; i < row.counts.Length; i++)
             {
                 var need = row.recipe.Ingredients[i];
                 int have = sources.CountOf(need.item);
                 row.counts[i].text = $"{have}/{need.count}";
-                row.counts[i].color = have >= need.count ? Color.white : PixelUI.WarningColor;
+                row.counts[i].color = have >= need.count ? PixelUI.InkColor : MissingColor;
             }
         }
     }
@@ -131,12 +130,6 @@ public class CraftingPanel : SidePanel
         }
     }
 
-    public override string TooltipAt(Vector2 screenPointer)
-    {
-        if (hoveredRow == null) return null;
-        string tip = InventoryUI.ItemTooltip(hoveredRow.recipe.Result.item);
-        var sources = station.SourcesFor(player.Inventory);
-        if (sources.HasChests) tip += "\n<size=7><color=#b8b0c8>Uses materials from your bag and the chest.</color></size>";
-        return tip;
-    }
+    public override string TooltipAt(Vector2 screenPointer) =>
+        hoveredRow == null ? null : InventoryUI.ItemTooltip(hoveredRow.recipe.Result.item, false);
 }

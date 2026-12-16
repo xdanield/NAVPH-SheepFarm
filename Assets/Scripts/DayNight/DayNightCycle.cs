@@ -16,7 +16,12 @@ public class DayNightCycle : MonoBehaviour
     [Tooltip("Len na testovanie: ked drzis T, cas bezi takto rychlejsie.")]
     [SerializeField] private float debugSpeed = 10f;
 
+    [Tooltip("Seconds before nightfall when GettingLate fires.")]
+    [SerializeField, Min(0f)] private float lateWarningTime = 20f;
+    private bool lateWarned;
+
     public event Action<DayPhase> PhaseChanged;
+    public event Action GettingLate;
 
     void Start()
     {
@@ -32,6 +37,11 @@ public class DayNightCycle : MonoBehaviour
         if (Keyboard.current != null && Keyboard.current.tKey.isPressed) speed = debugSpeed;
 #endif
         TimeLeft -= Time.deltaTime * speed;
+        if (!lateWarned && TimeLeft <= lateWarningTime)
+        {
+            lateWarned = true;
+            GettingLate?.Invoke();
+        }
         if (TimeLeft > 0f) return;
 
         StartNight();
@@ -50,12 +60,14 @@ public class DayNightCycle : MonoBehaviour
         DayNumber = day;
         Phase = DayPhase.Day;
         TimeLeft = dayLength;
+        lateWarned = false;
     }
 
     private void StartDay()
     {
         Phase = DayPhase.Day;
         TimeLeft = dayLength;
+        lateWarned = false;
         PhaseChanged?.Invoke(Phase);
     }
 
@@ -68,6 +80,7 @@ public class DayNightCycle : MonoBehaviour
 
     public void Sleep()
     {
-        TimeLeft = 5f;  
+        TimeLeft = 5f;
+        lateWarned = true; // the player chose to skip the day
     }
 }

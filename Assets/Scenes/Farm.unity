@@ -4908,7 +4908,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c8db715dd1084394888eda00bbc6074a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DayNightCycle
-  dayLength: 60
+  dayLength: 120
   debugSpeed: 10
 --- !u!4 &1479441209
 Transform:
@@ -5077,6 +5077,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 1b1e8c3943f020a4387d162396f6c712, type: 2}
   - {fileID: 11400000, guid: 4b1b7f8d11817cc42b70b118c07c759c, type: 2}
   - {fileID: 11400000, guid: e7528dc21c2269a409c13ce7c1926f66, type: 2}
+  - {fileID: 11400000, guid: 02c0a1f415f3fb64296084fb39e14d34, type: 2}
 --- !u!114 &1479441219
 MonoBehaviour:
   m_ObjectHideFlags: 0

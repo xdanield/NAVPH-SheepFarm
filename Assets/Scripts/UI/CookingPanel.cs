@@ -5,7 +5,7 @@ using UnityEngine.UI;
 public class CookingPanel : SidePanel
 {
     private const float Width = 176;
-    private const float RecipeRowHeight = 16;
+    private const float RecipeRowHeight = 22;
 
     private class RecipeRow
     {
@@ -36,14 +36,14 @@ public class CookingPanel : SidePanel
             if (r != null && r.IsValid && r.Ingredients.Count == 2) recipes.Add(r);
 
         int s = UI.SlotSize;
-        float cookArea = s + 4 + 12;
+        float cookArea = s + 6 + 14;
         float listHeight = 12 + recipes.Count * RecipeRowHeight;
         const float footer = 12;
-        Root = UI.NewPanel("Cooking Panel", station.Title, Width, cookArea + 6 + listHeight + footer, canvasRoot);
+        Root = UI.NewPanel("Cooking Panel", station.Title, Width, cookArea + 6 + listHeight + footer, canvasRoot, 3);
         int p = UI.Padding;
 
         float top = p + footer + listHeight + 6;
-        float slotsY = top + 16;
+        float slotsY = top + 20;
         float rowWidth = 3 * s + 2 * 14;
         float x = p + (Width - rowWidth) / 2f;
         Slots.Add(UI.CreateSlot(Root, station.Input, 0, new Vector2(x, slotsY)));
@@ -52,49 +52,48 @@ public class CookingPanel : SidePanel
         Label("=", new Vector2(x + 2 * s + 14, slotsY), 14, s);
         Slots.Add(UI.CreateSlot(Root, station.Output, 0, new Vector2(x + 2 * s + 28, slotsY)));
 
-        cookButton = UI.CreateButton(Root, "Cook", new Vector2(p + (Width - 60) / 2f, top), new Vector2(60, 12));
+        cookButton = UI.CreateButton(Root, "Cook", new Vector2(p + (Width - 60) / 2f, top), new Vector2(60, 14));
 
-        var line = PixelUI.NewImage("Separator", Root, UI.PanelBorderColor).rectTransform;
+        var line = PixelUI.NewImage("Separator", Root, InventoryUI.SeparatorColor).rectTransform;
         PixelUI.SetBottomLeft(line, new Vector2(p, top - 4), new Vector2(Width, 1));
 
         float listTop = p + footer + listHeight;
-        recipesTitle = PixelUI.NewText("Recipes", Root, 8, TextAnchor.MiddleLeft);
+        recipesTitle = PixelUI.NewMenuText("Recipes", Root, PixelUI.SmallText, TextAnchor.MiddleLeft, PixelUI.CreamColor);
         PixelUI.SetBottomLeft(recipesTitle.rectTransform, new Vector2(p + 1, listTop - 12), new Vector2(Width, 11));
 
         for (int i = 0; i < recipes.Count; i++)
             recipeRows.Add(BuildRecipeRow(recipes[i], new Vector2(p, listTop - 12 - (i + 1) * RecipeRowHeight)));
 
-        BuildStatus(Root, new Vector2(p, p), Width);
+        BuildStatus(Root, new Vector2(p, p - 2), Width);
     }
 
     private void Label(string text, Vector2 position, float width, float height)
     {
-        var label = PixelUI.NewText(text, Root, 9, TextAnchor.MiddleCenter);
+        var label = PixelUI.NewMenuText(text, Root, PixelUI.BigText, TextAnchor.MiddleCenter, PixelUI.CreamColor);
         PixelUI.SetBottomLeft(label.rectTransform, position, new Vector2(width, height));
         label.text = text;
-        label.color = InventoryUI.MutedTextColor;
     }
 
     private RecipeRow BuildRecipeRow(Recipe recipe, Vector2 position)
     {
         var row = new RecipeRow { recipe = recipe };
-        row.background = PixelUI.NewImage(recipe.name, Root, UI.SlotColor);
+        row.background = PixelUI.NewSkin(recipe.name, Root, "slot");
         row.rect = row.background.rectTransform;
         PixelUI.SetBottomLeft(row.rect, position, new Vector2(Width, RecipeRowHeight - 2));
 
-        row.a = UI.CreateIcon(row.rect, new Vector2(3, 1), 12);
-        AddText(row.rect, "+", new Vector2(16, 1), 10);
-        row.b = UI.CreateIcon(row.rect, new Vector2(27, 1), 12);
-        AddText(row.rect, "=", new Vector2(40, 1), 10);
-        row.result = UI.CreateIcon(row.rect, new Vector2(51, 1), 12);
-        row.name = AddText(row.rect, "", new Vector2(66, 1), Width - 68);
+        row.a = UI.CreateIcon(row.rect, new Vector2(4, 2), 16);
+        AddText(row.rect, "+", new Vector2(20, 4), 10);
+        row.b = UI.CreateIcon(row.rect, new Vector2(30, 2), 16);
+        AddText(row.rect, "=", new Vector2(46, 4), 10);
+        row.result = UI.CreateIcon(row.rect, new Vector2(56, 2), 16);
+        row.name = AddText(row.rect, "", new Vector2(77, 4), Width - 79);
         row.name.alignment = TextAnchor.MiddleLeft;
         return row;
     }
 
     private static Text AddText(RectTransform parent, string text, Vector2 position, float width)
     {
-        var label = PixelUI.NewText("Text", parent, 8, TextAnchor.MiddleCenter);
+        var label = PixelUI.NewMenuText("Text", parent, PixelUI.SmallText, TextAnchor.MiddleCenter, PixelUI.InkColor);
         PixelUI.SetBottomLeft(label.rectTransform, position, new Vector2(width, 12));
         label.text = text;
         return label;
@@ -115,12 +114,12 @@ public class CookingPanel : SidePanel
             bool over = InventoryUI.IsOver(row.rect, screenPointer);
             if (over) hoveredRow = row;
 
-            row.background.color = over && isKnown && !UI.IsHolding ? UI.SlotHoverColor : UI.SlotColor;
+            row.background.sprite = PixelUI.Skin(over && isKnown && !UI.IsHolding ? "slot_hover" : "slot");
             SetIcon(row.a, isKnown ? row.recipe.Ingredients[0].item : null);
             SetIcon(row.b, isKnown ? row.recipe.Ingredients[1].item : null);
             SetIcon(row.result, isKnown ? row.recipe.Result.item : null);
             row.name.text = isKnown ? RecipeName(row.recipe) : "???";
-            row.name.color = isKnown ? Color.white : InventoryUI.MutedTextColor;
+            row.name.color = isKnown ? PixelUI.InkColor : InventoryUI.MutedTextColor;
         }
         recipesTitle.text = $"Recipes  {known}/{recipeRows.Count}";
     }
@@ -180,7 +179,7 @@ public class CookingPanel : SidePanel
                 SetStatus($"New recipe: {lastMade.item.DisplayName}!", PixelUI.AccentColor, 4f);
                 break;
             case CookingStation.CookResult.Mush:
-                SetStatus(total > lastMade.count ? $"+{total} Mush" : "Mush... that didn't work", InventoryUI.MutedTextColor);
+                SetStatus(total > lastMade.count ? $"+{total} Mush" : "Mush... that didn't work", PixelUI.CreamColor);
                 break;
             case CookingStation.CookResult.Cooked:
                 SetStatus($"+{total} {lastMade.item.DisplayName}", PixelUI.AccentColor);
@@ -196,13 +195,10 @@ public class CookingPanel : SidePanel
 
     public override string TooltipAt(Vector2 screenPointer)
     {
-        if (InventoryUI.IsOver(cookButton.rect, screenPointer))
-            return "Cook\n<size=7><color=#b8b0c8>Uses one of each ingredient.\nShift+click cooks everything in the pot.</color></size>";
         if (hoveredRow == null) return null;
-        if (!RecipeBook.IsKnown(hoveredRow.recipe))
-            return "Undiscovered recipe\n<size=7><color=#b8b0c8>Try combining two ingredients.</color></size>";
-        return InventoryUI.ItemTooltip(hoveredRow.recipe.Result.item) +
-               "\n<size=7><color=#b8b0c8>Click to put the ingredients in the pot.</color></size>";
+        return RecipeBook.IsKnown(hoveredRow.recipe)
+            ? InventoryUI.ItemTooltip(hoveredRow.recipe.Result.item, false)
+            : InventoryUI.Tooltip("???", "Try combining two ingredients");
     }
 
     public override ItemContainer QuickMoveTarget(ItemData item) =>

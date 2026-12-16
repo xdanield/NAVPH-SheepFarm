@@ -32,27 +32,29 @@ public static class InventorySetup
 
     static readonly ItemDef[] Items =
     {
-        new ItemDef { File = "wood", Name = "Wood", Description = "For fences, spikes and traps.", MaxStack = 99, StartCount = 12, Paint = Icon.Wood },
-        new ItemDef { File = "stone", Name = "Stone", Description = "For spikes.", MaxStack = 99, StartCount = 6, Paint = Icon.Stone },
-        new ItemDef { File = "fiber", Name = "Fiber", Description = "Gathered from tall grass.", MaxStack = 99, StartCount = 4, Paint = Icon.Fiber },
-        new ItemDef { File = "berries", Name = "Berries", Description = "Cooking ingredient.", MaxStack = 20, StartCount = 3, Paint = Icon.Berries, Category = ItemCategory.Ingredient },
-        new ItemDef { File = "mushroom", Name = "Mushroom", Description = "Cooking ingredient.", MaxStack = 20, StartCount = 0, Paint = Icon.Mushroom, Category = ItemCategory.Ingredient },
-        new ItemDef { File = "scrap", Name = "Scrap Metal", Description = "Found in abandoned buildings.", MaxStack = 50, StartCount = 0, Paint = Icon.Scrap },
-        new ItemDef { File = "herbs", Name = "Herbs", Description = "Grows in the meadows. Cooking ingredient.", MaxStack = 20, Paint = Icon.Herbs, Category = ItemCategory.Ingredient },
-        new ItemDef { File = "gunpowder", Name = "Gunpowder", Description = "Found in old crates in the ruins.", MaxStack = 20, Paint = Icon.Gunpowder, Category = ItemCategory.Ingredient },
-        new ItemDef { File = "fence", Name = "Fence", Description = "Blocks zombies. Breaks after a few hits.", MaxStack = 10, Paint = Icon.Fence,
+        new ItemDef { File = "wood", Name = "Wood", Description = "For fences, spikes and traps", MaxStack = 99, StartCount = 12, Paint = Icon.Wood },
+        new ItemDef { File = "stone", Name = "Stone", Description = "For spikes", MaxStack = 99, StartCount = 6, Paint = Icon.Stone },
+        new ItemDef { File = "fiber", Name = "Fiber", Description = "For crafting", MaxStack = 99, StartCount = 4, Paint = Icon.Fiber },
+        new ItemDef { File = "berries", Name = "Berries", Description = "For cooking", MaxStack = 20, StartCount = 3, Paint = Icon.Berries, Category = ItemCategory.Ingredient },
+        new ItemDef { File = "mushroom", Name = "Mushroom", Description = "For cooking", MaxStack = 20, StartCount = 0, Paint = Icon.Mushroom, Category = ItemCategory.Ingredient },
+        new ItemDef { File = "scrap", Name = "Scrap Metal", Description = "For crafting", MaxStack = 50, StartCount = 0, Paint = Icon.Scrap },
+        new ItemDef { File = "herbs", Name = "Herbs", Description = "For cooking", MaxStack = 20, Paint = Icon.Herbs, Category = ItemCategory.Ingredient },
+        new ItemDef { File = "gunpowder", Name = "Gunpowder", Description = "For cooking", MaxStack = 20, Paint = Icon.Gunpowder, Category = ItemCategory.Ingredient },
+        new ItemDef { File = "fence", Name = "Fence", Description = "Blocks zombies", MaxStack = 10, Paint = Icon.Fence,
                       Type = typeof(DefenseItem), Category = ItemCategory.Defense, Extra = so => SetPrefab(so, "Fence") },
-        new ItemDef { File = "spikes", Name = "Spikes", Description = "Hurts zombies walking over it.", MaxStack = 10, Paint = Icon.Spikes,
+        new ItemDef { File = "spikes", Name = "Spikes", Description = "Hurts zombies that walk over it", MaxStack = 10, Paint = Icon.Spikes,
                       Type = typeof(DefenseItem), Category = ItemCategory.Defense, Extra = so => SetPrefab(so, "Spikes") },
-        new ItemDef { File = "love_potion", Name = "Love Potion", Description = "A fed sheep has +30% chance of a lamb next morning.", MaxStack = 5, Paint = Icon.LovePotion,
+        new ItemDef { File = "zombie_trap", Name = "Zombie Trap", Description = "Catches one zombie, then needs a reset", MaxStack = 10, Paint = Icon.ZombieTrap,
+                      Type = typeof(DefenseItem), Category = ItemCategory.Defense, Extra = so => SetPrefab(so, "ZombieTrap") },
+        new ItemDef { File = "love_potion", Name = "Love Potion", Description = "+30% chance of a lamb in the morning", MaxStack = 5, Paint = Icon.LovePotion,
                       Type = typeof(SheepFoodItem), Category = ItemCategory.SheepFood, Extra = so => SetBuff(so, SheepBuff.Love) },
-        new ItemDef { File = "thick_stew", Name = "Thick Stew", Description = "For one night it takes 3 zombies to carry the sheep off.", MaxStack = 5, Paint = Icon.ThickStew,
+        new ItemDef { File = "thick_stew", Name = "Thick Stew", Description = "Takes 3 zombies to steal the sheep for one night", MaxStack = 5, Paint = Icon.ThickStew,
                       Type = typeof(SheepFoodItem), Category = ItemCategory.SheepFood, Extra = so => SetBuff(so, SheepBuff.Sturdy) },
-        new ItemDef { File = "explosive_treat", Name = "Explosive Treat", Description = "The sheep charges at zombies and explodes.", MaxStack = 5, Paint = Icon.ExplosiveTreat,
+        new ItemDef { File = "explosive_treat", Name = "Explosive Treat", Description = "Sheep runs at zombies and explodes", MaxStack = 5, Paint = Icon.ExplosiveTreat,
                       Type = typeof(SheepFoodItem), Category = ItemCategory.SheepFood, Extra = so => SetBuff(so, SheepBuff.Explosive) },
-        new ItemDef { File = "trigger_treat", Name = "Trigger Treat", Description = "For one night the sheep puts on shades, stands up and shoots zombies.", MaxStack = 5, Paint = Icon.TriggerTreat,
+        new ItemDef { File = "trigger_treat", Name = "Trigger Treat", Description = "Sheep shoots zombies for one night", MaxStack = 5, Paint = Icon.TriggerTreat,
                       Type = typeof(SheepFoodItem), Category = ItemCategory.SheepFood, Extra = so => SetBuff(so, SheepBuff.Cool) },
-        new ItemDef { File = "mush", Name = "Mush", Description = "Well, that did not work.", MaxStack = 5, Paint = Icon.Mush,
+        new ItemDef { File = "mush", Name = "Mush", Description = "Well, that did not work", MaxStack = 5, Paint = Icon.Mush,
                       Type = typeof(SheepFoodItem), Category = ItemCategory.SheepFood, Extra = so => SetBuff(so, SheepBuff.None) },
         new ItemDef { File = "swift_tonic", Name = "Swift Tonic", Description = "You run faster for a while.", MaxStack = 5, Paint = Icon.SwiftTonic,
                       Type = typeof(SwiftTonicItem), Category = ItemCategory.Potion, Extra = so => so.FindProperty("useMessage").stringValue = "Swift!" },
@@ -358,6 +360,19 @@ public static class InventorySetup
                     int half = y / 3;
                     i.Rect(x + 1 - half, 3 + y, x + 2 + half, 3 + y, y < 3 ? "d8dde3" : "9aa1aa");
                 }
+        }
+
+        public static void ZombieTrap(Icon i)
+        {
+            i.Disc(8f, 8.5f, 7f, "50545b");
+            i.Disc(8f, 8.5f, 5.5f, "00000000");
+            i.Rect(1, 8, 14, 8, "7a7f87");
+            foreach (int x in new[] { 4, 7, 10 })
+            {
+                i.Rect(x, 3, x + 1, 4, "d8dde3");
+                i.Rect(x, 12, x + 1, 13, "d8dde3");
+            }
+            i.Disc(8f, 8.5f, 2f, "9c5a2e");
         }
 
         public static void LovePotion(Icon i) => Bottle(i, "e05a8a", "ffc2d6");

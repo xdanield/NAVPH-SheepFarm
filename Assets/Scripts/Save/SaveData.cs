@@ -34,6 +34,7 @@ public class DefenseSave
   public string item;
   public int health;
   public Vector2 position;
+  public bool sprung;
 }
 
 [Serializable]

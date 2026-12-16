@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: LovePotion
   m_EditorClassIdentifier: Assembly-CSharp::SheepFoodItem
   displayName: Love Potion
-  description: A fed sheep has +30% chance of a lamb next morning.
+  description: '+30% chance of a lamb in the morning'
   icon: {fileID: 21300000, guid: 8e3a7b9f990c26f4e9ee7c355a378fe1, type: 3}
   category: 2
   maxStack: 5

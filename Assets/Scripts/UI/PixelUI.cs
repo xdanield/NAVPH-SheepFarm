@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -10,10 +11,37 @@ public static class PixelUI
 {
     public const int ReferenceHeight = 360;
 
-    public static readonly Color PanelColor = new Color32(0x1d, 0x1a, 0x24, 0xf0);
-    public static readonly Color BorderColor = new Color32(0x5a, 0x4e, 0x6b, 0xff);
+    public static readonly Color PanelColor = new Color32(0x2e, 0x1c, 0x18, 0xf0);
+    public static readonly Color BorderColor = new Color32(0x8a, 0x5a, 0x3c, 0xff);
     public static readonly Color AccentColor = new Color32(0xf2, 0xc1, 0x4e, 0xff);
     public static readonly Color WarningColor = new Color32(0xff, 0x6b, 0x5a, 0xff);
+
+    // Menu look: wooden panels, slots and buttons (Resources/UI).
+    public static readonly Color InkColor = new Color32(0x34, 0x1c, 0x27, 0xff);
+    public static readonly Color CreamColor = new Color32(0xe7, 0xd5, 0xb3, 0xff);
+
+    // The menu font is drawn on a 21 px grid: at 1080p (UI scale 3) only multiples of 7 are pixel perfect.
+    public const int SmallText = 7;
+    public const int BigText = 14;
+
+    private static Font menuFont;
+    public static Font MenuFont
+    {
+        get
+        {
+            if (menuFont == null) menuFont = Resources.Load<Font>("UI/MenuFont");
+            return menuFont != null ? menuFont : Font;
+        }
+    }
+
+    private static readonly Dictionary<string, Sprite> skins = new Dictionary<string, Sprite>();
+
+    public static Sprite Skin(string name)
+    {
+        if (!skins.TryGetValue(name, out var sprite) || sprite == null)
+            skins[name] = sprite = Resources.Load<Sprite>("UI/" + name);
+        return sprite;
+    }
 
     private static Font font;
     public static Font Font
@@ -77,6 +105,25 @@ public static class PixelUI
         var shadow = text.gameObject.AddComponent<Shadow>();
         shadow.effectColor = new Color(0, 0, 0, 0.8f);
         shadow.effectDistance = new Vector2(1, -1);
+        return text;
+    }
+
+    /// <summary>Image with a menu sprite. The border keeps its size, the middle repeats.</summary>
+    public static Image NewSkin(string name, Transform parent, string skin)
+    {
+        var image = NewImage(name, parent, Color.white);
+        image.sprite = Skin(skin);
+        image.type = image.sprite != null && image.sprite.border != Vector4.zero ? Image.Type.Tiled : Image.Type.Simple;
+        return image;
+    }
+
+    /// <summary>Text in the menu font. Dark text (on wood) has no shadow.</summary>
+    public static Text NewMenuText(string name, Transform parent, int size, TextAnchor alignment, Color color)
+    {
+        var text = NewText(name, parent, size, alignment);
+        text.font = MenuFont;
+        text.color = color;
+        text.GetComponent<Shadow>().enabled = color != InkColor;
         return text;
     }
 

@@ -159507,6 +159507,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6024110438708538564}
   - component: {fileID: 8680195457578817922}
+  - component: {fileID: 6758076912077571953}
   m_Layer: 0
   m_Name: Explore
   m_TagString: Untagged
@@ -159554,6 +159555,68 @@ MonoBehaviour:
     y: 0
     width: 96
     height: 64
+--- !u!114 &6758076912077571953
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8344371932431379360}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 547ad45693a9dbe469247c8c6bc78d31, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ResourceZone
+  entryPath: Points/ArrivalFromFarm
+  rules:
+  - item: {fileID: 11400000, guid: 4b1b7f8d11817cc42b70b118c07c759c, type: 2}
+    restDays: 2
+    chanceNear: 0.2
+    chanceFar: 0.5
+    guaranteedAfterDays: 7
+    maxPerMorning: 0
+  - item: {fileID: 11400000, guid: 7ea55bbcf1a7eec4d93ffdba16071adf, type: 2}
+    restDays: 2
+    chanceNear: 0.2
+    chanceFar: 0.5
+    guaranteedAfterDays: 7
+    maxPerMorning: 0
+  - item: {fileID: 11400000, guid: ff3b1c2b90ea2744086eccb6b1e42077, type: 2}
+    restDays: 1
+    chanceNear: 0.4
+    chanceFar: 0.7
+    guaranteedAfterDays: 4
+    maxPerMorning: 0
+  - item: {fileID: 11400000, guid: 131522926358c3641bbd2416d983c1fc, type: 2}
+    restDays: 2
+    chanceNear: 0.3
+    chanceFar: 0.6
+    guaranteedAfterDays: 5
+    maxPerMorning: 0
+  - item: {fileID: 11400000, guid: f615554cb3186f1469db569fdfbc947c, type: 2}
+    restDays: 1
+    chanceNear: 0.25
+    chanceFar: 0.5
+    guaranteedAfterDays: 5
+    maxPerMorning: 0
+  - item: {fileID: 11400000, guid: bf37d9e79c0af264895638d02352680f, type: 2}
+    restDays: 1
+    chanceNear: 0.3
+    chanceFar: 0.5
+    guaranteedAfterDays: 5
+    maxPerMorning: 0
+  - item: {fileID: 11400000, guid: e0a7df3dd05fcb640be870eb756a1d40, type: 2}
+    restDays: 3
+    chanceNear: 0.5
+    chanceFar: 0.5
+    guaranteedAfterDays: 0
+    maxPerMorning: 2
+  - item: {fileID: 11400000, guid: 2637212b19026d144a54556e00357469, type: 2}
+    restDays: 2
+    chanceNear: 0.5
+    chanceFar: 0.5
+    guaranteedAfterDays: 0
+    maxPerMorning: 1
 --- !u!1 &8358775581117034092
 GameObject:
   m_ObjectHideFlags: 0

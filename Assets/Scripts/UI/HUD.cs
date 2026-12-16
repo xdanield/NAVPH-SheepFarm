@@ -23,6 +23,7 @@ public class HUD : MonoBehaviour
     breeder = FindFirstObjectByType<SheepBreeder>();
     health = FindFirstObjectByType<PlayerDeath>().GetComponent<Health>();
     waves = FindFirstObjectByType<WaveSpawner>();
+    cycle.GettingLate += OnGettingLate;
 
     Transform root = PixelUI.CreateCanvas("HUD", 80, out scaler).transform;
 
@@ -47,6 +48,16 @@ public class HUD : MonoBehaviour
     hearts = new Image[health.Max];
     for (int i = 0; i < hearts.Length; i++)
       hearts[i] = Icon(root, heartFull, 8 + i * 18, -50);
+  }
+
+  void OnDestroy()
+  {
+    if (cycle != null) cycle.GettingLate -= OnGettingLate;
+  }
+
+  private void OnGettingLate()
+  {
+    ScreenFader.Instance.ShowTitle("It's getting late...");
   }
 
   void Update()

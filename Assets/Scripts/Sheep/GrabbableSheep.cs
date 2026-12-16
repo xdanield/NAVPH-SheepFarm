@@ -138,8 +138,15 @@ public class GrabbableSheep : MonoBehaviour
         }
     }
 
+    /// <summary>Empty space under the feet in the sheep sprites. Sorting adds z to y, so as z it sorts the sheep by its feet.</summary>
+    public const float SpriteFeetHeight = 0.5f;
+
     void LateUpdate()
     {
+        Vector3 position = transform.position;
+        float depth = IsCarried ? 0f : SpriteFeetHeight;
+        if (position.z != depth) transform.position = new Vector3(position.x, position.y, depth);
+
         if (!IsHeld) return;
 
         if (!IsCarried && holders.Count < HoldersNeeded)

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: ScrapMetal
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   displayName: Scrap Metal
-  description: Found in abandoned buildings.
+  description: For crafting
   icon: {fileID: 21300000, guid: 0740aa5ea41b7164dbcd7233bd015c45, type: 3}
   category: 0
   maxStack: 50
