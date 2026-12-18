@@ -19,3 +19,6 @@
 
 ## Fonts
 - https://www.dafont.com/vcr-osd-mono.font
+
+## Art
+- Paper, blood, letter | https://lcskeleton.itch.io/pixelpaper
