@@ -6,9 +6,9 @@ public class BittenSheepTracker : MonoBehaviour
   [SerializeField] private LaneLayout laneLayout;
   [SerializeField] private SheepBreeder breeder;
   [SerializeField] private GameObject zombieSheepPrefab;
+  [SerializeField] private GameObject gameOverScreen;
 
   public int ZombieSheepCount { get; private set; }
-  private bool gameOver;
   public int LostThisNight { get; private set; }
   public void ResetLostThisNight() => LostThisNight = 0;
   public void RestoreZombieSheep(int count) => ZombieSheepCount = count;
@@ -49,8 +49,9 @@ public class BittenSheepTracker : MonoBehaviour
     breeder.UpdateSheepList();
     if (breeder.sheep.Count == 0)
     {
-      gameOver = true;
       Time.timeScale = 0f;
+      for (Transform t = gameOverScreen.transform; t != null; t = t.parent)
+        t.gameObject.SetActive(true);
     }
   }
 
@@ -64,7 +65,7 @@ public class BittenSheepTracker : MonoBehaviour
         {
           ZombieSheepCount--;
           Destroy(sheep.gameObject);
-        } 
+        }
       }
       return;
     }
@@ -76,13 +77,5 @@ public class BittenSheepTracker : MonoBehaviour
       Instantiate(zombieSheepPrefab, position, Quaternion.identity);
     }
     ZombieSheepCount = 0;
-  }
-
-  void OnGUI()
-  {
-    if (gameOver)
-    {
-      GUI.Label(new Rect(10, 70, 200, 20), "Game Over");
-    }
   }
 }
