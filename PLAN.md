@@ -58,7 +58,7 @@ Hrateľné jadro hry. Stačí placeholder grafika. Poradie je zhruba také, v ak
 - [ ] **P3-05 Opustené stavby** – šrot a strelný prach
 - [x] **P3-06 Noc a svetlá** – tma, svetlo okolo farmy
 - [x] **P3-07 Animácia odnášania oviec**
-- [ ] **P3-08 Záverečná scéna** – stádo zaženie hordu
+- [x] **P3-08 Záverečná scéna** – stádo zaženie hordu
 - [ ] **P3-09 Presun a otáčanie obrany**
 - [x] **P3-10 Zvuky a hudba**
 - [x] **P3-11 Options** – hlasitosť, ovládanie, fullscreen
