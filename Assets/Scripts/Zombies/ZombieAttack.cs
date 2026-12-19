@@ -50,6 +50,7 @@ public class ZombieAttack : MonoBehaviour
         if (!target.CompareTag("Player"))
         {
             BuildingAttacked?.Invoke(target);
+            if (target.TryGetComponent(out ElectricFence fence)) fence.Shock(GetComponent<ZombieAI>());
         }
         cooldownTimer = cooldown;
     }

@@ -33,6 +33,8 @@ public class CraftingStation : Interactable
         int made = 0;
         for (int t = 0; t < times; t++)
         {
+            problem = result.item.CraftBlockedReason(who.Inventory);
+            if (problem != null) break;
             if (!sources.HasAll(recipe.Ingredients)) { problem = "Not enough materials"; break; }
             if (sources.SpaceFor(result.item) < result.count) { problem = sources.HasChests ? "No space left" : "Inventory full"; break; }
 

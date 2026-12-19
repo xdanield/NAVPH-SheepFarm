@@ -33,13 +33,12 @@ public class ResourceZone : MonoBehaviour
         public Gatherable gatherable;
         public Rule rule;
         public float distance01;
-        public int daysDepleted;
     }
 
     [SerializeField] private string entryPath = "Points/ArrivalFromFarm";
     [SerializeField] private List<Rule> rules = new List<Rule>();
 
-    private readonly Dictionary<Gatherable, Node> nodes = new Dictionary<Gatherable, Node>();
+    private readonly List<Node> nodes = new List<Node>();
     private DayNightCycle dayNight;
 
     void Start()
@@ -55,12 +54,11 @@ public class ResourceZone : MonoBehaviour
             if (rule == null) continue;
 
             g.RegrowManaged = true;
-            g.Depleted += OnDepleted;
             float d = Vector2.Distance(from, g.transform.position);
             maxDistance = Mathf.Max(maxDistance, d);
-            nodes[g] = new Node { gatherable = g, rule = rule, distance01 = d };
+            nodes.Add(new Node { gatherable = g, rule = rule, distance01 = d });
         }
-        foreach (var n in nodes.Values)
+        foreach (var n in nodes)
             n.distance01 = maxDistance > 0f ? n.distance01 / maxDistance : 0f;
 
         dayNight = FindFirstObjectByType<DayNightCycle>();
@@ -70,20 +68,13 @@ public class ResourceZone : MonoBehaviour
     void OnDestroy()
     {
         if (dayNight != null) dayNight.PhaseChanged -= OnPhaseChanged;
-        foreach (var g in nodes.Keys)
-            if (g != null) g.Depleted -= OnDepleted;
-    }
-
-    private void OnDepleted(Gatherable g)
-    {
-        if (nodes.TryGetValue(g, out var n)) n.daysDepleted = 0;
     }
 
     private void OnPhaseChanged(DayPhase phase)
     {
         if (phase != DayPhase.Day) return;
-        foreach (var n in nodes.Values)
-            if (n.gatherable.IsDepleted) n.daysDepleted++;
+        foreach (var n in nodes)
+            if (n.gatherable.IsDepleted) n.gatherable.DaysDepleted++;
         foreach (var rule in rules)
             Regrow(rule);
     }
@@ -91,17 +82,17 @@ public class ResourceZone : MonoBehaviour
     private void Regrow(Rule rule)
     {
         // Longest-waiting first, otherwise a per-morning cap could starve the same pile forever.
-        var candidates = nodes.Values
-            .Where(n => n.rule == rule && n.gatherable.IsDepleted && n.daysDepleted >= rule.restDays)
+        var candidates = nodes
+            .Where(n => n.rule == rule && n.gatherable.IsDepleted && n.gatherable.DaysDepleted >= rule.restDays)
             .OrderBy(_ => UnityEngine.Random.value)
-            .OrderByDescending(n => n.daysDepleted)
+            .OrderByDescending(n => n.gatherable.DaysDepleted)
             .ToList();
 
         int regrown = 0;
         foreach (var n in candidates)
         {
             if (rule.maxPerMorning > 0 && regrown >= rule.maxPerMorning) break;
-            bool due = rule.guaranteedAfterDays > 0 && n.daysDepleted >= rule.guaranteedAfterDays;
+            bool due = rule.guaranteedAfterDays > 0 && n.gatherable.DaysDepleted >= rule.guaranteedAfterDays;
             float chance = Mathf.Lerp(rule.chanceNear, rule.chanceFar, n.distance01);
             if (!due && UnityEngine.Random.value >= chance) continue;
             if (n.gatherable.TryRegrow()) regrown++;

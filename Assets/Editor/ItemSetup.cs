@@ -29,11 +29,13 @@ public static class ItemSetup
         new RecipeDef { Name = "Craft_Fence", Station = RecipeStation.CraftingTable, Ingredients = new[] { ("wood", 2) }, Result = "fence" },
         new RecipeDef { Name = "Craft_Spikes", Station = RecipeStation.CraftingTable, Ingredients = new[] { ("wood", 2), ("stone", 1) }, Result = "spikes" },
         new RecipeDef { Name = "Craft_ZombieTrap", Station = RecipeStation.CraftingTable, Ingredients = new[] { ("scrap", 2), ("wood", 3), ("fiber", 1) }, Result = "zombie_trap" },
+        new RecipeDef { Name = "Craft_ElectricKit", Station = RecipeStation.CraftingTable, Ingredients = new[] { ("scrap", 12), ("gunpowder", 4), ("fiber", 10), ("wood", 20) }, Result = "electric_kit" },
         new RecipeDef { Name = "Cook_LovePotion", Station = RecipeStation.CookingPot, Ingredients = new[] { ("berries", 1), ("herbs", 1) }, Result = "love_potion", Count = 2 },
         new RecipeDef { Name = "Cook_ThickStew", Station = RecipeStation.CookingPot, Ingredients = new[] { ("mushroom", 1), ("herbs", 1) }, Result = "thick_stew", Count = 3 },
         new RecipeDef { Name = "Cook_ExplosiveTreat", Station = RecipeStation.CookingPot, Ingredients = new[] { ("gunpowder", 1), ("berries", 1) }, Result = "explosive_treat" },
         new RecipeDef { Name = "Cook_TriggerTreat", Station = RecipeStation.CookingPot, Ingredients = new[] { ("gunpowder", 1), ("mushroom", 1) }, Result = "trigger_treat" },
         new RecipeDef { Name = "Cook_SwiftTonic", Station = RecipeStation.CookingPot, Ingredients = new[] { ("berries", 1), ("mushroom", 1) }, Result = "swift_tonic", Count = 2 },
+        new RecipeDef { Name = "Cook_BerryJam", Station = RecipeStation.CookingPot, Ingredients = new[] { ("berries", 1), ("berries", 1) }, Result = "berry_jam" },
     };
 
     [MenuItem("Baa-ricade/Nastavit itemy")]

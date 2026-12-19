@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 public class CraftingPanel : SidePanel
 {
-    private const float Width = 176;
+    private const float Width = 204;
     private const float RowHeight = 34;
     private const int ShiftAmount = 5;
     private static readonly Color MissingColor = new Color32(0xa8, 0x1c, 0x1c, 0xff);
@@ -74,14 +74,15 @@ public class CraftingPanel : SidePanel
 
         row.counts = new Text[recipe.Ingredients.Count];
         float x = 32;
+        float step = Mathf.Min(46, (Width - x) / row.counts.Length);
         for (int i = 0; i < recipe.Ingredients.Count; i++)
         {
             var ingredientIcon = UI.CreateIcon(row.rect, new Vector2(x, 2), 16);
             ingredientIcon.sprite = recipe.Ingredients[i].item.Icon;
             var count = PixelUI.NewMenuText("Count", row.rect, PixelUI.SmallText, TextAnchor.MiddleLeft, PixelUI.InkColor);
-            PixelUI.SetBottomLeft(count.rectTransform, new Vector2(x + 18, 5), new Vector2(26, 10));
+            PixelUI.SetBottomLeft(count.rectTransform, new Vector2(x + 18, 5), new Vector2(step - 18, 10));
             row.counts[i] = count;
-            x += 46;
+            x += step;
         }
         return row;
     }
@@ -94,7 +95,7 @@ public class CraftingPanel : SidePanel
 
         foreach (var row in rows)
         {
-            bool canCraft = sources.HasAll(row.recipe.Ingredients);
+            bool canCraft = sources.HasAll(row.recipe.Ingredients) && row.recipe.Result.item.CraftBlockedReason(player.Inventory) == null;
             bool over = InventoryUI.IsOver(row.rect, screenPointer);
             if (over) hoveredRow = row;
 

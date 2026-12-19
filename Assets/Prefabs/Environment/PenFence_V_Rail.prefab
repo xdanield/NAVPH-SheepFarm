@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 6100000000000000001}
   - component: {fileID: 6100000000000000002}
   - component: {fileID: -8099028288238940063}
+  - component: {fileID: 5711000000000000012}
   m_Layer: 9
   m_Name: PenFence_V_Rail
   m_TagString: PenFence
@@ -209,6 +210,24 @@ MonoBehaviour:
   repairItem: {fileID: 11400000, guid: 4b1b7f8d11817cc42b70b118c07c759c, type: 2}
   repairCost: 1
   repairTime: 2
+--- !u!114 &5711000000000000012
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5525024949517742998}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ffe5af668ba4d5d97487730bde4b840, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ElectricFence
+  promptHeight: 0
+  kit: {fileID: 11400000, guid: e5c5947fb88d47458a3dd32dbd679957, type: 2}
+  installTime: 3
+  shockDamage: 5
+  knockbackSpeed: 4
+  knockbackTime: 0.15
 --- !u!1001 &6100000000000000003
 PrefabInstance:
   m_ObjectHideFlags: 0
