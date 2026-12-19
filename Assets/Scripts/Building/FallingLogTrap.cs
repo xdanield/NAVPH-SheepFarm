@@ -77,12 +77,7 @@ public class FallingLogTrap : Interactable
 
     private bool IsEnemyOnTrap()
     {
-        Collider2D[] hits = Physics2D.OverlapBoxAll(area.bounds.center, area.bounds.size, 0f, enemyLayers);
-        foreach (Collider2D hit in hits)
-        {
-            if (!hit.isTrigger) return true;
-        }
-        return false;
+        return EnemyFinder.FindInBox(area.bounds.center, area.bounds.size, enemyLayers).Count > 0;
     }
 
     private void Release()

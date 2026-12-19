@@ -41,12 +41,7 @@ public class Crossbow : MonoBehaviour
         Vector2 center = (Vector2)transform.position + new Vector2(-range / 2f, 1f);
         Vector2 size = new Vector2(range, 1.8f);
 
-        Collider2D[] hits = Physics2D.OverlapBoxAll(center, size, 0f, enemyLayers);
-        foreach (Collider2D hit in hits)
-        {
-            if (!hit.isTrigger) return true;
-        }
-        return false;
+        return EnemyFinder.FindInBox(center, size, enemyLayers).Count > 0;
     }
 
     private void Fire()

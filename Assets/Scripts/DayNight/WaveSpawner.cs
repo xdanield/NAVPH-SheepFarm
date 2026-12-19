@@ -17,10 +17,9 @@ public class WaveSpawner : MonoBehaviour
     [Header("Timing")]
     [SerializeField] private int waveCount = 3;
     [SerializeField] private float firstWaveDelay = 3f;
-    [SerializeField] private float pauseBetweenWaves = 10f;
     [SerializeField] private float minTimeBetweenZombies = 0.5f;
     [SerializeField] private float maxTimeBetweenZombies = 1.5f;
-    [SerializeField] private float maxWaveTime = 90f;
+    [SerializeField] private float maxWaveTime = 45f;
 
     private int total;
     private List<GameObject> spawnedZombies = new List<GameObject>();
@@ -104,6 +103,7 @@ public class WaveSpawner : MonoBehaviour
         for (int wave = 0; wave < waveCount; wave++)
         {
             CurrentWave = wave + 1;
+            float waveStartTime = Time.time;
 
             int zombiesInWave = total / waveCount;
             if (wave == waveCount - 1)
@@ -117,19 +117,12 @@ public class WaveSpawner : MonoBehaviour
                 yield return new WaitForSeconds(Random.Range(minTimeBetweenZombies, maxTimeBetweenZombies));
             }
 
-            float waveTime = 0f;
-            while (ZombiesLeft() > 0 && waveTime < maxWaveTime)
+            while (ZombiesLeft() > 0 && Time.time - waveStartTime < maxWaveTime)
             {
-                yield return new WaitForSeconds(0.5f);
-                waveTime += 0.5f;
+                yield return null;
             }
 
             Debug.Log("Wave " + (wave + 1) + " cleared");
-
-            if (wave < waveCount - 1)
-            {
-                yield return new WaitForSeconds(pauseBetweenWaves);
-            }
         }
 
         RemoveLeftoverZombies();
@@ -145,7 +138,15 @@ public class WaveSpawner : MonoBehaviour
 
     private int ZombiesLeft()
     {
-        return FindObjectsByType<ZombieAI>(FindObjectsSortMode.None).Length;
+        int count = 0;
+        foreach (ZombieAI zombie in FindObjectsByType<ZombieAI>(FindObjectsSortMode.None))
+        {
+            if (!zombie.HasSheep)
+            {
+                count++;
+            }
+        }
+        return count;
     }
 
     private void RemoveLeftoverZombies()

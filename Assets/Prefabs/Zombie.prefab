@@ -183,10 +183,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: be5d8f81c7d75954498c26da271f47d3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ZombieAI
-  moveSpeed: 1.5
+  moveSpeed: 1.6
   laneSteering: 0.5
   aggroRange: 2
-  giveUpRange: 3.5
+  giveUpRange: 2.5
   stopDistance: 0.6
   zombieSheep: 0
   sheepSightRange: 5

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class CrossbowBolt : MonoBehaviour
@@ -18,18 +19,12 @@ public class CrossbowBolt : MonoBehaviour
     {
         transform.position += Vector3.left * speed * Time.deltaTime;
 
-        Collider2D[] hits = Physics2D.OverlapBoxAll(transform.position, new Vector2(0.5f, 1.8f), 0f, enemyLayers);
-        foreach (Collider2D hit in hits)
+        List<Health> enemies = EnemyFinder.FindInBox(transform.position, new Vector2(0.5f, 1.8f), enemyLayers);
+        if (enemies.Count > 0)
         {
-            if (hit.isTrigger) continue;
-
-            Health health = hit.GetComponent<Health>();
-            if (health != null)
-            {
-                health.TakeDamage(damage);
-                Destroy(gameObject);
-                return;
-            }
+            enemies[0].TakeDamage(damage);
+            Destroy(gameObject);
+            return;
         }
 
         if (startX - transform.position.x > maxDistance)

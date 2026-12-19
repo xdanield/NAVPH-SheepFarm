@@ -156,7 +156,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 08989f104d13ef94e98b56c05fb4018d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
-  maxHealth: 20
+  maxHealth: 60
 --- !u!114 &4522451089545106991
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -207,7 +207,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Repairable
   promptHeight: 0
   repairItem: {fileID: 11400000, guid: 4b1b7f8d11817cc42b70b118c07c759c, type: 2}
-  repairCost: 1
+  healthPerItem: 50
   repairTime: 2
 --- !u!114 &5042011251604682649
 MonoBehaviour:

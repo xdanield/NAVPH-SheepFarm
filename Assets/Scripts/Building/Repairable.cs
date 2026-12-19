@@ -3,7 +3,7 @@ using UnityEngine;
 public class Repairable : Interactable
 {
     [SerializeField] private ItemData repairItem;
-    [SerializeField] private int repairCost = 1;
+    [SerializeField] private int healthPerItem = 50;
     [SerializeField] private float repairTime = 2f;
 
     private Health health;
@@ -18,7 +18,7 @@ public class Repairable : Interactable
     {
         get
         {
-            string cost = " (" + repairCost + " " + repairItem.DisplayName + ")";
+            string cost = " (" + GetCost() + " " + repairItem.DisplayName + ")";
             if (health.IsDead) return "Rebuild" + cost;
             return "Repair" + cost;
         }
@@ -31,16 +31,18 @@ public class Repairable : Interactable
 
     public override string BlockedReason(PlayerInteractor who)
     {
-        if (!who.Inventory.Has(repairItem, repairCost))
+        int cost = GetCost();
+        if (!who.Inventory.Has(repairItem, cost))
         {
-            return "Need " + repairCost + " " + repairItem.DisplayName;
+            return "Need " + cost + " " + repairItem.DisplayName;
         }
         return null;
     }
 
     public override void Interact(PlayerInteractor who)
     {
-        if (!who.Inventory.Remove(repairItem, repairCost)) return;
+        int cost = GetCost();
+        if (!who.Inventory.Remove(repairItem, cost)) return;
 
         if (health.IsDead)
         {
@@ -50,6 +52,21 @@ public class Repairable : Interactable
         {
             health.Heal(health.Max);
         }
-        who.ShowPopup(PromptPosition, "-" + repairCost + " " + repairItem.DisplayName, repairItem.Icon, Color.white);
+        who.ShowPopup(PromptPosition, "-" + cost + " " + repairItem.DisplayName, repairItem.Icon, Color.white);
+    }
+
+    private int GetCost()
+    {
+        int missing = health.Max - health.CurrentHealth;
+        int cost = missing / healthPerItem;
+        if (missing % healthPerItem > 0)
+        {
+            cost++;
+        }
+        if (cost < 1)
+        {
+            cost = 1;
+        }
+        return cost;
     }
 }

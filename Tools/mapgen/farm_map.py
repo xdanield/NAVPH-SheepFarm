@@ -101,7 +101,7 @@ def read_layout():
 
     lanes = [int(v) for v in re.search(r"ZombieLanes\s*=\s*\{([^}]*)\}", src).group(1).split(",")]
     L = dict(W=num("Width"), H=num("Height"), cliff=num("CliffRows"), forest=num("ForestDepth"),
-             pen=rect("Pen"), craft=rect("CraftArea"), door=vec("HouseDoor"),
+             pen=rect("Pen"), grid=rect("BuildGrid"), craft=rect("CraftArea"), door=vec("HouseDoor"),
              house_w=num("HouseWidth"), house_h=num("HouseHeight"), exit_x=num("ExitX"), lanes=lanes, seed=num("Seed"))
     cx, cy, cw, ch = L["craft"]
     dx, dy = L["door"]
@@ -213,6 +213,11 @@ class Map:
 
     def in_lane(self, y):
         return any(abs(y - l) <= 1 for l in self.L["lanes"])
+
+    def covers_build_grid(self, x, y, reach, height):
+        """Bol by strom/ker na (x, y) nakresleny cez mriezku na obranu? reach = pol sirky spritu, height = vyska."""
+        gx, gy, gw, gh = self.L["grid"]
+        return gx - reach < x < gx + gw + reach and gy - height < y < gy + gh
 
     def in_build_zone(self, x, y):
         """Meadow between the forest and the pen: defenses get built here and zombies walk through."""
@@ -479,6 +484,8 @@ class Map:
         if self.forest[cy, cx] and self.in_lane(cy) or (big and self.kind[cy, cx] == "dirt"):
             return True
         if self.in_build_zone(cx, cy):
+            return True
+        if self.covers_build_grid(x, y, 2.3 if big else 1.1, 7.5 if big else 1.5):  # koruny stromov nesmu zasahovat do mriezky
             return True
         dx, dy = L["door"]
         if abs(cx - dx) <= 2 and dy - 4 <= cy < dy:    # start hraca pred dverami

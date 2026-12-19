@@ -6536,14 +6536,13 @@ MonoBehaviour:
   sheepBreeder: {fileID: 1479441212}
   laneLayout: {fileID: 7488612954426349524}
   firstNightZombies: 10
-  extraZombiesPerNight: 2
+  extraZombiesPerNight: 3
   sheepPerExtraZombie: 10
   waveCount: 3
   firstWaveDelay: 3
-  pauseBetweenWaves: 10
   minTimeBetweenZombies: 0.5
   maxTimeBetweenZombies: 1.5
-  maxWaveTime: 90
+  maxWaveTime: 45
 --- !u!114 &1479441218
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11432,7 +11431,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LaneLayout
   lanes: 9
-  columns: 5
+  columns: 6
   spawnColumn: -4
   walkHeight: 0.5
 --- !u!1001 &8008156035666757273

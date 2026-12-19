@@ -62,9 +62,10 @@ public class ZombieAI : MonoBehaviour
     private float maxGroanDelay = 25f;
     private Health health;
 
-    public bool IsFree => !zombieSheep && isActiveAndEnabled && heldSheep == null;
+    public bool IsFree => !zombieSheep && isActiveAndEnabled && !HasSheep;
 
     private bool IsCarrying => heldSheep != null && heldSheep.IsCarried;
+    public bool HasSheep => heldSheep != null;
 
     private float trappedTime;
 
@@ -238,7 +239,7 @@ public class ZombieAI : MonoBehaviour
             {
                 // 4. Otherwise walk right.
                 state = State.WalkRight;
-                moveDirection = WalkAround(GetWalkRightDirection(), Vector2.right);
+                moveDirection = WalkAround(GetLaneDirection(1f), Vector2.right);
             }
         }
 
@@ -380,24 +381,15 @@ public class ZombieAI : MonoBehaviour
         return toPlayer.normalized;
     }
 
-    private Vector2 GetWalkRightDirection()
+    // forward: 1 = walk right (to the pen), -1 = walk left (back to the forest)
+    private Vector2 GetLaneDirection(float forward)
     {
-        if (laneLayout == null) return Vector2.right;
+        if (laneLayout == null) return new Vector2(forward, 0f);
 
         float y = transform.position.y;
         float targetY = laneLayout.NearestLaneY(y) + laneOffset;
         float vertical = Mathf.Clamp(targetY - y, -1f, 1f) * laneSteering;
-        return new Vector2(1f, vertical).normalized;
-    }
-
-    private Vector2 GetWalkLeftDirection()
-    {
-        if (laneLayout == null) return Vector2.left;
-
-        float y = transform.position.y;
-        float targetY = laneLayout.NearestLaneY(y) + laneOffset;
-        float vertical = Mathf.Clamp(targetY - y, -1f, 1f) * laneSteering;
-        return new Vector2(-1f, vertical).normalized;
+        return new Vector2(forward, vertical).normalized;
     }
 
     private Vector2 GetCarryDirection()
@@ -408,7 +400,7 @@ public class ZombieAI : MonoBehaviour
             {
                 heldSheep.TakeAway();
             }
-            return GetWalkLeftDirection();
+            return GetLaneDirection(-1f);
         }
 
         Vector2 toSheep = (Vector2)heldSheep.transform.position - (Vector2)transform.position;

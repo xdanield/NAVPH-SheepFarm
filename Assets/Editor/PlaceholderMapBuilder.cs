@@ -46,7 +46,8 @@ public static partial class PlaceholderMapBuilder
     const int BackdropHeight = 11;                                   // kolko units pozadia vidno nad mapou
     const int CliffRows = 2;                                         // horne riadky mapy = utes
     const int ForestDepth = 7;                                       // les vlavo (hranica je zvlnena)
-    static readonly RectInt Pen = new RectInt(18, 9, 23, 18);        // ohrada vratane plotu
+    static readonly RectInt Pen = new RectInt(20, 9, 21, 18);        // ohrada vratane plotu
+    static readonly RectInt BuildGrid = new RectInt(8, 9, 12, 18);   // mriezka na obranu (BuildGrid + LaneLayout v scene): 6 stlpcov x 9 drah, bunka 2x2
     static readonly RectInt CraftArea = new RectInt(46, 10, 13, 9);  // hlinena plocha pod domom
     static readonly Vector2Int HouseDoor = new Vector2Int(52, 22);   // spodok domu v strede
     const int HouseWidth = 8, HouseHeight = 7;
@@ -112,8 +113,7 @@ public static partial class PlaceholderMapBuilder
         // pen_gate.aseprite: 0 H closed, 1 H open, 2 V closed, 3 V open (open = frame + 1, see ApplyGate)
         new PrefabDef { Name = "PenGate_H", Aseprite = "Objects/pen_gate", Frame = 0, Paint = () => Px.Fence("8b5a2b", "c08552", 0), ColliderSize = Vector2.one, ColliderOffset = new Vector2(0, 0.5f) },
         new PrefabDef { Name = "PenGate_V", Aseprite = "Objects/pen_gate", Frame = 2, Paint = () => Px.Fence("8b5a2b", "c08552", 1), ColliderSize = Vector2.one, ColliderOffset = new Vector2(0, 0.5f) },
-        new PrefabDef { Name = "Fence", Aseprite = "Objects/fence", Paint = () => Px.Fence("8b5a2b", "c08552", 1), ColliderSize = Vector2.one, ColliderOffset = new Vector2(0, 0.5f) },
-        new PrefabDef { Name = "Spikes", Aseprite = "Objects/spikes", Paint = Px.Spikes, ColliderSize = new Vector2(0.9f, 0.9f), ColliderOffset = new Vector2(0, 0.5f), Trigger = true },
+        // Fence a Spikes tu nie su: su to obrany z hry (HP, Removable, vlastny sprite), generator by im prepisal sprite.
         new PrefabDef { Name = "Chest", Aseprite = "Objects/chest", Paint = Px.Chest, ColliderSize = new Vector2(0.9f, 0.6f), ColliderOffset = new Vector2(0, 0.3f) },
         new PrefabDef { Name = "House", Aseprite = "Objects/house", Paint = Px.House, ColliderSize = new Vector2(7f, 3.5f), ColliderOffset = new Vector2(0, 1.75f) },
         new PrefabDef { Name = "CraftingTable", Aseprite = "Objects/crafting_table", Paint = Px.CraftingTable, ColliderSize = new Vector2(1.8f, 0.6f), ColliderOffset = new Vector2(0, 0.3f) },
@@ -601,11 +601,14 @@ public static partial class PlaceholderMapBuilder
             }
         }
 
-        // Obrana na start (GDD: hrac zacina s par plotmi a bodcami) na lavej strane ohrady.
+        // Obrana na start: 3 ploty v strede mriezky (stlpec 3, drahy 3-5), postavene na spodok-stred bunky ako v BuildMode.
         var defenses = Child(root, "Defenses");
-        for (int y = Pen.yMin + 1; y < Pen.yMax - 1; y += 3) Spawn(p["Spikes"], defenses, Pen.xMin - 2, y);
-        int mid = Pen.yMin + Pen.height / 2;
-        for (int y = mid - 2; y <= mid + 2; y++) Spawn(p["Fence"], defenses, Pen.xMin - 4, y);
+        var fencePrefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabDir}/Fence.prefab");
+        for (int lane = 3; lane <= 5; lane++)
+        {
+            var fence = (GameObject)PrefabUtility.InstantiatePrefab(fencePrefab, defenses);
+            fence.transform.position = new Vector3(BuildGrid.x + 2 * 3 + 1, BuildGrid.y + 2 * lane, 0);
+        }
 
         // Dom a zakladna.
         var farm = Child(root, "Farm");

@@ -3,7 +3,7 @@ using UnityEngine;
 public class LaneLayout : MonoBehaviour
 {
     [SerializeField] private int lanes = 9;
-    [SerializeField] private int columns = 5;
+    [SerializeField] private int columns = 6;
     [SerializeField] private int spawnColumn = -4;
     [SerializeField] private float walkHeight = 0.5f;
 

@@ -41,13 +41,9 @@ public class RollingLog : MonoBehaviour
         Vector2 center = (Vector2)transform.position + new Vector2(0f, height / 2f + 0.1f);
         Vector2 size = new Vector2(0.6f, height);
 
-        Collider2D[] hits = Physics2D.OverlapBoxAll(center, size, 0f, enemyLayers);
-        foreach (Collider2D hit in hits)
+        foreach (Health health in EnemyFinder.FindInBox(center, size, enemyLayers))
         {
-            if (hit.isTrigger) continue;
-
-            Health health = hit.GetComponent<Health>();
-            if (health != null && !alreadyHit.Contains(health))
+            if (!alreadyHit.Contains(health))
             {
                 alreadyHit.Add(health);
                 health.TakeDamage(damage);
