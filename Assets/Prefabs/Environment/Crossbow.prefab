@@ -157,7 +157,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 08989f104d13ef94e98b56c05fb4018d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
-  maxHealth: 30
+  maxHealth: 60
 --- !u!114 &4522451089545106991
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -239,7 +239,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Crossbow
   boltPrefab: {fileID: 4534230460070976880, guid: 38a99e09e8624e0ba3d6d7955a03a6cd, type: 3}
-  fireInterval: 2.5
+  fireInterval: 2
   reloadTime: 1
   range: 12
   enemyLayers:

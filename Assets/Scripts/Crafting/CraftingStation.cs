@@ -47,4 +47,47 @@ public class CraftingStation : Interactable
         if (made > 0) who.PlaySound(craftSound);
         return made;
     }
+
+    /// <summary>Breaks crafted defenses back into the materials of their recipe (everything back).</summary>
+    public int Scrap(Recipe recipe, PlayerInteractor who, int times, out string problem)
+    {
+        problem = null;
+        if (recipe == null || !recipe.IsValid) { problem = "Broken recipe"; return 0; }
+
+        var result = recipe.Result;
+        if (!(result.item is DefenseItem)) { problem = "Only defenses can be scrapped"; return 0; }
+
+        var sources = SourcesFor(who.Inventory);
+        int scrapped = 0;
+        for (int t = 0; t < times; t++)
+        {
+            if (!sources.Has(result.item, result.count))
+            {
+                if (scrapped == 0) problem = $"No {result.item.DisplayName} to scrap";
+                break;
+            }
+
+            // Take the defense and give the materials. If they don't all fit, put everything back.
+            sources.Take(result.item, result.count);
+            var given = new List<ItemStack>();
+            bool fits = true;
+            foreach (var ingredient in recipe.Ingredients)
+            {
+                int lost = sources.Give(ingredient.item, ingredient.count);
+                given.Add(new ItemStack(ingredient.item, ingredient.count - lost));
+                if (lost > 0) { fits = false; break; }
+            }
+            if (!fits)
+            {
+                foreach (var stack in given) sources.Take(stack.item, stack.count);
+                sources.Give(result.item, result.count);
+                problem = sources.HasChests ? "No space left" : "Inventory full";
+                break;
+            }
+            scrapped += result.count;
+        }
+
+        if (scrapped > 0) who.PlaySound(craftSound);
+        return scrapped;
+    }
 }

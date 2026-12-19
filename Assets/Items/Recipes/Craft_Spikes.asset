@@ -17,7 +17,7 @@ MonoBehaviour:
   - item: {fileID: 11400000, guid: 4b1b7f8d11817cc42b70b118c07c759c, type: 2}
     count: 2
   - item: {fileID: 11400000, guid: 7ea55bbcf1a7eec4d93ffdba16071adf, type: 2}
-    count: 1
+    count: 2
   result:
     item: {fileID: 11400000, guid: cb10b73fc01fd8549bd8f6fd4f53551f, type: 2}
     count: 1

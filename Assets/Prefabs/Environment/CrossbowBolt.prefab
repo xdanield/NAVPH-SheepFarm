@@ -104,7 +104,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9b5d75ac617b468e96fa8c6c00b10d03, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CrossbowBolt
-  damage: 20
+  damage: 40
   speed: 12
   maxDistance: 12
   enemyLayers:

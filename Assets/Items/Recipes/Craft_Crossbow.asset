@@ -16,6 +16,8 @@ MonoBehaviour:
   ingredients:
   - item: {fileID: 11400000, guid: 4b1b7f8d11817cc42b70b118c07c759c, type: 2}
     count: 3
+  - item: {fileID: 11400000, guid: 7ea55bbcf1a7eec4d93ffdba16071adf, type: 2}
+    count: 1
   - item: {fileID: 11400000, guid: ff3b1c2b90ea2744086eccb6b1e42077, type: 2}
     count: 2
   - item: {fileID: 11400000, guid: e0a7df3dd05fcb640be870eb756a1d40, type: 2}

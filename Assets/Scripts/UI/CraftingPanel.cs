@@ -115,8 +115,25 @@ public class CraftingPanel : SidePanel
 
     public override void OnClick(Vector2 screenPointer, bool right, bool shift)
     {
-        if (right || hoveredRow == null || UI.IsHolding) return;
+        if (hoveredRow == null || UI.IsHolding) return;
         var recipe = hoveredRow.recipe;
+
+        if (right)
+        {
+            int scrapped = station.Scrap(recipe, player, shift ? ShiftAmount : 1, out string scrapProblem);
+            if (scrapped > 0)
+            {
+                string scrapText = $"Scrapped {scrapped} {recipe.Result.item.DisplayName}";
+                if (scrapProblem != null) scrapText += $" ({scrapProblem})";
+                SetStatus(scrapText, PixelUI.AccentColor);
+            }
+            else
+            {
+                SetStatus(scrapProblem ?? "Can't scrap", PixelUI.WarningColor);
+            }
+            return;
+        }
+
         int made = station.Craft(recipe, player, shift ? ShiftAmount : 1, out string problem);
 
         if (made > 0)
@@ -131,6 +148,13 @@ public class CraftingPanel : SidePanel
         }
     }
 
-    public override string TooltipAt(Vector2 screenPointer) =>
-        hoveredRow == null ? null : InventoryUI.ItemTooltip(hoveredRow.recipe.Result.item, false);
+    public override string TooltipAt(Vector2 screenPointer)
+    {
+        if (hoveredRow == null) return null;
+        var item = hoveredRow.recipe.Result.item;
+        if (!(item is DefenseItem)) return InventoryUI.ItemTooltip(item, false);
+
+        int have = station.SourcesFor(player.Inventory).CountOf(item);
+        return InventoryUI.Tooltip(item.DisplayName, item.Description, $"Click: craft   Right-click: scrap (you have {have})");
+    }
 }

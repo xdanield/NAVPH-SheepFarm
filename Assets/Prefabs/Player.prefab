@@ -473,9 +473,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5a96a1ecb3a7f48468584914705c04c3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerAttack
-  damage: 15
-  cooldown: 1.75
-  attackRadius: 0.6
+  damage: 20
+  cooldown: 1.5
+  attackRadius: 0.7
   attackDistance: 0.8
   attackHeight: 1
   enemyLayers:

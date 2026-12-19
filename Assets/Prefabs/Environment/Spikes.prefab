@@ -132,7 +132,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0}
-    oldSize: {x: 1, y: 1}
+    oldSize: {x: 2, y: 2}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -152,7 +152,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e03f9229b5c6c2e4bb6340b3a6f2e690, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpikeDamage
-  damagePerSecond: 15
+  damagePerSecond: 8
   enemyLayers:
     serializedVersion: 2
     m_Bits: 64
@@ -175,4 +175,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Removable
   promptHeight: 0
   item: {fileID: 11400000, guid: cb10b73fc01fd8549bd8f6fd4f53551f, type: 2}
+  recipe: {fileID: 0}
   removeTime: 1
