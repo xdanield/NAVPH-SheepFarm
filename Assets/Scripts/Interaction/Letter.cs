@@ -13,6 +13,7 @@ public class Letter : Interactable
   private int openedFrame;
   private bool Visible => !reading && cycle.DayNumber == visibleOnDay;
   public override bool IsAvailable => base.IsAvailable && Visible;
+  [SerializeField] private AudioClip readSound;
 
   void Start()
   {
@@ -41,6 +42,7 @@ public class Letter : Interactable
 
   public override void Interact(PlayerInteractor who)
   {
+    who.PlaySound(readSound, 1f);
     reading = true;
     openedFrame = Time.frameCount;
     IsOpen = true;

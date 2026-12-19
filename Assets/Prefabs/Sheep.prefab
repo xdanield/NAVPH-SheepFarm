@@ -151,6 +151,10 @@ MonoBehaviour:
   chargeSpeedMultiplier: 3
   minSoundDelay: 5
   maxSoundDelay: 60
+  sheepSounds:
+  - {fileID: 8300000, guid: 453b8a01546964349865f64a0e7253e1, type: 3}
+  - {fileID: 8300000, guid: df28eacbbfb4e634aa6a59ff9c465496, type: 3}
+  - {fileID: 8300000, guid: 4a611827a7530ad40bc1c1a146b2f05c, type: 3}
 --- !u!82 &3516585707175349773
 AudioSource:
   m_ObjectHideFlags: 0
@@ -162,7 +166,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: 453b8a01546964349865f64a0e7253e1, type: 3}
+  m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
   m_Volume: 0.3
   m_Pitch: 1

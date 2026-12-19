@@ -107,3 +107,4 @@ MonoBehaviour:
   promptHeight: 0
   visibleOnDay: 1
   message: {fileID: 0}
+  readSound: {fileID: 8300000, guid: 4f700250b67862f4689638e9fb7dadbe, type: 3}
