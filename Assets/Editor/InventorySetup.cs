@@ -58,6 +58,10 @@ public static class InventorySetup
                       Type = typeof(SheepFoodItem), Category = ItemCategory.SheepFood, Extra = so => SetBuff(so, SheepBuff.None) },
         new ItemDef { File = "swift_tonic", Name = "Swift Tonic", Description = "You run faster for a while.", MaxStack = 5, Paint = Icon.SwiftTonic,
                       Type = typeof(SwiftTonicItem), Category = ItemCategory.Potion, Extra = so => so.FindProperty("useMessage").stringValue = "Swift!" },
+        new ItemDef { File = "berry_jam", Name = "Berry Jam", Description = "Heals 1 heart", MaxStack = 5, Paint = Icon.BerryJam,
+                      Type = typeof(HealingItem), Category = ItemCategory.Food },
+        new ItemDef { File = "electric_kit", Name = "Electric Kit", Description = "Shocks zombies that hit the pen", MaxStack = 1, Paint = Icon.ElectricKit,
+                      Type = typeof(ElectricKitItem), Category = ItemCategory.Defense },
     };
 
     static void SetPrefab(SerializedObject so, string prefab)
@@ -379,6 +383,37 @@ public static class InventorySetup
         public static void SwiftTonic(Icon i) => Bottle(i, "3fc1d9", "c4f3fb");
         public static void ThickStew(Icon i) => Bowl(i, "9c6b3e", "c79a5a");
         public static void Mush(Icon i) => Bowl(i, "8f8c7a", "6f6c5c");
+
+        public static void BerryJam(Icon i)
+        {
+            i.Rect(5, 1, 10, 1, "e8b878");
+            i.Rect(4, 2, 11, 3, "c9935a");
+            i.Rect(4, 4, 11, 4, "8a5a32");
+            i.Rect(4, 5, 11, 5, "f3d6e0");
+            i.Rect(3, 6, 12, 13, "b3304f");
+            i.Rect(4, 14, 11, 14, "7c1f3a");
+            i.Rect(4, 7, 4, 11, "e8718c");
+            i.Rect(6, 8, 10, 11, "f5e6c8");
+            i.Rect(7, 9, 9, 10, "5a4fb0");
+        }
+
+        public static void ElectricKit(Icon i)
+        {
+            i.Rect(4, 1, 5, 2, "9aa8b8");
+            i.Rect(10, 1, 11, 2, "9aa8b8");
+            i.Rect(2, 3, 13, 13, "2e3440");
+            i.Rect(3, 4, 12, 12, "4a5568");
+            i.Rect(3, 4, 12, 4, "6b7890");
+            i.Rect(2, 11, 13, 13, "c08552");
+            i.Rect(2, 13, 13, 13, "8a5a32");
+            i.Rect(8, 5, 9, 5, "ffe066");
+            i.Rect(7, 6, 8, 6, "ffe066");
+            i.Rect(6, 7, 9, 7, "ffe066");
+            i.Rect(7, 8, 8, 8, "f2c14e");
+            i.Rect(6, 9, 7, 9, "f2c14e");
+            i.Rect(1, 5, 1, 9, "4fb8e8");
+            i.Rect(14, 5, 14, 9, "4fb8e8");
+        }
 
         public static void ExplosiveTreat(Icon i)
         {

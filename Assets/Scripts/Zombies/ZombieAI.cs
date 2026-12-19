@@ -68,6 +68,14 @@ public class ZombieAI : MonoBehaviour
     public bool HasSheep => heldSheep != null;
 
     private float trappedTime;
+    private float knockbackTime;
+    private Vector2 knockbackVelocity;
+
+    public void KnockBack(Vector2 velocity, float seconds)
+    {
+        knockbackVelocity = velocity;
+        knockbackTime = seconds;
+    }
 
     /// <summary>Pins the zombie to the spot. False if it cannot be caught right now.</summary>
     public bool TryTrap(float seconds)
@@ -171,6 +179,13 @@ public class ZombieAI : MonoBehaviour
         if (trappedTime > 0f)
         {
             rb.linearVelocity = Vector2.zero;
+            return;
+        }
+
+        if (knockbackTime > 0f)
+        {
+            knockbackTime -= Time.fixedDeltaTime;
+            rb.linearVelocity = knockbackVelocity;
             return;
         }
 

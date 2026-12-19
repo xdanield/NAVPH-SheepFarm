@@ -53,14 +53,14 @@ public class Gatherable : Interactable
 
     private int harvestsLeft;
     private int pendingAmount;   // co sa nezmestilo do inventara, ostava v objekte
-    private int daysUntilRegrow;
     private float soundTimer;
 
     public ItemData Item => item;
     public bool IsDepleted { get; private set; }
     /// <summary>A ResourceZone decides when this regrows; regrowDays is ignored.</summary>
     public bool RegrowManaged { get; set; }
-    public event Action<Gatherable> Depleted;
+    /// <summary>Mornings since it was depleted. The ResourceZone counts them when it manages the regrowth.</summary>
+    public int DaysDepleted { get; set; }
 
     public override string ActionName => actionName;
     public override float HoldDuration => gatherTime;
@@ -175,7 +175,7 @@ public class Gatherable : Interactable
     private void Deplete()
     {
         IsDepleted = true;
-        daysUntilRegrow = regrowDays;
+        DaysDepleted = 0;
 
         bool hasDepletedSprite = depletedSprite != null;
         if (spriteRenderer != null)
@@ -186,15 +186,19 @@ public class Gatherable : Interactable
 
         if (!hasDepletedSprite || !blockWhenDepleted)
             foreach (var col in colliders) col.enabled = false;
+    }
 
-        Depleted?.Invoke(this);
+    public void RestoreDepleted(int days)
+    {
+        Deplete();
+        DaysDepleted = days;
     }
 
     private void OnPhaseChanged(DayPhase phase)
     {
         if (RegrowManaged || phase != DayPhase.Day || !IsDepleted || regrowDays <= 0) return;
-        daysUntilRegrow--;
-        if (daysUntilRegrow <= 0) TryRegrow();
+        DaysDepleted++;
+        if (DaysDepleted >= regrowDays) TryRegrow();
     }
 
     /// <summary>False if it is not depleted or something is standing in the way (it would get stuck inside).</summary>

@@ -7,6 +7,7 @@ public enum ItemCategory
     SheepFood,
     Potion,
     Defense,
+    Food,
 }
 
 [CreateAssetMenu(menuName = "Baa-ricade/Predmet", fileName = "NovyPredmet", order = 0)]
@@ -34,10 +35,14 @@ public class ItemData : ScriptableObject
                 case ItemCategory.SheepFood: return "Sheep food";
                 case ItemCategory.Potion: return "Potion";
                 case ItemCategory.Defense: return "Defense";
+                case ItemCategory.Food: return "Food";
                 default: return "Material";
             }
         }
     }
 
     public virtual string UsageHint => null;
+
+    /// <summary>Why it can't be crafted now even with the materials. null = it can.</summary>
+    public virtual string CraftBlockedReason(Inventory inventory) => null;
 }

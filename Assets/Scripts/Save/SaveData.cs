@@ -18,6 +18,8 @@ public class SaveData
   public List<FenceSave> fences = new List<FenceSave>();
   public List<SlotSave> cookingStationInput = new List<SlotSave>();
   public List<SlotSave> cookingStationOutput = new List<SlotSave>();
+  public bool electricPen;
+  public List<GatheredSave> gathered = new List<GatheredSave>();
 }
 
 [Serializable]
@@ -35,6 +37,13 @@ public class DefenseSave
   public int health;
   public Vector2 position;
   public bool sprung;
+}
+
+[Serializable]
+public class GatheredSave
+{
+  public Vector2 position;
+  public int days;
 }
 
 [Serializable]

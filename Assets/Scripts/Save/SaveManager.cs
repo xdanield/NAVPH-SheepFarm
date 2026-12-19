@@ -83,6 +83,11 @@ public class SaveManager : MonoBehaviour
     data.cookingStationInput = SaveSlots(cookingStation.InputContainer);
     data.cookingStationOutput = SaveSlots(cookingStation.OutputContainer);
 
+    data.electricPen = ElectricFence.PenIsPowered;
+
+    foreach (Gatherable g in FindObjectsByType<Gatherable>(FindObjectsSortMode.None))
+      if (g.IsDepleted) data.gathered.Add(new GatheredSave { position = g.transform.position, days = g.DaysDepleted });
+
     SaveSystem.Save(data);
   }
 
@@ -153,6 +158,14 @@ public class SaveManager : MonoBehaviour
     LoadSlots(cookingStation.InputContainer, data.cookingStationInput);
     LoadSlots(cookingStation.OutputContainer, data.cookingStationOutput);
 
+    if (data.electricPen) ElectricFence.PowerPen();
+
+    Gatherable[] gatherables = FindObjectsByType<Gatherable>(FindObjectsSortMode.None);
+    foreach (GatheredSave saved in data.gathered)
+    {
+      Gatherable match = System.Array.Find(gatherables, g => !g.IsDepleted && Vector2.Distance(g.transform.position, saved.position) < 0.05f);
+      if (match != null) match.RestoreDepleted(saved.days);
+    }
   }
 
   List<SlotSave> SaveSlots(ItemContainer container)
