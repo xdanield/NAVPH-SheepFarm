@@ -9,7 +9,7 @@ Vyrobi:
     Tools/mapgen/preview.png       nahlad mapy
 
 Rozlozenie (velkost mapy, ohrada, dom, crafting, cesta, zombie pruhy) sa cita z
-Assets/Editor/PlaceholderMapBuilder.cs, aby generator a Unity mali vzdy rovnake cisla.
+Assets/Editor/FarmMapBuilder.cs, aby generator a Unity mali vzdy rovnake cisla.
 
 Terén je vo vrstvach ako v mockupe balika Pixel Crawler: tmava trava ako podklad, cez nu svetla trava
 so zubatymi okrajmi (diery = fleky tmavej travy a hlina), potok s hnedymi brehmi, navrch ozdoby a objekty.
@@ -32,7 +32,7 @@ sys.path.insert(0, str(ROOT / "Tools"))
 import aseprite_io as A  # noqa: E402
 from paint import paint, value_noise  # noqa: E402
 
-CS = ROOT / "Assets" / "Editor" / "PlaceholderMapBuilder.cs"
+CS = ROOT / "Assets" / "Editor" / "FarmMapBuilder.cs"
 OUT_JSON = ART / "Map" / "farm_map.json"
 OUT_GROUND = ART / "Map" / "farm_ground.png"
 OUT_PREVIEW = Path(__file__).resolve().parent / "preview.png"

@@ -41,7 +41,7 @@ public static class ItemSetup
     [MenuItem("Baa-ricade/Nastavit itemy")]
     public static void Setup()
     {
-        PlaceholderMapBuilder.SetupGathering();
+        FarmMapBuilder.SetupGathering();
         var items = InventorySetup.EnsureItems();
         var recipes = EnsureRecipes(items);
 

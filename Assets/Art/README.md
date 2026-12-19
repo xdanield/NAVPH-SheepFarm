@@ -56,7 +56,7 @@ Mapu vymýšľa Python generátor `Tools/mapgen/farm_map.py`. V Unity stačí kl
 - Náhľad bez Unity: `python Tools/mapgen/farm_map.py` uloží aj `Tools/mapgen/preview.png`.
   Iná náhodná mapa: `python Tools/mapgen/farm_map.py --seed 777`.
 - Veľkosť mapy, ohradu, dom, crafting a zombie pruhy berie generátor z konštánt na začiatku
-  `Assets/Editor/PlaceholderMapBuilder.cs`. Stačí ich zmeniť tam.
+  `Assets/Editor/FarmMapBuilder.cs`. Stačí ich zmeniť tam.
 - Ohradu, obranu, dom, crafting a body (spawn, štart, východ) stavia C# ako predtým.
 
 ## Dlaždice, ozdoby a dekorácie (Pixel Crawler)

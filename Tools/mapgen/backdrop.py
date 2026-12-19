@@ -1,6 +1,6 @@
 """
 Background layers behind the farm hill (Assets/Art/Background): distant hills, city, valley.
-The sky stays the placeholder from PlaceholderMapBuilder. Run from anywhere:
+The sky stays the placeholder from FarmMapBuilder. Run from anywhere:
     python Tools/mapgen/backdrop.py          only previews (Tools/mapgen/backdrop_preview_*.png)
     python Tools/mapgen/backdrop.py write    also overwrites the .aseprite files
 Then in Unity: Baa-ricade > Aktualizovat sprity z Aseprite.

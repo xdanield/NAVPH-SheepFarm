@@ -39,7 +39,7 @@ using UnityEngine.Tilemaps;
 ///    ≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈ potok ≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈
 ///    nedostupny pas (kamene, kriky)
 /// </summary>
-public static partial class PlaceholderMapBuilder
+public static partial class FarmMapBuilder
 {
     public const int Width = 64;
     public const int Height = 32;
@@ -173,7 +173,7 @@ public static partial class PlaceholderMapBuilder
         BuildEdges(root.transform);
         PlaceNature(root.transform, map, prefabs);
         PlaceFarm(root.transform, prefabs);
-        SetupFarmLocation(root);  // hranice kamery a vychod na Explore (PlaceholderMapBuilder.Explore.cs)
+        SetupFarmLocation(root);  // hranice kamery a vychod na Explore (FarmMapBuilder.Explore.cs)
         SaveAsMapPrefab(root, FarmMapPrefab);
 
         var back = new GameObject("Backdrop");

@@ -27,7 +27,7 @@ using UnityEngine;
 ///    TTTTTTTTTTTTTTTTTTT cesta TTTTTTTTTTTTTT
 ///                         v na farmu (FarmExit)
 /// </summary>
-public static partial class PlaceholderMapBuilder
+public static partial class FarmMapBuilder
 {
     public const int ExploreWidth = 96;
     public const int ExploreHeight = 64;

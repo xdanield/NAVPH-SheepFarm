@@ -11,7 +11,7 @@ Vyrobi:
     Assets/Art/Map/explore_ground.png  namalovana zem
     Tools/mapgen/explore_preview.png   nahlad
 
-Rozmery a vstup sa citaju z Assets/Editor/PlaceholderMapBuilder.Explore.cs.
+Rozmery a vstup sa citaju z Assets/Editor/FarmMapBuilder.Explore.cs.
 Grafika, noise a malovanie zeme su spolocne s farm_map.py (rovnake dlazdice a pravidla okrajov).
 
 Rozlozenie (pohlad zhora, cesta z farmy prichadza zdola):
@@ -44,7 +44,7 @@ from farm_map import DIRS, LAYERS, GROUND_ORDER, SHADOW_ORDER, DECOR_ORDER, TILE
 from paint import paint
 
 ROOT, ART = F.ROOT, F.ART
-CS = ROOT / "Assets" / "Editor" / "PlaceholderMapBuilder.Explore.cs"
+CS = ROOT / "Assets" / "Editor" / "FarmMapBuilder.Explore.cs"
 OUT_JSON = ART / "Map" / "explore_map.json"
 OUT_GROUND = ART / "Map" / "explore_ground.png"
 OUT_PREVIEW = Path(__file__).resolve().parent / "explore_preview.png"

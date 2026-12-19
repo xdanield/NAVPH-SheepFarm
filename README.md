@@ -14,7 +14,7 @@ Hotová je **placeholder mapa** scény `Farm`. Grafika je dočasná (farebné ko
 - **Menu `Baa-ricade`** v Unity:
   - `Vygenerovat placeholder mapu`: zmaže objekty `Environment` a `Backdrop` a postaví mapu nanovo.
   - `Aktualizovat sprity z Aseprite`: vymení placeholdery za nakreslenú grafiku, mapa ostane.
-- Generátor je [Assets/Editor/PlaceholderMapBuilder.cs](Assets/Editor/PlaceholderMapBuilder.cs). Grafika a návod pre kreslenie sú v [Assets/Art/](Assets/Art/README.md).
+- Generátor je [Assets/Editor/FarmMapBuilder.cs](Assets/Editor/FarmMapBuilder.cs). Grafika a návod pre kreslenie sú v [Assets/Art/](Assets/Art/README.md).
 
 ### Čo je v scéne
 

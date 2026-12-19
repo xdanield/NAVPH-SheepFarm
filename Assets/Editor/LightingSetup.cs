@@ -92,7 +92,7 @@ public static class LightingSetup
 
         dn.SetNight(0f);
         // Az po SetNight: prefab ma farby svetiel ako cez den (preview = 0), takze v scene nevzniknu overrides.
-        if (savePrefab) PlaceholderMapBuilder.SaveAsMapPrefab(root, PlaceholderMapBuilder.LightingPrefab);
+        if (savePrefab) FarmMapBuilder.SaveAsMapPrefab(root, FarmMapBuilder.LightingPrefab);
         return dn;
     }
 

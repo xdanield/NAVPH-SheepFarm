@@ -16,7 +16,7 @@ using UnityEngine;
 /// Kym nie je nakresleny, pouzije sa placeholder. Baa-ricade > Aktualizovat sprity z Aseprite
 /// ho po nakresleni napoji (rovnako ako plny sprite).
 /// </summary>
-public static partial class PlaceholderMapBuilder
+public static partial class FarmMapBuilder
 {
     const string PlayerPrefabPath = "Assets/Prefabs/Player.prefab";
 
