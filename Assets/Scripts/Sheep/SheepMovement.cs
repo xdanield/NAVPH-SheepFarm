@@ -15,6 +15,7 @@ public class SheepMovement : MonoBehaviour
 
   [SerializeField] private float minSoundDelay = 5f;
   [SerializeField] private float maxSoundDelay = 60f;
+  [SerializeField] private AudioClip[] sheepSounds;
   private float soundTimer;
 
   private Rigidbody2D rb;
@@ -107,7 +108,10 @@ public class SheepMovement : MonoBehaviour
 
   public void Bleat()
   {
-    if (audioSource != null && audioSource.volume > 0f) audioSource.Play();
+    if (audioSource != null && audioSource.volume > 0f)
+    {
+      audioSource.PlayOneShot(sheepSounds[Random.Range(0, sheepSounds.Length)]);
+    }
   }
   void Awake()
   {
@@ -121,11 +125,9 @@ public class SheepMovement : MonoBehaviour
     animator = GetComponent<Animator>();
 
     float randomVolume = Random.Range(0.1f, 0.2f);
-    float randomPitch = Random.Range(0.8f, 1.15f);
     bool mute = Random.value < 0.25f;
 
     audioSource.volume = mute ? 0f : randomVolume;
-    audioSource.pitch = randomPitch;
 
     PickRandomDirection();
     directionChangeTimer = directionChangeInterval;
@@ -187,7 +189,7 @@ public class SheepMovement : MonoBehaviour
     soundTimer -= Time.deltaTime;
     if (soundTimer <= 0)
     {
-      audioSource.Play();
+      Bleat();
       soundTimer = Random.Range(minSoundDelay, maxSoundDelay);
     }
   }

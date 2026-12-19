@@ -10,11 +10,13 @@ public class ButtonHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerEx
 
   public void OnPointerEnter(PointerEventData eventData)
   {
+    if (hoverFlowers == null) return;
     hoverFlowers.enabled = true;
   }
 
   public void OnPointerExit(PointerEventData eventData)
   {
+    if (hoverFlowers == null) return;
     hoverFlowers.enabled = false;
   }
 }

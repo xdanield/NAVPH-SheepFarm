@@ -53,6 +53,12 @@ public class PlayerAttack : MonoBehaviour
         spriteRenderer.sortingOrder = swinging ? 1 : 0;
     }
 
+    public float GetCooldownLeft()
+    {
+        if (cooldownTimer <= 0f) return 0f;
+        return cooldownTimer / cooldown;
+    }
+
     private void Attack()
     {
         Collider2D[] hits = Physics2D.OverlapCircleAll(GetHitCenter(), attackRadius, enemyLayers);

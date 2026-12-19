@@ -45,6 +45,8 @@ public class CameraFollow : MonoBehaviour
         boundsMax = max;
     }
 
+    public void SetTarget(Transform newTarget) => target = newTarget;
+
     void LateUpdate()
     {
         if (target == null) return;

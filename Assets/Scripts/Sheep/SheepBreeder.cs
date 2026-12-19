@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using System.Collections.Generic;
 
 public class SheepBreeder : MonoBehaviour
@@ -16,6 +17,7 @@ public class SheepBreeder : MonoBehaviour
   public List<Transform> sheep = new List<Transform>();
   private int lastBreedingDay = -1;
   private bool gameWon;
+  private bool cutsceneStarted;
   public int BornThisNight { get; private set; }
   public GameObject SheepPrefab => sheepPrefab;
 
@@ -86,11 +88,34 @@ public class SheepBreeder : MonoBehaviour
 
     UpdateSheepList();
 
-    if (sheep.Count >= 100)
+    if (sheep.Count >= 100) StartVictory();
+  }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+  void Update()
+  {
+    if (Keyboard.current != null && Keyboard.current.vKey.wasPressedThisFrame)
     {
-      gameWon = true;
-      Time.timeScale = 0f;
+      UpdateSheepList();
+      StartVictory();
     }
+  }
+#endif
+
+  private void StartVictory()
+  {
+    if (gameWon || cutsceneStarted) return;
+
+    cutsceneStarted = true;
+    VictoryCutscene cutscene = FindFirstObjectByType<VictoryCutscene>();
+    if (cutscene != null) cutscene.Play(sheep, ShowWin);
+    else ShowWin();
+  }
+
+  private void ShowWin()
+  {
+    gameWon = true;
+    Time.timeScale = 0f;
   }
 
   private static bool IsInLove(Transform s)
@@ -131,16 +156,6 @@ public class SheepBreeder : MonoBehaviour
     foreach (GameObject sheepGO in sheepGameObjects)
     {
       sheep.Add(sheepGO.transform);
-    }
-  }
-
-  void OnGUI()
-  {
-    /*GUI.Label(new Rect(10, 50, 200, 20), "Sheep: " + sheep.Count);*/
-    
-    if (gameWon)
-    {
-      GUI.Label(new Rect(10, 70, 200, 20), "You Won!");
     }
   }
 }

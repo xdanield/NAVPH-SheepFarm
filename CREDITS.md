@@ -17,5 +17,11 @@
 - The Creep - Ruskerdax | https://opengameart.org/content/the-creep
 - Dark Cavern Ambient - Paul Wortmann | https://opengameart.org/content/dark-cavern-ambient
 
+**Victory**
+- Victory Fanfare Short - cynicmusic | https://opengameart.org/content/victory-fanfare-short
+
 ## Fonts
 - https://www.dafont.com/vcr-osd-mono.font
+
+## Art
+- Paper, blood, letter | https://lcskeleton.itch.io/pixelpaper
