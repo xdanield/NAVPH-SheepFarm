@@ -218,6 +218,7 @@ MonoBehaviour:
   - {fileID: 8300000, guid: cbdc737aee7180243be335072342cf14, type: 3}
   groanVolume: 1
   hitVolume: 0.5
+  deathClip: {fileID: 8300000, guid: e446c556ace40e04eaea613db2cc91e0, type: 3}
 --- !u!114 &8680153173830010621
 MonoBehaviour:
   m_ObjectHideFlags: 0

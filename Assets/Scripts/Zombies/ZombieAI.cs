@@ -137,7 +137,20 @@ public class ZombieAI : MonoBehaviour
     void OnEnable()
     {
         health.Damaged += OnDamaged;
+        health.Died += OnDied;
         zombieCount++;
+    }
+
+    [SerializeField] private AudioClip deathClip;
+    private float deathVolume = 0.6f;
+
+    private void OnDied()
+    {
+        ZombieCorpse.Spawn(spriteRenderer);
+        if (deathClip != null)
+        {
+            AudioSource.PlayClipAtPoint(deathClip, transform.position, deathVolume);
+        }
     }
 
     private void OnDamaged(int currentHealth)
@@ -262,6 +275,7 @@ public class ZombieAI : MonoBehaviour
             heldSheep = null;
         }
         health.Damaged -= OnDamaged;
+        health.Died -= OnDied;
         zombieCount--;
     }
 
