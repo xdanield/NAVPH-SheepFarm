@@ -211,10 +211,13 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 6fe7573abaa4aad4db83cb25c4215ef0, type: 3}
   - {fileID: 8300000, guid: fdb12c2d502cdb64180f864f76792d1e, type: 3}
   - {fileID: 8300000, guid: d404202b3d7156949a91e1a7f2860a48, type: 3}
+  - {fileID: 8300000, guid: 3c1ac1aedf8a59242b9fb3811ac7c911, type: 3}
   hitClips:
   - {fileID: 8300000, guid: 50c9dfc44a7ccac47a4a692eb7b81e8d, type: 3}
   - {fileID: 8300000, guid: baf150ce7a9ff5844b8b6395e9552924, type: 3}
   - {fileID: 8300000, guid: cbdc737aee7180243be335072342cf14, type: 3}
+  groanVolume: 1
+  hitVolume: 0.5
 --- !u!114 &8680153173830010621
 MonoBehaviour:
   m_ObjectHideFlags: 0

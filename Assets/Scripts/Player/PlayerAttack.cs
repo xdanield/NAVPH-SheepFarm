@@ -69,7 +69,7 @@ public class PlayerAttack : MonoBehaviour
             Health health = hit.GetComponentInParent<Health>();
             if (health != null && alreadyHit.Add(health))
             {
-                health.TakeDamage(damage);
+                health.TakeDamage(damage, true);
             }
         }
     }

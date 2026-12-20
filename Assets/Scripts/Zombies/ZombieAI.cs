@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 public class ZombieAI : MonoBehaviour
 {
@@ -57,10 +58,29 @@ public class ZombieAI : MonoBehaviour
     [Header("Audio")]
     [SerializeField] private AudioClip[] groanClips;
     [SerializeField] private AudioClip[] hitClips;
+    [SerializeField] private float groanVolume = 1f;
+    [SerializeField] private float hitVolume = 0.4f;
     private float groanTimer;
     private float minGroanDelay = 5f;
     private float maxGroanDelay = 25f;
     private Health health;
+
+    private const float SoundWindow = 1f;
+    private const int MaxHitSoundsPerWindow = 3;
+    private const int MaxGroanSoundsPerWindow = 4;
+    private static readonly Queue<float> recentHitSounds = new Queue<float>();
+    private static readonly Queue<float> recentGroanSounds = new Queue<float>();
+
+    private static bool TryReserveSound(Queue<float> recent, int max)
+    {
+        float now = Time.unscaledTime;
+        while (recent.Count > 0 && (now - recent.Peek() > SoundWindow || recent.Peek() > now))
+            recent.Dequeue();
+
+        if (recent.Count >= max) return false;
+        recent.Enqueue(now);
+        return true;
+    }
 
     public bool IsFree => !zombieSheep && isActiveAndEnabled && !HasSheep;
 
@@ -107,9 +127,10 @@ public class ZombieAI : MonoBehaviour
 
     private void OnDamaged(int currentHealth)
     {
+        if (!health.LastDamageFromPlayer && !TryReserveSound(recentHitSounds, MaxHitSoundsPerWindow)) return;
         AudioClip clip = hitClips[Random.Range(0, hitClips.Length)];
         audioSource.pitch = Random.Range(0.9f, 1.1f);
-        audioSource.PlayOneShot(clip);
+        audioSource.PlayOneShot(clip, hitVolume);
     }
 
     void Start()
@@ -165,12 +186,14 @@ public class ZombieAI : MonoBehaviour
     private void UpdateGroanSound()
     {
         groanTimer -= Time.deltaTime;
-        if (groanTimer > 0f) return;
+        if (groanTimer > 0f || groanClips.Length == 0) return;
+
+        groanTimer = Random.Range(minGroanDelay, maxGroanDelay);
+        if (!TryReserveSound(recentGroanSounds, MaxGroanSoundsPerWindow)) return;
 
         AudioClip clip = groanClips[Random.Range(0, groanClips.Length)];
         audioSource.pitch = Random.Range(0.9f, 1.1f);
-        audioSource.PlayOneShot(clip);
-        groanTimer = Random.Range(minGroanDelay, maxGroanDelay);
+        audioSource.PlayOneShot(clip, groanVolume);
     }
 
 

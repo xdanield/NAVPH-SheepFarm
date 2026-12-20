@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 public class SheepMovement : MonoBehaviour
 {
@@ -34,6 +35,22 @@ public class SheepMovement : MonoBehaviour
 
   public bool IsFleeing => isFleeing;
   public bool IsCharging => charging;
+
+  private const float SoundWindow = 1f;
+  private const int MaxSoundsPerWindow = 4;
+  private static readonly Queue<float> recentSounds = new Queue<float>();
+
+  private static bool TryReserveSound(Queue<float> recent, int maxPerWindow)
+  {
+    float now = Time.time;
+    while (recent.Count > 0 && now - recent.Peek() > SoundWindow || recent.Peek() > now)
+    {
+      recent.Dequeue();
+    }
+    if (recent.Count >= maxPerWindow) return false;
+    recent.Enqueue(now);
+    return true;
+  }
 
   void OnEnable() => Location.Changed += OnLocationChanged;
   void OnDisable() => Location.Changed -= OnLocationChanged;
@@ -189,8 +206,9 @@ public class SheepMovement : MonoBehaviour
     soundTimer -= Time.deltaTime;
     if (soundTimer <= 0)
     {
-      Bleat();
       soundTimer = Random.Range(minSoundDelay, maxSoundDelay);
+      if (!TryReserveSound(recentSounds, MaxSoundsPerWindow)) return;
+      Bleat();
     }
   }
 

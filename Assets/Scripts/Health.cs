@@ -25,10 +25,13 @@ public class Health : MonoBehaviour
         CurrentHealth = Mathf.Clamp(health, 0, maxHealth);
     }
 
-    public void TakeDamage(int damage)
+    public bool LastDamageFromPlayer { get; private set; }
+
+    public void TakeDamage(int damage, bool fromPlayer = false)
     {
         if (IsDead || damage <= 0) return;
 
+        LastDamageFromPlayer = fromPlayer;
         CurrentHealth -= damage;
         if (CurrentHealth < 0)
             CurrentHealth = 0;

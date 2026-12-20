@@ -11,7 +11,7 @@ public class VictoryCutscene : MonoBehaviour
   [SerializeField] private float walkTime = 7f;
   [SerializeField] private float zoom = 7f;
   [SerializeField] private AudioClip victoryTrack;
-  [SerializeField, Range(0f, 1f)] private float victoryVolume = 0.6f;
+  [SerializeField, Range(0f, 1f)] private float victoryVolume = 0.4f;
   [SerializeField] private GameObject victoryScreen;
 
   private bool playing;
