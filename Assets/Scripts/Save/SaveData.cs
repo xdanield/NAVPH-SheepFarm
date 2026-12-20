@@ -21,6 +21,7 @@ public class SaveData
   public bool electricPen;
   public List<GatheredSave> gathered = new List<GatheredSave>();
   public List<int> readLetters = new List<int>();
+  public List<string> knownRecipes = new List<string>();
 }
 
 [Serializable]

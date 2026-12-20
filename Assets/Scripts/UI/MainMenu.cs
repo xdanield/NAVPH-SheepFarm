@@ -26,6 +26,7 @@ public class MainMenu : MonoBehaviour
   public void onNewGameClicked()
   {
     SaveSystem.DeleteSave();
+    RecipeBook.Clear();
     SaveSystem.LoadOnNextScene = false;
     Time.timeScale = 1f;
     SceneManager.LoadScene("Farm");

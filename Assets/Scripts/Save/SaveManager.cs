@@ -7,6 +7,7 @@ public class SaveManager : MonoBehaviour
 {
   private DayNightCycle cycle;
   [SerializeField] private List<ItemData> allItems = new List<ItemData>();
+  [SerializeField] private List<Recipe> allRecipes = new List<Recipe>();
 
   void Start()
   {
@@ -97,6 +98,7 @@ public class SaveManager : MonoBehaviour
       if (g.IsDepleted) data.gathered.Add(new GatheredSave { position = g.transform.position, days = g.DaysDepleted });
 
     data.readLetters = new List<int>(Letter.ReadDays);
+    data.knownRecipes = new List<string>(RecipeBook.KnownNames);
 
     SaveSystem.Save(data);
   }
@@ -176,6 +178,8 @@ public class SaveManager : MonoBehaviour
       Gatherable match = System.Array.Find(gatherables, g => !g.IsDepleted && Vector2.Distance(g.transform.position, saved.position) < 0.05f);
       if (match != null) match.RestoreDepleted(saved.days);
     }
+
+    RecipeBook.Restore(data.knownRecipes, allRecipes);
 
     Letter.ReadDays.AddRange(data.readLetters);
     foreach (Letter letter in FindObjectsByType<Letter>(FindObjectsSortMode.None))

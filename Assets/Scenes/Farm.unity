@@ -7028,6 +7028,13 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 02c0a1f415f3fb64296084fb39e14d34, type: 2}
   - {fileID: 11400000, guid: e5c5947fb88d47458a3dd32dbd679957, type: 2}
   - {fileID: 11400000, guid: 815fa15e053445e1b7d6f3ab16a9f983, type: 2}
+  allRecipes:
+  - {fileID: 11400000, guid: 1413f1860b884d409f689f1cffcd5549, type: 2}
+  - {fileID: 11400000, guid: 2632a37be8811c643b8b739d622a3668, type: 2}
+  - {fileID: 11400000, guid: 87de416c136b6a241a349608306c23b7, type: 2}
+  - {fileID: 11400000, guid: 1abf7236e1bfa984eabce0397d518e97, type: 2}
+  - {fileID: 11400000, guid: 1c3198ee12581fb4189138f67b72dc4f, type: 2}
+  - {fileID: 11400000, guid: b041b3a2b9618d04e881978b18e1ea90, type: 2}
 --- !u!114 &1479441219
 MonoBehaviour:
   m_ObjectHideFlags: 0
