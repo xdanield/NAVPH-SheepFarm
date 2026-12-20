@@ -427,3 +427,4 @@ MonoBehaviour:
   standDownDelay: 1.5
   lookInterval: 0.2
   muzzleColor: {r: 1, g: 0.85, b: 0.4, a: 1}
+  standingSprite: {fileID: -294200339987805931, guid: 451f08532d6d56044b5fda0281a838d6, type: 3}

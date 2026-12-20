@@ -30,6 +30,8 @@ public static class RecipeBook
             if (r != null && wanted.Contains(r.name)) known.Add(r);
     }
 
+    public static void Clear() => known.Clear();
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetOnPlay()
     {
