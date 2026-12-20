@@ -41,7 +41,7 @@ Hrateľné jadro hry. Stačí placeholder grafika. Poradie je zhruba také, v ak
 - [x] **P2-05 Návrat pred nocou** – kto nie je doma, zobudí sa na farme a stratí polovicu batohu
 - [x] **P2-06 Opravy (R)** – plot a ohrada za drevo
 - [x] **P2-07 Obtiažnosť** – zombie +5 % HP a dmg každú noc
-- [ ] **P2-08 Rozmiestnenie zdrojov** – bežné blízko, vzácne ďaleko; na štarte pár plotov a bodcov
+- [x] **P2-08 Rozmiestnenie zdrojov** – bežné blízko, vzácne ďaleko; na štarte pár plotov a bodcov
 - [x] **P2-09 Varovanie útoku** – červený výkričník na ľavom okraji
 - [x] **P2-10 Grafika postáv** – hráčka, ovca, zombie, zombie ovca + animácie
 - [x] **P2-11 Tileset** – farma, les, lúky, stromy, kamene
@@ -54,12 +54,12 @@ Hrateľné jadro hry. Stačí placeholder grafika. Poradie je zhruba také, v ak
 - [x] **P3-01 Padajúci kmeň** – 3 drevo + 1 vlákno, 50 dmg v rade
 - [x] **P3-02 Pasca na zombie** – 2 šrot, drží zombie 4 s
 - [x] **P3-03 Výbušná pochúťka** – ovca vybuchne pri zombie
-- [ ] **P3-04 Vylepšenie ohrady** – elektrický šok, nájdené v lese
-- [ ] **P3-05 Opustené stavby** – šrot a strelný prach
+- [x] **P3-04 Vylepšenie ohrady** – elektrický šok, nájdené v lese
+- [x] **P3-05 Opustené stavby** – šrot a strelný prach
 - [x] **P3-06 Noc a svetlá** – tma, svetlo okolo farmy
 - [x] **P3-07 Animácia odnášania oviec**
 - [x] **P3-08 Záverečná scéna** – stádo zaženie hordu
-- [ ] **P3-09 Presun a otáčanie obrany**
+- [ ] **~~P3-09 Presun a otáčanie obrany~~**
 - [x] **P3-10 Zvuky a hudba**
 - [x] **P3-11 Options** – hlasitosť, ovládanie, fullscreen
 - [x] **P3-12 Posteľ** – preskočenie dňa
