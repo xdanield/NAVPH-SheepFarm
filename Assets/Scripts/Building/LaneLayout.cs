@@ -7,6 +7,9 @@ public class LaneLayout : MonoBehaviour
     [SerializeField] private int spawnColumn = -4;
     [SerializeField] private float walkHeight = 0.5f;
 
+    [SerializeField] private float rightEdgeX = 63.5f;
+
+    public float RightEdgeX => rightEdgeX;
     public int Lanes => lanes;
     public int Columns => columns;
     public Grid Grid => GetComponent<Grid>();

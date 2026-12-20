@@ -179,6 +179,12 @@ public class ZombieAI : MonoBehaviour
             return;
         }
 
+        if (transform.position.x >= laneLayout.RightEdgeX)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
         Think();
         separation = GetSeparation();
 
