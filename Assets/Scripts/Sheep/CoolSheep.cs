@@ -24,35 +24,6 @@ public class CoolSheep : MonoBehaviour
 
     const float PixelSize = 1f / 16f;
 
-    // Standing pose, facing right: shades, pistol in the front hooves. The pivot column sits under the body's middle.
-    static readonly string[] StandingRows =
-    {
-        "......aaa...........",
-        ".....acca...........",
-        "...aaacccaaaa.......",
-        "..abbaddddddda......",
-        "..abddddddddddaa....",
-        "...ahhhhhhhhhhhha...",
-        "...adhwhhhdhwhhha...",
-        "...addhhhddhhhhda...",
-        "...addddddddddddia..",
-        "....adddddddddiia...",
-        "....aaadddddaaa.....",
-        "..aacceaaaaaecaa....",
-        ".acceccccecccca.....",
-        ".accccceccccccaaaaaa",
-        ".acceccccccaaammmmma",
-        ".accccecccccaaggggga",
-        ".accecccccccaggaaaaa",
-        ".acccccecccaagga....",
-        ".acceccccccccaaa....",
-        ".acccceccecca.......",
-        "..acceccccca........",
-        "..aeeeeeeeea........",
-        "...aaeaaeaa.........",
-        "....aa..aa..........",
-        "....aa..aa..........",
-    };
     const int PivotColumn = 7;
     // In pixels from the bottom-left of StandingRows.
     static readonly Vector2 MuzzlePixel = new Vector2(20f, 10f);
@@ -60,7 +31,7 @@ public class CoolSheep : MonoBehaviour
     static readonly Vector2 GlintPixel = new Vector2(6.5f, 18.5f);
 
     private static readonly List<Collider2D> nearby = new List<Collider2D>();
-    private static Sprite standingSprite;
+    [SerializeField] private Sprite standingSprite;
 
     private SheepMovement movement;
     private SheepBuffs buffs;
@@ -173,7 +144,7 @@ public class CoolSheep : MonoBehaviour
         movement.enabled = false;
         rb.linearVelocity = Vector2.zero;
         if (animator != null) animator.enabled = false;
-        sprite.sprite = StandingSprite(GroundY);
+        sprite.sprite = standingSprite;
         fireTimer = drawTime;
         PixelFx.Spawn(PixelFx.Sparkle, PixelToWorld(GlintPixel), Vector2.zero, Color.white, 0.4f, sprite);
     }
@@ -214,32 +185,6 @@ public class CoolSheep : MonoBehaviour
         var local = new Vector3(FacingLeft ? -x : x, GroundY + pixel.y * PixelSize, 0f);
         return transform.TransformPoint(local);
     }
-
-    // Shared by all sheep; the feet line up with the bottom of the four-legged sprite.
-    private static Sprite StandingSprite(float groundY)
-    {
-        if (standingSprite != null) return standingSprite;
-        int w = StandingRows[0].Length;
-        int h = StandingRows.Length;
-        var pivot = new Vector2((float)PivotColumn / w, -groundY / (h * PixelSize));
-        standingSprite = PixelFx.Paint(StandingRows, StandingColor, pivot);
-        return standingSprite;
-    }
-
-    private static Color StandingColor(char c) => c switch
-    {
-        'a' => new Color32(0x1e, 0x1d, 0x39, 0xff),   // outline
-        'b' => new Color32(0x5b, 0x5a, 0x60, 0xff),   // ear
-        'c' => new Color32(0xff, 0xff, 0xff, 0xff),   // wool
-        'e' => new Color32(0xeb, 0xed, 0xe9, 0xff),   // wool shade
-        'd' => new Color32(0x8a, 0x87, 0x94, 0xff),   // face
-        'i' => new Color32(0x4a, 0x4f, 0x66, 0xff),   // nose
-        'h' => new Color32(0x11, 0x10, 0x18, 0xff),   // shades
-        'w' => new Color32(0xff, 0xff, 0xff, 0xff),   // shades glint
-        'g' => new Color32(0x3a, 0x3a, 0x44, 0xff),   // pistol
-        'm' => new Color32(0x7a, 0x7a, 0x86, 0xff),   // pistol highlight
-        _ => Color.magenta,
-    };
 
     void OnDrawGizmosSelected()
     {

@@ -49,10 +49,11 @@ public class SheepBuffs : MonoBehaviour
 
     static readonly string[] Shades =
     {
-        "hhhwhh",
-        "..hhhh",
+        "hhhhhhh",
+        "..hwhh.",
+        "...hh.."
     };
-    static readonly Vector2Int ShadesOrigin = new Vector2Int(14, 10);
+    static readonly Vector2Int ShadesOrigin = new Vector2Int(14, 8);
 
     private readonly HashSet<SheepBuff> buffs = new HashSet<SheepBuff>();
     private SpriteRenderer sprite;
