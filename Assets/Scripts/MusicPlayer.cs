@@ -20,6 +20,9 @@ public class MusicPlayer : MonoBehaviour
     audioSource = GetComponent<AudioSource>();
     volume = audioSource.volume;
 
+    foreach (AudioClip clip in dayTracks) clip.LoadAudioData();
+    foreach (AudioClip clip in nightTracks) clip.LoadAudioData();
+
     cycle = FindFirstObjectByType<DayNightCycle>();
     cycle.PhaseChanged += OnPhaseChanged;
 

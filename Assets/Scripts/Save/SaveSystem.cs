@@ -1,4 +1,5 @@
 using System.IO;
+using System.Threading.Tasks;
 using UnityEngine;
 
 public static class SaveSystem
@@ -13,8 +14,9 @@ public static class SaveSystem
   
   public static void Save(SaveData data)
   {
-    string json = JsonUtility.ToJson(data, true);
-    File.WriteAllText(FilePath, json);
+    string json = JsonUtility.ToJson(data);
+    string path = FilePath;
+    Task.Run(() => File.WriteAllText(path, json));
     Debug.Log("Game saved to " + FilePath);
   }
 

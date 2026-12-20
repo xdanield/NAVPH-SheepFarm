@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections;
 using System.Collections.Generic;
 
 [DefaultExecutionOrder(100)]
@@ -27,7 +28,13 @@ public class SaveManager : MonoBehaviour
 
   void OnPhaseChanged(DayPhase phase)
   {
-    if (phase == DayPhase.Day) SaveGame();
+    if (phase == DayPhase.Day) StartCoroutine(SaveLater());
+  }
+
+  IEnumerator SaveLater()
+  {
+    yield return new WaitForSeconds(1f);
+    SaveGame();
   }
 
   void SaveGame()
