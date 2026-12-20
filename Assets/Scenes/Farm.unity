@@ -6831,6 +6831,7 @@ GameObject:
   - component: {fileID: 1479441220}
   - component: {fileID: 1479441221}
   - component: {fileID: 1479441222}
+  - component: {fileID: 1372798707}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: GameController
@@ -12183,3 +12184,17 @@ SceneRoots:
   - {fileID: 894222424}
   - {fileID: 1225301668}
   - {fileID: 931889780}
+--- !u!114 &1372798707
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1479441207}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca739f8bc66041208ec264924750c02f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BuildHint
+  hintText: 'Left click: place'
+  heightAboveBottom: 38
