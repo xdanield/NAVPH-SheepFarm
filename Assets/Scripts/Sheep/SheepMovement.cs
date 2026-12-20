@@ -1,5 +1,4 @@
 using UnityEngine;
-using System.Collections.Generic;
 
 public class SheepMovement : MonoBehaviour
 {
@@ -36,24 +35,31 @@ public class SheepMovement : MonoBehaviour
   public bool IsFleeing => isFleeing;
   public bool IsCharging => charging;
 
-  private const float SoundWindow = 1f;
-  private const int MaxSoundsPerWindow = 4;
-  private static readonly Queue<float> recentSounds = new Queue<float>();
+  private static float nextBleatAllowed;
+  private static int sheepCount;
 
-  private static bool TryReserveSound(Queue<float> recent, int maxPerWindow)
+  private static bool TryReserveSound()
   {
     float now = Time.time;
-    while (recent.Count > 0 && now - recent.Peek() > SoundWindow || recent.Peek() > now)
-    {
-      recent.Dequeue();
-    }
-    if (recent.Count >= maxPerWindow) return false;
-    recent.Enqueue(now);
+    if (nextBleatAllowed > now + 6f) nextBleatAllowed = 0f;
+    if (now < nextBleatAllowed) return false;
+
+    float gap = Mathf.Lerp(3f, 1.2f, sheepCount / 100f);
+    nextBleatAllowed = now + gap * Random.Range(0.8f, 1.4f);
     return true;
   }
 
-  void OnEnable() => Location.Changed += OnLocationChanged;
-  void OnDisable() => Location.Changed -= OnLocationChanged;
+  void OnEnable()
+  {
+    Location.Changed += OnLocationChanged;
+    sheepCount++;
+  }
+
+  void OnDisable()
+  {
+    Location.Changed -= OnLocationChanged;
+    sheepCount--;
+  }
 
   private void OnLocationChanged(Location location)
   {
@@ -207,7 +213,7 @@ public class SheepMovement : MonoBehaviour
     if (soundTimer <= 0)
     {
       soundTimer = Random.Range(minSoundDelay, maxSoundDelay);
-      if (!TryReserveSound(recentSounds, MaxSoundsPerWindow)) return;
+      if (!TryReserveSound()) return;
       Bleat();
     }
   }

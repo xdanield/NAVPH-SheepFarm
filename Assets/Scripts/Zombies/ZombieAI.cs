@@ -65,20 +65,31 @@ public class ZombieAI : MonoBehaviour
     private float maxGroanDelay = 25f;
     private Health health;
 
-    private const float SoundWindow = 1f;
-    private const int MaxHitSoundsPerWindow = 3;
-    private const int MaxGroanSoundsPerWindow = 4;
-    private static readonly Queue<float> recentHitSounds = new Queue<float>();
-    private static readonly Queue<float> recentGroanSounds = new Queue<float>();
+    private const float HitSoundChance = 0.4f;
+    private const int MaxHitSoundsAtOnce = 3;
+    private static readonly List<float> hitSoundEndTimes = new List<float>();
 
-    private static bool TryReserveSound(Queue<float> recent, int max)
+    private static bool TryReserveHitSound(AudioClip clip)
     {
-        float now = Time.unscaledTime;
-        while (recent.Count > 0 && (now - recent.Peek() > SoundWindow || recent.Peek() > now))
-            recent.Dequeue();
+        float now = Time.time;
+        hitSoundEndTimes.RemoveAll(end => end <= now || end > now + 10f);
 
-        if (recent.Count >= max) return false;
-        recent.Enqueue(now);
+        if (hitSoundEndTimes.Count >= MaxHitSoundsAtOnce) return false;
+        hitSoundEndTimes.Add(now + clip.length);
+        return true;
+    }
+
+    private static float nextGroanAllowed;
+    private static int zombieCount;
+
+    private static bool TryReserveGroan()
+    {
+        float now = Time.time;
+        if (nextGroanAllowed > now + 6f) nextGroanAllowed = 0f;
+        if (now < nextGroanAllowed) return false;
+
+        float gap = Mathf.Lerp(3f, 1.5f, zombieCount / 30f);
+        nextGroanAllowed = now + gap * Random.Range(0.8f, 1.4f);
         return true;
     }
 
@@ -123,12 +134,17 @@ public class ZombieAI : MonoBehaviour
     }
 
     void Awake() { health = GetComponent<Health>(); }
-    void OnEnable() { health.Damaged += OnDamaged; }
+    void OnEnable()
+    {
+        health.Damaged += OnDamaged;
+        zombieCount++;
+    }
 
     private void OnDamaged(int currentHealth)
     {
-        if (!health.LastDamageFromPlayer && !TryReserveSound(recentHitSounds, MaxHitSoundsPerWindow)) return;
+        if (!health.LastDamageFromPlayer && Random.value > HitSoundChance) return;
         AudioClip clip = hitClips[Random.Range(0, hitClips.Length)];
+        if (!health.LastDamageFromPlayer && !TryReserveHitSound(clip)) return;
         audioSource.pitch = Random.Range(0.9f, 1.1f);
         audioSource.PlayOneShot(clip, hitVolume);
     }
@@ -189,7 +205,7 @@ public class ZombieAI : MonoBehaviour
         if (groanTimer > 0f || groanClips.Length == 0) return;
 
         groanTimer = Random.Range(minGroanDelay, maxGroanDelay);
-        if (!TryReserveSound(recentGroanSounds, MaxGroanSoundsPerWindow)) return;
+        if (!TryReserveGroan()) return;
 
         AudioClip clip = groanClips[Random.Range(0, groanClips.Length)];
         audioSource.pitch = Random.Range(0.9f, 1.1f);
@@ -240,6 +256,7 @@ public class ZombieAI : MonoBehaviour
             heldSheep = null;
         }
         health.Damaged -= OnDamaged;
+        zombieCount--;
     }
 
     private void Think()

@@ -14,6 +14,10 @@ public class SheepBreeder : MonoBehaviour
   [SerializeField] private float lambSpawnRadius = 1f;
   [SerializeField] private string sheepTag = "Sheep";
 
+  [SerializeField] private int startingSheep = 10;
+  [SerializeField] private Transform pen;
+  [SerializeField] private float spawnMargin = 1.5f;
+
   public List<Transform> sheep = new List<Transform>();
   private int lastBreedingDay = -1;
   private bool gameWon;
@@ -29,6 +33,7 @@ public class SheepBreeder : MonoBehaviour
     }
 
     dayNightCycle.PhaseChanged += OnPhaseChanged;
+    SpawnStartingFlock();
     UpdateSheepList();
   }
 
@@ -156,6 +161,28 @@ public class SheepBreeder : MonoBehaviour
     foreach (GameObject sheepGO in sheepGameObjects)
     {
       sheep.Add(sheepGO.transform);
+    }
+  }
+
+  private Bounds GetPenInterior()
+  {
+    Collider2D[] parts = pen.GetComponentsInChildren<Collider2D>();
+    Bounds b = parts[0].bounds;
+    foreach (Collider2D c in parts) b.Encapsulate(c.bounds);
+    b.Expand(-2f * spawnMargin);
+    return b;
+  }
+
+  private void SpawnStartingFlock()
+  {
+    Bounds b = GetPenInterior();
+    for (int i = 0; i < startingSheep; i++)
+    {
+      Vector3 pos = new Vector3(
+          Random.Range(b.min.x, b.max.x),
+          Random.Range(b.min.y, b.max.y),
+          0f);
+      Instantiate(sheepPrefab, pos, Quaternion.identity);
     }
   }
 }
