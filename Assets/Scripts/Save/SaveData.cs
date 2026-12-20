@@ -20,6 +20,7 @@ public class SaveData
   public List<SlotSave> cookingStationOutput = new List<SlotSave>();
   public bool electricPen;
   public List<GatheredSave> gathered = new List<GatheredSave>();
+  public List<int> readLetters = new List<int>();
 }
 
 [Serializable]

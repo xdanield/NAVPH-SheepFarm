@@ -11,6 +11,7 @@ public class SaveManager : MonoBehaviour
   void Start()
   {
     cycle = FindFirstObjectByType<DayNightCycle>();
+    Letter.ReadDays.Clear();
 
     if (SaveSystem.LoadOnNextScene && SaveSystem.HasSave())
       LoadGame();
@@ -95,6 +96,8 @@ public class SaveManager : MonoBehaviour
     foreach (Gatherable g in FindObjectsByType<Gatherable>(FindObjectsSortMode.None))
       if (g.IsDepleted) data.gathered.Add(new GatheredSave { position = g.transform.position, days = g.DaysDepleted });
 
+    data.readLetters = new List<int>(Letter.ReadDays);
+
     SaveSystem.Save(data);
   }
 
@@ -173,6 +176,10 @@ public class SaveManager : MonoBehaviour
       Gatherable match = System.Array.Find(gatherables, g => !g.IsDepleted && Vector2.Distance(g.transform.position, saved.position) < 0.05f);
       if (match != null) match.RestoreDepleted(saved.days);
     }
+
+    Letter.ReadDays.AddRange(data.readLetters);
+    foreach (Letter letter in FindObjectsByType<Letter>(FindObjectsSortMode.None))
+      if (Letter.ReadDays.Contains(letter.VisibleOnDay)) Destroy(letter.gameObject);
   }
 
   List<SlotSave> SaveSlots(ItemContainer container)

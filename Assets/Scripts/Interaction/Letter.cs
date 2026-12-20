@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -5,13 +6,16 @@ public class Letter : Interactable
 {
   [SerializeField] private int visibleOnDay = 1;
   [SerializeField] private GameObject message;
+  [SerializeField] private bool stayUntilRead;
 
   public static bool IsOpen { get; private set; }
+  public static List<int> ReadDays = new List<int>();
+  public int VisibleOnDay => visibleOnDay;
   public override string ActionName => "Read letter";
   private DayNightCycle cycle;
   private bool reading;
   private int openedFrame;
-  private bool Visible => !reading && cycle.DayNumber == visibleOnDay;
+  private bool Visible => !reading && (stayUntilRead ? cycle.DayNumber >= visibleOnDay : cycle.DayNumber == visibleOnDay);
   public override bool IsAvailable => base.IsAvailable && Visible;
   [SerializeField] private AudioClip readSound;
 
@@ -55,6 +59,7 @@ public class Letter : Interactable
     SetShown(false);
     IsOpen = false;
     Time.timeScale = 1f;
+    ReadDays.Add(visibleOnDay);
     Destroy(gameObject);
   }
 
