@@ -12202,6 +12202,6 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ca739f8bc66041208ec264924750c02f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BuildHint
-  hintText: 'Left click: place'
+  m_EditorClassIdentifier: Assembly-CSharp::HotbarHint
+  placeHint: 'Left click: place'
   heightAboveBottom: 38
